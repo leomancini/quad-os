@@ -10,7 +10,7 @@ import { toCreasedNormals } from './vendor/BufferGeometryUtils.js';
 const SCREEN_PX = 720;      // Quad OS is a 720 px square
 const SCREEN_MM = 71.92;    // active area of the 4" panel in the CAD model
 const SCREEN_Z = 1.285;     // just above the panel glass, below the bezel lip (mm)
-const FLOOR_Z = -55.7;      // underside of the tub (mm)
+const HALF_MM = 51;         // half the enclosure's 102 mm width
 
 const stage = document.getElementById('stage');
 const scene = new THREE.Scene();
@@ -26,13 +26,12 @@ gl.shadowMap.enabled = true;
 gl.shadowMap.type = THREE.PCFSoftShadowMap;
 stage.appendChild(gl.domElement);
 
-// The CAD model is Z-up with the screen facing +Z; stand it on the floor, Y-up.
+// The CAD model has the screen facing +Z: stand it on its edge, screen to the camera.
 const device = new THREE.Group();
-device.rotation.x = -Math.PI / 2;
-device.position.y = -FLOOR_Z;
+device.position.y = HALF_MM;
 scene.add(device);
 
-const plastic = new THREE.MeshStandardMaterial({ color: 0xc4e2f3, roughness: 0.62, metalness: 0 });
+const plastic = new THREE.MeshStandardMaterial({ color: 0x6f4e37, roughness: 0.62, metalness: 0 });
 const glass = new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: 0.25, metalness: 0.1 });
 const parts = { shell: plastic, tub: plastic, deck: plastic, lcd: glass };
 const loader = new STLLoader();
@@ -64,9 +63,9 @@ patch.position.z = SCREEN_Z;
 device.add(patch);
 
 // Light and a soft shadow on the table.
-scene.add(new THREE.HemisphereLight(0xffffff, 0xb9b3a6, 1.5));
+scene.add(new THREE.HemisphereLight(0xffffff, 0x6b6257, 1.5));
 const sun = new THREE.DirectionalLight(0xffffff, 2.2);
-sun.position.set(140, 320, 180);
+sun.position.set(140, 320, 260);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.radius = 6;
@@ -76,7 +75,7 @@ scene.add(sun);
 const fill = new THREE.DirectionalLight(0xffffff, 0.9);
 fill.position.set(-200, 120, -220);
 scene.add(fill);
-const table = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200), new THREE.ShadowMaterial({ opacity: 0.22 }));
+const table = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200), new THREE.ShadowMaterial({ opacity: 0.5 }));
 table.rotation.x = -Math.PI / 2;
 table.receiveShadow = true;
 scene.add(table);
@@ -88,14 +87,9 @@ controls.enablePan = false;
 controls.minDistance = 130;
 controls.maxDistance = 900;
 controls.maxPolarAngle = Math.PI / 2 - 0.02;
-const HOME = { position: new THREE.Vector3(95, 250, 235), target: new THREE.Vector3(0, 30, 0) };
-function resetView() {
-  camera.position.copy(HOME.position);
-  controls.target.copy(HOME.target);
-  controls.update();
-}
-resetView();
-document.getElementById('reset').addEventListener('click', resetView);
+camera.position.set(0, HALF_MM, 340);
+controls.target.set(0, HALF_MM, -27);
+controls.update();
 
 // While dragging the view, keep the pointer from falling into the iframe.
 controls.addEventListener('start', () => { frame.style.pointerEvents = 'none'; });
