@@ -91,6 +91,38 @@ camera.position.set(0, HALF_MM, 340);
 controls.target.set(0, HALF_MM, -27);
 controls.update();
 
+// Double-click (or double-tap) anywhere off the screen to swing back to the starting view.
+const home = { target: controls.target.clone(), orbit: new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)) };
+let swing = null;
+css.domElement.addEventListener('dblclick', () => {
+  const orbit = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+  // Take the short way round.
+  orbit.theta = home.orbit.theta + Math.atan2(Math.sin(orbit.theta - home.orbit.theta), Math.cos(orbit.theta - home.orbit.theta));
+  swing = { start: performance.now(), orbit, target: controls.target.clone() };
+  controls.enabled = false;
+});
+const SWING_MS = 700;
+const scratch = new THREE.Spherical();
+function stepSwing(now) {
+  const t = Math.min((now - swing.start) / SWING_MS, 1);
+  const k = 1 - Math.pow(1 - t, 3);   // ease out
+  scratch.set(
+    THREE.MathUtils.lerp(swing.orbit.radius, home.orbit.radius, k),
+    THREE.MathUtils.lerp(swing.orbit.phi, home.orbit.phi, k),
+    THREE.MathUtils.lerp(swing.orbit.theta, home.orbit.theta, k),
+  );
+  controls.target.lerpVectors(swing.target, home.target, k);
+  camera.position.setFromSpherical(scratch).add(controls.target);
+  camera.lookAt(controls.target);
+  if (t === 1) {
+    swing = null;
+    controls.enabled = true;
+    controls.enableDamping = false;   // drop any leftover spin from before the reset
+    controls.update();
+    controls.enableDamping = true;
+  }
+}
+
 // While dragging the view, keep the pointer from falling into the iframe.
 controls.addEventListener('start', () => { frame.style.pointerEvents = 'none'; });
 controls.addEventListener('end', () => { frame.style.pointerEvents = 'auto'; });
@@ -106,8 +138,8 @@ function resize() {
 addEventListener('resize', resize);
 resize();
 
-gl.setAnimationLoop(() => {
-  controls.update();
+gl.setAnimationLoop((now) => {
+  if (swing) stepSwing(now); else controls.update();
   gl.render(scene, camera);
   css.render(scene, camera);
 });
