@@ -1,0 +1,76 @@
+# Quad OS
+
+A small touch "web OS" for a 720×720 square display, built for a Raspberry Pi 4 with a
+Waveshare 4inch DPI LCD (C). It is plain HTML, CSS and JavaScript with no build step and
+no network dependency: the Pi serves it to itself and shows it in a full-screen browser.
+
+| Home | Gallery | Sketch | Timer |
+| --- | --- | --- | --- |
+| ![Home](docs/home.png) | ![Gallery](docs/gallery.png) | ![Sketch](docs/sketch.png) | ![Timer](docs/timer.png) |
+
+## What's in it
+
+- **Home** — clock and date, plus weather and a "Today" list that are demo data, and a
+  live tile for each app.
+- **Gallery** — nine generated artworks. Tap for full screen, swipe sideways to browse,
+  swipe down to close, tap to hide the controls.
+- **Sketch** — finger drawing with colours, brush sizes, eraser, undo and clear. Supports
+  several fingers at once.
+- **Timer** — drag the ring to set up to 60 minutes or tap a preset. Keeps running in the
+  background and notifies when done.
+
+Tap the bar at the top left, or swipe up from the bottom edge, to return home.
+
+## Run it
+
+Any static file server works:
+
+```sh
+python3 -m http.server 8720
+```
+
+Then open <http://127.0.0.1:8720>. On a larger screen the 720 px square scales to fit.
+Add `?kiosk=1` to hide the mouse cursor.
+
+## Put it on a Pi
+
+```sh
+deploy/deploy.sh user@your-pi
+```
+
+This copies the files to `~/quad-os`, installs a systemd user service that serves them on
+`127.0.0.1:8720`, and adds a login autostart entry that opens Chromium in kiosk mode
+(`deploy/kiosk.sh`). It expects Raspberry Pi OS with the labwc desktop, Chromium and
+`wtype`.
+
+To hide the cursor on a touch-only panel, `kiosk.sh` presses Super+Alt+H at startup. Bind
+that key in `~/.config/labwc/rc.xml`:
+
+```xml
+<keyboard>
+  <keybind key="W-A-h">
+    <action name="WarpCursor" to="output" x="-1" y="-1"/>
+    <action name="HideCursor"/>
+  </keybind>
+</keyboard>
+```
+
+## Writing an app
+
+Apps are single files in `apps/` that register themselves:
+
+```js
+Quad.register({
+  id: 'hello',
+  name: 'Hello',
+  tile(face, os) { face.textContent = 'hi'; },      // the home-screen tile
+  mount(root, os) { root.textContent = 'Hello'; },  // called once, on first open
+});
+```
+
+`os` gives an app namespaced storage (`os.store`), notifications (`os.notify`), a status
+chip in the bar (`os.chip`), and full-screen mode (`os.immersive`). See `os.js`.
+
+## Fonts
+
+Barlow by Jeremy Tribby, under the SIL Open Font License (`fonts/OFL.txt`).
