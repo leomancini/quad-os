@@ -17,13 +17,6 @@ const Quad = (() => {
   let audio;
   let today = '';
 
-  // Demo content for the home screen. Not live data. Times are minutes after midnight.
-  const AGENDA = [
-    { from: 600, to: 630, title: 'Studio standup' },
-    { from: 780, to: 840, title: 'Lunch with Sam' },
-    { from: 930, to: 975, title: 'Print queue check' },
-    { from: 1080, to: 1200, title: 'Open studio night' },
-  ];
   const clock12 = (min) => `${Math.floor(min / 60) % 12 || 12}:${String(min % 60).padStart(2, '0')}`;
 
   function store(ns) {
@@ -165,21 +158,6 @@ const Quad = (() => {
     } catch { /* no audio device */ }
   }
 
-  function renderAgenda(now) {
-    const box = $('#agenda');
-    const nextIdx = AGENDA.findIndex((ev) => ev.to > now);
-    box.innerHTML = '';
-    AGENDA.forEach((ev, i) => {
-      const el = document.createElement('div');
-      el.className = `ev${ev.to <= now ? ' past' : ''}${i === nextIdx ? ' next' : ''}`;
-      el.innerHTML = '<time></time><span></span><small></small>';
-      $('time', el).textContent = clock12(ev.from);
-      $('span', el).textContent = ev.title;
-      $('small', el).textContent = `${ev.to - ev.from} min`;
-      box.append(el);
-    });
-  }
-
   function tickClock() {
     const d = new Date();
     const time = clock12(d.getHours() * 60 + d.getMinutes());
@@ -188,7 +166,6 @@ const Quad = (() => {
       $('#h-time').innerHTML = `${time}<small>${d.getHours() < 12 ? 'AM' : 'PM'}</small>`;
       today = `${d.toLocaleDateString('en-US', { weekday: 'long' })} ${d.getDate()} ${d.toLocaleDateString('en-US', { month: 'long' })}`;
       setTitle();
-      renderAgenda(d.getHours() * 60 + d.getMinutes());
     }
     setTimeout(tickClock, 1000 - d.getMilliseconds() + 5);
   }
@@ -219,22 +196,6 @@ const Quad = (() => {
     addEventListener('pointercancel', end, true);
   }
 
-  // Touch scrolls natively; this adds drag-to-scroll for mouse-style input.
-  function dragScroll(el) {
-    let d = null;
-    el.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'touch') return;
-      d = { id: e.pointerId, y: e.clientY, top: el.scrollTop };
-      try { el.setPointerCapture(e.pointerId); } catch { /* synthetic pointer */ }
-    });
-    el.addEventListener('pointermove', (e) => {
-      if (d && e.pointerId === d.id) el.scrollTop = d.top - (e.clientY - d.y) / fit;
-    });
-    const end = () => { d = null; };
-    el.addEventListener('pointerup', end);
-    el.addEventListener('pointercancel', end);
-  }
-
   function boot() {
     screen = $('#screen');
     const params = new URLSearchParams(location.search);
@@ -244,8 +205,6 @@ const Quad = (() => {
     addEventListener('resize', fitScreen);
     addEventListener('contextmenu', (e) => e.preventDefault());
     addEventListener('dragstart', (e) => e.preventDefault());
-
-    dragScroll($('#agenda'));
 
     const tiles = $('#tiles');
     for (const { def } of apps.values()) {

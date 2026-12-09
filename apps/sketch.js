@@ -5,28 +5,6 @@
   const COLORS = ['#f4f4f2', '#ff4a1c', '#ffd23f', '#19b394', '#6f7bff'];
   const SIZES = [6, 14, 28];
 
-  // Demo content: a small boat scene shown on first run.
-  function demo() {
-    const out = [];
-    const line = (c, w, ...p) => out.push({ c, w, e: 0, p });
-    const sun = [];
-    for (let a = 0; a <= 6.4; a += 0.2) sun.push(560 + Math.cos(a) * 56, 120 + Math.sin(a) * 56);
-    line(COLORS[2], 14, ...sun);
-    for (let k = 0; k < 8; k++) {
-      const a = (k * Math.PI) / 4;
-      line(COLORS[2], 6, 560 + Math.cos(a) * 80, 120 + Math.sin(a) * 80, 560 + Math.cos(a) * 104, 120 + Math.sin(a) * 104);
-    }
-    line(COLORS[0], 14, 330, 190, 330, 350);
-    line(COLORS[0], 6, 346, 200, 430, 330, 346, 330, 346, 200);
-    line(COLORS[1], 14, 220, 360, 262, 404, 400, 404, 448, 360, 220, 360);
-    [430, 474, 518].forEach((y, row) => {
-      const p = [];
-      for (let x = 40 + row * 30; x <= 680 - row * 30; x += 20) p.push(x, y + Math.sin(x / 34 + row) * 11);
-      line(COLORS[3], 14, ...p);
-    });
-    return out.map((s) => ({ ...s, p: s.p.map((v) => Math.round(v * 10) / 10) }));
-  }
-
   function setStyle(ctx, s) {
     ctx.globalCompositeOperation = s.e ? 'destination-out' : 'source-over';
     ctx.strokeStyle = ctx.fillStyle = s.c;
@@ -66,18 +44,18 @@
     tile(face, os) {
       const c = document.createElement('canvas');
       c.width = 240;
-      c.height = 200;
+      c.height = 190;
       c.className = 'sk-paper';
       const ctx = c.getContext('2d');
       const k = Math.max(c.width / W, c.height / H);
       ctx.translate((c.width - W * k) / 2, (c.height - H * k) / 2);
       ctx.scale(k, k);
-      (os.store.get('strokes', null) || demo()).forEach((s) => drawStroke(ctx, s));
+      os.store.get('strokes', []).forEach((s) => drawStroke(ctx, s));
       face.replaceChildren(c);
     },
 
     mount(root, os) {
-      let strokes = os.store.get('strokes', null) || demo();
+      let strokes = os.store.get('strokes', []);
       let color = COLORS[1], sizeIdx = 1, erasing = false, saveTimer = 0;
       const live = new Map();
 

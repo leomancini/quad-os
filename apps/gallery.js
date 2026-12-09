@@ -1,4 +1,4 @@
-// Gallery: nine generated artworks (demo content, drawn as SVG — no image files).
+// Gallery: nine generated artworks, drawn as SVG — no image files.
 // Contact-sheet grid; tap one for a full-screen viewer. Swipe sideways to browse,
 // swipe down to close, tap to show or hide the controls.
 (() => {
@@ -106,7 +106,6 @@
   const svg = (a) =>
     `<svg viewBox="0 0 720 720" preserveAspectRatio="xMidYMid slice">${KINDS[a.kind](rng(a.seed), a.pal)}</svg>`;
 
-  const DEFAULT_FAVS = [1, 4];
   const HEART = '<svg viewBox="0 0 32 32"><path d="M16 27.5 4.9 16.6a7 7 0 0 1 9.9-9.9L16 7.9l1.2-1.2a7 7 0 0 1 9.9 9.9z"/></svg>';
   const CLOSE = '<svg viewBox="0 0 32 32"><path d="M8 8l16 16M24 8 8 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>';
 
@@ -114,14 +113,14 @@
     id: 'gallery',
     name: 'Gallery',
 
-    // Home-screen tile: the most recently favourited artwork.
+    // Home-screen tile: the most recently favourited artwork, else the first.
     tile(face, os) {
-      const favs = os.store.get('favs', DEFAULT_FAVS);
+      const favs = os.store.get('favs', []);
       face.innerHTML = svg(ART[favs.length ? favs[favs.length - 1] : 0]);
     },
 
     mount(root, os) {
-      const favs = new Set(os.store.get('favs', DEFAULT_FAVS));
+      const favs = new Set(os.store.get('favs', []));
       let idx = 0, built = false, gesture = null;
 
       root.innerHTML = '<div class="g-grid"></div>';

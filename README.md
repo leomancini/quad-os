@@ -4,20 +4,23 @@ A small touch "web OS" for a 720×720 square display, built for a Raspberry Pi 4
 Waveshare 4inch DPI LCD (C). It is plain HTML, CSS and JavaScript with no build step and
 no network dependency: the Pi serves it to itself and shows it in a full-screen browser.
 
-| Home | Gallery | Sketch | Timer |
-| --- | --- | --- | --- |
-| ![Home](docs/home.png) | ![Gallery](docs/gallery.png) | ![Sketch](docs/sketch.png) | ![Timer](docs/timer.png) |
+| Home | Gallery | Timer | Calc | Stopwatch |
+| --- | --- | --- | --- | --- |
+| ![Home](docs/home.png) | ![Gallery](docs/gallery.png) | ![Timer](docs/timer.png) | ![Calc](docs/calc.png) | ![Stopwatch](docs/stopwatch.png) |
 
 ## What's in it
 
-- **Home** — clock and date, plus weather and a "Today" list that are demo data, and a
-  live tile for each app.
+- **Home** — a large clock, the date, and a live tile for each app.
 - **Gallery** — nine generated artworks. Tap for full screen, swipe sideways to browse,
   swipe down to close, tap to hide the controls.
 - **Sketch** — finger drawing with colours, brush sizes, eraser, undo and clear. Supports
   several fingers at once.
-- **Timer** — drag the ring to set up to 60 minutes or tap a preset. Keeps running in the
+- **Timer** — drag the ring to set up to 60 minutes or tap a preset length. Keeps running in the
   background and notifies when done.
+
+- **Calc** — a four-function calculator with big keys.
+- **Pixel** — a 16×16 pixel-art editor with a 12-colour palette, erase, fill and undo.
+- **Stopwatch** — start, stop and laps; keeps running in the background.
 
 Tap the bar at the top left, or swipe up from the bottom edge, to return home.
 

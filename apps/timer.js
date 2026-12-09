@@ -2,13 +2,8 @@
 // Keeps counting in the background, shows a chip in the status bar and on its
 // home tile, and raises a notification when it finishes.
 (() => {
-  const PRESETS = [
-    { n: 'Stretch', s: 60 },
-    { n: 'Tea', s: 180 },
-    { n: 'Eggs', s: 420 },
-    { n: 'Focus', s: 1500 },
-  ];
-  const DEFAULT = { dur: 180, left: 180, label: 'Tea', running: false, endAt: 0, done: false };
+  const PRESETS = [60, 180, 300, 600]; // seconds
+  const DEFAULT = { dur: 0, left: 0, running: false, endAt: 0, done: false };
   const R = 170;
   const C = 2 * Math.PI * R;
   const fmt = (sec) => {
@@ -47,7 +42,7 @@
              <div class="tm-read"><b></b><span></span></div>
            </div>
            <div class="tm-presets">
-             ${PRESETS.map((p, i) => `<button data-i="${i}"><b>${p.n}</b><span>${fmt(p.s)}</span></button>`).join('')}
+             ${PRESETS.map((s) => `<button data-s="${s}">${s / 60} min</button>`).join('')}
            </div>
            <div class="tm-actions">
              <button class="tm-reset">Reset</button>
@@ -69,7 +64,7 @@
         const text = fmt(l);
         el.querySelector('.tm-read b').textContent = text;
         el.querySelector('.tm-read span').textContent =
-          st.done ? 'Done' : st.dur === 0 ? 'Drag the ring' : st.label;
+          st.done ? 'Done' : st.dur === 0 ? 'Drag the ring' : '';
         arc.style.strokeDasharray = `${frac * C} ${C}`;
         hand.setAttribute('transform', `rotate(${frac * 360} 200 200)`);
         el.classList.toggle('running', st.running);
@@ -77,28 +72,27 @@
         go.textContent = st.running ? 'Pause' : st.done ? 'OK' : st.left < st.dur ? 'Resume' : 'Start';
         go.disabled = !st.running && !st.done && st.left <= 0;
         el.querySelectorAll('.tm-presets button').forEach((b) => {
-          const p = PRESETS[b.dataset.i];
-          b.classList.toggle('on', p.n === st.label && p.s === st.dur);
+          b.classList.toggle('on', Number(b.dataset.s) === st.dur);
         });
         os.chip(st.running ? text : null);
         const tile = os.face()?.firstChild;
         if (tile && tile.textContent !== text) tile.textContent = text;
       }
 
-      function set(dur, label) {
-        Object.assign(st, { dur, left: dur, label, running: false, done: false });
+      function set(dur) {
+        Object.assign(st, { dur, left: dur, running: false, done: false });
       }
 
       function finish() {
         Object.assign(st, { running: false, left: 0, done: true });
         save();
-        os.notify({ title: `${st.label} timer finished`, body: `${fmt(st.dur)} is up` });
+        os.notify({ title: 'Timer finished', body: `${fmt(st.dur)} is up` });
         os.beep();
       }
 
       go.addEventListener('click', () => {
         if (st.done) {
-          set(st.dur, st.label);
+          set(st.dur);
         } else if (st.running) {
           st.left = left();
           st.running = false;
@@ -111,14 +105,13 @@
       });
 
       el.querySelector('.tm-reset').addEventListener('click', () => {
-        set(st.dur, st.label);
+        set(st.dur);
         save();
         render();
       });
 
       el.querySelectorAll('.tm-presets button').forEach((b) => b.addEventListener('click', () => {
-        const p = PRESETS[b.dataset.i];
-        set(p.s, p.n);
+        set(Number(b.dataset.s));
         save();
         render();
       }));
@@ -136,7 +129,7 @@
           if (prev >= 45 && m <= 15) m = 60;
           else if (prev <= 15 && m >= 45) m = 0;
         }
-        set(m * 60, 'Custom');
+        set(m * 60);
         render();
         return true;
       }
