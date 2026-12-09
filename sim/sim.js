@@ -1,0 +1,119 @@
+// Quad OS 3D simulator: the enclosure STLs with the real OS running on the panel.
+// The OS is a live iframe placed in 3D with CSS; a see-through patch in the WebGL
+// scene lets it show, so the enclosure still hides it from the side and back.
+import * as THREE from 'three';
+import { OrbitControls } from './vendor/OrbitControls.js';
+import { STLLoader } from './vendor/STLLoader.js';
+import { CSS3DRenderer, CSS3DObject } from './vendor/CSS3DRenderer.js';
+import { toCreasedNormals } from './vendor/BufferGeometryUtils.js';
+
+const SCREEN_PX = 720;      // Quad OS is a 720 px square
+const SCREEN_MM = 71.92;    // active area of the 4" panel in the CAD model
+const SCREEN_Z = 1.285;     // just above the panel glass, below the bezel lip (mm)
+const FLOOR_Z = -55.7;      // underside of the tub (mm)
+
+const stage = document.getElementById('stage');
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, 10, 4000);
+
+const css = new CSS3DRenderer();
+stage.appendChild(css.domElement);
+
+const gl = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+gl.setPixelRatio(Math.min(devicePixelRatio, 2));
+gl.setClearColor(0x000000, 0);
+gl.shadowMap.enabled = true;
+gl.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.appendChild(gl.domElement);
+
+// The CAD model is Z-up with the screen facing +Z; stand it on the floor, Y-up.
+const device = new THREE.Group();
+device.rotation.x = -Math.PI / 2;
+device.position.y = -FLOOR_Z;
+scene.add(device);
+
+const plastic = new THREE.MeshStandardMaterial({ color: 0xc4e2f3, roughness: 0.62, metalness: 0 });
+const glass = new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: 0.25, metalness: 0.1 });
+const parts = { shell: plastic, tub: plastic, deck: plastic, lcd: glass };
+const loader = new STLLoader();
+for (const [name, material] of Object.entries(parts)) {
+  loader.load(`models/${name}.stl`, (geometry) => {
+    const mesh = new THREE.Mesh(toCreasedNormals(geometry, Math.PI / 5), material);
+    mesh.castShadow = mesh.receiveShadow = true;
+    device.add(mesh);
+  });
+}
+
+// The live screen.
+const frame = document.createElement('iframe');
+frame.src = '../';
+frame.title = 'Quad OS';
+frame.style.width = frame.style.height = SCREEN_PX + 'px';
+frame.style.backfaceVisibility = 'hidden';
+const screen = new CSS3DObject(frame);
+screen.position.z = SCREEN_Z;
+screen.scale.setScalar(SCREEN_MM / SCREEN_PX);
+device.add(screen);
+
+// A patch that writes "transparent" into the canvas where the screen is.
+const patch = new THREE.Mesh(
+  new THREE.PlaneGeometry(SCREEN_MM, SCREEN_MM),
+  new THREE.MeshBasicMaterial({ color: 0x000000, opacity: 0, blending: THREE.NoBlending }),
+);
+patch.position.z = SCREEN_Z;
+device.add(patch);
+
+// Light and a soft shadow on the table.
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb9b3a6, 1.5));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+sun.position.set(140, 320, 180);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.radius = 6;
+sun.shadow.bias = -0.0005;
+Object.assign(sun.shadow.camera, { left: -160, right: 160, top: 160, bottom: -160, near: 50, far: 800 });
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffffff, 0.9);
+fill.position.set(-200, 120, -220);
+scene.add(fill);
+const table = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200), new THREE.ShadowMaterial({ opacity: 0.22 }));
+table.rotation.x = -Math.PI / 2;
+table.receiveShadow = true;
+scene.add(table);
+
+// Orbit with the layer under the canvas, so the iframe keeps its own touches.
+const controls = new OrbitControls(camera, css.domElement);
+controls.enableDamping = true;
+controls.enablePan = false;
+controls.minDistance = 130;
+controls.maxDistance = 900;
+controls.maxPolarAngle = Math.PI / 2 - 0.02;
+const HOME = { position: new THREE.Vector3(95, 250, 235), target: new THREE.Vector3(0, 30, 0) };
+function resetView() {
+  camera.position.copy(HOME.position);
+  controls.target.copy(HOME.target);
+  controls.update();
+}
+resetView();
+document.getElementById('reset').addEventListener('click', resetView);
+
+// While dragging the view, keep the pointer from falling into the iframe.
+controls.addEventListener('start', () => { frame.style.pointerEvents = 'none'; });
+controls.addEventListener('end', () => { frame.style.pointerEvents = 'auto'; });
+
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  camera.aspect = w / h;
+  camera.fov = w < h ? 44 : 32;   // pull back a little on portrait phones
+  camera.updateProjectionMatrix();
+  gl.setSize(w, h);
+  css.setSize(w, h);
+}
+addEventListener('resize', resize);
+resize();
+
+gl.setAnimationLoop(() => {
+  controls.update();
+  gl.render(scene, camera);
+  css.render(scene, camera);
+});

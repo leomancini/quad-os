@@ -77,3 +77,10 @@ chip in the bar (`os.chip`), and full-screen mode (`os.immersive`). See `os.js`.
 ## Fonts
 
 Barlow by Jeremy Tribby, under the SIL Open Font License (`fonts/OFL.txt`).
+
+## 3D simulator
+
+`sim/` shows Quad OS running on the screen of the enclosure model: open
+<http://127.0.0.1:8720/sim/>. Drag to orbit, scroll to zoom; the screen is the live OS and
+takes touches. The STL files in `sim/models` are exported from the enclosure CAD, and
+three.js is vendored in `sim/vendor` (MIT), so it still needs no network.
