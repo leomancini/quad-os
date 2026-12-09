@@ -80,7 +80,7 @@ Barlow by Jeremy Tribby, under the SIL Open Font License (`fonts/OFL.txt`).
 
 ## 3D simulator
 
-`sim/` shows Quad OS running on the screen of the enclosure model: open
-<http://127.0.0.1:8720/sim/>. Drag to orbit, scroll to zoom, double-click off the screen to
-swing back to the front; the screen is the live OS and takes touches. The STL files in `sim/models` are exported from the enclosure CAD, and
-three.js is vendored in `sim/vendor` (MIT), so it still needs no network.
+`simulator/` shows Quad OS running on the screen of the enclosure model: open
+<http://127.0.0.1:8720/simulator/>. Drag to orbit, scroll to zoom, double-click off the screen to
+swing back to the front; the screen is the live OS and takes touches. The STL files in `simulator/models` are exported from the enclosure CAD, and
+three.js is vendored in `simulator/vendor` (MIT), so it still needs no network.
