@@ -10,7 +10,7 @@ no network dependency: the Pi serves it to itself and shows it in a full-screen 
 
 ## What's in it
 
-- **Home** — a large clock, the date, and a live tile for each app.
+- **Home** — a small clock, the date, and a round-cornered live icon for each app.
 - **Gallery** — nine generated artworks. Tap for full screen, swipe sideways to browse,
   swipe down to close, tap to hide the controls.
 - **Sketch** — finger drawing with colours, brush sizes, eraser, undo and clear. Supports
@@ -22,8 +22,15 @@ no network dependency: the Pi serves it to itself and shows it in a full-screen 
 - **Pixel** — a 16×16 pixel-art editor with a 12-colour palette, erase, fill and undo.
 - **Stopwatch** — start, stop and laps; keeps running in the background.
 
-Tap the bar at the top left, or drag the handle at the bottom edge upwards, to return home:
-the app follows your finger and shrinks, and goes home if you let go far enough up or flick.
+There is no back button. Drag up from the bottom edge of an app and it follows your finger,
+shrinking to a card with the other apps in a row beside it, while the home screen comes
+forward out of a blur behind:
+
+- flick up, or drag most of the way up, to go home;
+- let go part way for the app switcher: drag sideways to browse, tap a card to open it, tap
+  anywhere else for home.
+
+A handle marks the edge for a second after an app opens, and again when you touch there.
 
 The enclosure's window hides about 8 px of each edge of the panel and has 25 px round
 corners. `os.css` carries these as `--edge` and `--corner`; backgrounds run full bleed, and

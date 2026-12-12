@@ -108,12 +108,12 @@
 
 /* ---------- Timer ---------- */
 .tm-tile {
-  display: block;
+  display: grid;
+  place-items: center;
   height: 100%;
-  padding: 14px 20px;
   background: var(--spot);
   color: var(--ink);
-  font: 600 92px/1 var(--display);
+  font: 600 76px/1 var(--display);
   font-variant-numeric: tabular-nums;
 }
 .tm { height: 100%; display: flex; flex-direction: column; }
@@ -177,14 +177,14 @@
 
 /* ---------- Calc ---------- */
 .ca-tile, .sw-tile {
-  display: block;
+  display: grid;
+  place-items: center;
   height: 100%;
-  padding: 14px 20px;
-  font: 600 92px/1 var(--display);
+  font: 600 76px/1 var(--display);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.ca-tile { background: var(--fill); line-height: 92px; }
+.ca-tile { background: var(--fill); }
 .ca { height: 100%; display: flex; flex-direction: column; }
 .ca-screen {
   height: 176px;

@@ -1,8 +1,9 @@
 // Quad OS shell: home screen, app lifecycle, status bar, notifications, gestures.
 //
 // An app registers itself with Quad.register({ id, name, mount, tile, background }).
-//   mount(root, os)  called once — the first time the app is opened, or at boot when
-//                    background is true. May return { show(), hide(), deeplink(arg) }.
+//   mount(root, os)  called once — when the app is first opened, or just after boot,
+//                    whichever comes first (every app is mounted so the app switcher has
+//                    a card for it). May return { show(), hide(), deeplink(arg) }.
 //   tile(face, os)   draws the app's live tile on the home screen (called at boot and
 //                    each time the app is closed).
 // Apps stay mounted in the background once opened.
@@ -12,6 +13,8 @@ const Quad = (() => {
   const apps = new Map();
   const chips = new Map();
   let current = null;
+  let recent = [];          // app ids, most recently opened first
+  let closeSwitcher = null; // set while the app switcher is showing
   let fit = 1;
   let screen;
   let audio;
@@ -57,6 +60,7 @@ const Quad = (() => {
     const el = document.createElement('section');
     el.className = 'app';
     el.dataset.app = app.def.id;
+    el.dataset.name = app.def.name;
     el.innerHTML = '<div class="app-body"></div>';
     $('#apps').append(el);
     app.el = el;
@@ -70,8 +74,10 @@ const Quad = (() => {
   function open(id, arg) {
     const app = apps.get(id);
     if (!app) return;
+    closeSwitcher?.();
     if (current && current !== id) home();
     mount(app);
+    recent = [id, ...recent.filter((x) => x !== id)];
     if (current !== id) {
       app.el.getBoundingClientRect(); // commit the closed state so the transition runs
       app.el.classList.add('open');
@@ -86,6 +92,7 @@ const Quad = (() => {
 
   function home() {
     if (!current) return;
+    closeSwitcher?.();
     const app = apps.get(current);
     app.api.hide?.();
     app.el.classList.remove('open');
@@ -176,72 +183,180 @@ const Quad = (() => {
     screen.style.setProperty('--fit', fit);
   }
 
-  // Swipe up from the bottom edge of any app to go home. The app follows the finger and
-  // shrinks like a card, with the home screen showing through behind it; let go past the
-  // threshold (or flick) and it goes home, otherwise it settles back.
-  const EDGE_ZONE = 72;     // px from the bottom where the gesture can start
-  const EDGE_SLOP = 10;     // px of upward travel before the app starts to move
-  const EDGE_COMMIT = 170;  // px of travel that sends the app home on release
-  const EDGE_FLICK = 0.45;  // px per ms upward that sends it home regardless of travel
+  // Swipe up from the bottom edge of an app. The app follows the finger and shrinks to a
+  // card, with the other apps as cards in a row beside it (most recent nearest).
+  //   flick up, or drag most of the way up  -> home
+  //   let go part way                        -> app switcher: drag sideways to browse,
+  //                                             tap a card to open it, tap elsewhere for home
+  //   barely move                            -> back to the app
+  const EDGE_ZONE = 72;      // px from the bottom where the gesture can start
+  const EDGE_SLOP = 10;      // px of upward travel before the app starts to move
+  const EDGE_SWITCH = 70;    // px of travel that opens the switcher on release
+  const EDGE_HOME = 400;     // px of travel that goes home on release
+  const EDGE_FLICK = 0.5;    // px per ms upward that goes home regardless of travel
+  const CARD_SCALE = 0.6;    // card size in the switcher
+  const CARD_GAP = 36;       // px between cards
   function edgeGesture() {
-    let g = null;
-    const clamp = (v) => Math.max(0, Math.min(1, v));
+    const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+    const pitch = (scale) => SIZE * scale + CARD_GAP;
+    let g = null;         // the pointer being tracked
+    let cards = null;     // app ids in card order while swiping or in the switcher
+    let scroll = 0;       // switcher scroll, px (0 = first card centred)
 
-    function finish(goHome) {
-      const { el } = g;
-      const dy = g.dy;
-      g = null;
-      if (!el) return;
-      el.classList.remove('dragging');
-      screen.classList.remove('swiping');
-      screen.style.removeProperty('--peek');
-      if (goHome) {
-        // Fly the card on up and out; home() hides it once the transition has run.
-        el.style.transform = `translate(0, ${-(dy + 160)}px) scale(.3)`;
-        home();
-        setTimeout(() => { el.style.transform = ''; }, 260);
-      } else {
-        el.style.transform = '';
+    function order() {
+      const rest = recent.filter((id) => id !== current);
+      const others = [...apps.keys()].filter((id) => id !== current && !rest.includes(id));
+      return [current, ...rest, ...others];
+    }
+
+    function begin() {
+      cards = order();
+      for (const id of cards) {
+        const app = apps.get(id);
+        mount(app);
+        app.el.classList.add('card', 'tracking');
       }
+      screen.classList.add('swiping', 'tracking');
+    }
+
+    function layout(scale, lift, shift) {
+      cards.forEach((id, k) => {
+        apps.get(id).el.style.transform = `translate(${shift - k * pitch(scale)}px, ${-lift}px) scale(${scale})`;
+      });
+    }
+
+    function tracking(on) {
+      for (const id of cards) apps.get(id).el.classList.toggle('tracking', on);
+      screen.classList.toggle('tracking', on);
+    }
+
+    function settle() {
+      tracking(false);
+      layout(CARD_SCALE, SIZE * (1 - CARD_SCALE) / 2, scroll);
+    }
+
+    // Put every card away. keep = the app that stays (or becomes) full screen.
+    function end(keep) {
+      const ids = cards;
+      cards = null;
+      g = null;
+      closeSwitcher = null;
+      screen.classList.remove('swiping', 'switcher', 'tracking');
+      screen.style.removeProperty('--peek');
+      for (const id of ids) {
+        const { el } = apps.get(id);
+        el.classList.remove('card', 'tracking');
+        if (id === keep) el.style.transform = '';
+        else setTimeout(() => { if (!cards) el.style.transform = ''; }, 260);   // after it has faded
+      }
+    }
+
+    function goHome(flyFrom) {
+      const id = current;
+      const { el } = apps.get(id);
+      end(null);
+      if (flyFrom != null) el.style.transform = `translate(0, ${-(flyFrom + 200)}px) scale(.3)`;
+      home();
+    }
+
+    function pick(id) {
+      if (id === current) { end(id); return; }
+      const ids = cards;
+      end(id);                              // clears closeSwitcher, so open() below won't recurse
+      const { el } = apps.get(id);
+      el.style.transform = `translate(${scroll - ids.indexOf(id) * pitch(CARD_SCALE)}px, ${-SIZE * (1 - CARD_SCALE) / 2}px) scale(${CARD_SCALE})`;
+      open(id);
+      el.getBoundingClientRect();
+      el.style.transform = '';              // grow from the card to full screen
+    }
+
+    function enterSwitcher() {
+      scroll = 0;
+      screen.classList.add('switcher');
+      screen.style.setProperty('--peek', 0.25);
+      closeSwitcher = () => end(null);
+      settle();
     }
 
     addEventListener('pointerdown', (e) => {
       if (g) return;
       const s = screen.getBoundingClientRect();
       const y = (e.clientY - s.top) / fit;
+      if (cards) {   // switcher is showing: every touch belongs to it
+        e.stopPropagation();
+        g = { id: e.pointerId, x: e.clientX, y: e.clientY, scroll, pan: false, card: e.target.closest?.('.app.card')?.dataset.app };
+        return;
+      }
       if (!current || y < SIZE - EDGE_ZONE || y > SIZE) return;
-      g = { id: e.pointerId, x: e.clientX, y: e.clientY, dy: 0, el: null, trail: [[performance.now(), e.clientY]] };
+      // Flash the handle again as a reminder that this edge is the way out.
+      const handle = $('#edge');
+      handle.style.animation = 'none';
+      handle.getBoundingClientRect();
+      handle.style.animation = '';
+      g = { id: e.pointerId, x: e.clientX, y: e.clientY, dy: 0, swipe: false, trail: [[performance.now(), e.clientY]] };
     }, true);
 
     addEventListener('pointermove', (e) => {
       if (!g || e.pointerId !== g.id) return;
-      const dy = Math.max(0, (g.y - e.clientY) / fit);
       const dx = (e.clientX - g.x) / fit;
+      if ('pan' in g) {
+        e.stopPropagation();
+        if (!g.pan && Math.abs(dx) < 8) return;
+        if (!g.pan) { g.pan = true; tracking(true); }
+        const max = (cards.length - 1) * pitch(CARD_SCALE);
+        let to = g.scroll + dx;
+        if (to < 0) to /= 3;                         // rubber band past either end
+        if (to > max) to = max + (to - max) / 3;
+        scroll = to;
+        layout(CARD_SCALE, SIZE * (1 - CARD_SCALE) / 2, scroll);
+        return;
+      }
+      const dy = Math.max(0, (g.y - e.clientY) / fit);
       g.dy = dy;
       g.trail.push([performance.now(), e.clientY]);
       if (g.trail.length > 6) g.trail.shift();
-      if (!g.el) {
+      if (!g.swipe) {
         if (dy < EDGE_SLOP) return;
-        g.el = apps.get(current).el;
-        g.el.classList.add('dragging');
-        screen.classList.add('swiping');
+        g.swipe = true;
+        begin();
       }
-      // Past the slop the gesture belongs to the shell, not the app underneath.
-      e.stopPropagation();
-      const scale = 1 - 0.6 * clamp(dy / 560);
-      g.el.style.transform = `translate(${dx * 0.4}px, ${-dy}px) scale(${scale})`;
-      screen.style.setProperty('--peek', clamp(dy / 260));
+      e.stopPropagation();   // past the slop the gesture belongs to the shell, not the app
+      layout(1 - (1 - CARD_SCALE) * clamp(dy / 420), dy, dx * 0.5);
+      // --peek runs 0 (home far back and blurred) to 1 (home in place): tied to the finger.
+      screen.style.setProperty('--peek', clamp(dy / EDGE_HOME));
     }, true);
 
     addEventListener('pointerup', (e) => {
       if (!g || e.pointerId !== g.id) return;
-      const [t0, y0] = g.trail[0];
+      if ('pan' in g) {
+        e.stopPropagation();
+        const was = g;
+        g = null;
+        if (was.pan) {
+          const step = pitch(CARD_SCALE);
+          scroll = clamp(Math.round(scroll / step), 0, cards.length - 1) * step;
+          settle();
+        } else if (was.card) pick(was.card);
+        else goHome(null);
+        return;
+      }
+      const was = g;
+      g = null;
+      if (!was.swipe) return;
+      const [t0, y0] = was.trail[0];
       const dt = performance.now() - t0;
       const speed = dt > 0 ? (y0 - e.clientY) / fit / dt : 0;   // px per ms, upward
-      finish(!!g.el && (g.dy > EDGE_COMMIT || (speed > EDGE_FLICK && g.dy > 40)));
+      if (was.dy > EDGE_HOME || (speed > EDGE_FLICK && was.dy > 40)) goHome(was.dy);
+      else if (was.dy > EDGE_SWITCH) enterSwitcher();
+      else end(current);
     }, true);
+
     addEventListener('pointercancel', (e) => {
-      if (g && e.pointerId === g.id) finish(false);
+      if (!g || e.pointerId !== g.id) return;
+      const was = g;
+      g = null;
+      if ('pan' in was) settle();
+      else if (was.swipe) end(current);
     }, true);
   }
 
@@ -267,10 +382,11 @@ const Quad = (() => {
       def.tile?.(el.firstChild, context(def.id));
     }
 
-    // Apps marked background: true start with the OS instead of on first open.
+    // Apps marked background: true start with the OS; the rest are mounted a moment later,
+    // so the app switcher has a card for each of them.
     for (const app of apps.values()) if (app.def.background) mount(app);
+    setTimeout(() => { for (const app of apps.values()) mount(app); }, 400);
 
-    $('#home-btn').addEventListener('click', home);
     edgeGesture();
     tickClock();
 
