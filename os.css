@@ -224,31 +224,50 @@ button {
 }
 .app-body { position: relative; width: 720px; height: 656px; overflow: hidden; }
 
+/* An app always has the enclosure window's round corners (the window's radius plus the
+   hidden strip, so the two are concentric). Full screen they sit under the window's
+   own; as a card the whole app scales, corners and status bar included. */
+.app {
+  transform-origin: 50% 100%;
+  border-radius: calc(var(--corner) + var(--edge));
+  overflow: hidden;
+}
+
 /* Cards: while an app is swiped up, and in the app switcher, every app is a card in a
-   row. Each carries its name in the strip where the status bar normally sits. */
-.app { transform-origin: 50% 100%; }
+   row. The real status bar is hidden and each card draws its own copy of it: name on
+   the left, clock on the right. */
 .app.card {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  outline: 3px solid var(--rule);
   z-index: 20;
   transition: transform .26s var(--ease), opacity .16s, visibility 0s;
 }
 .app.card.tracking { transition: none; }
 .app.card > * { pointer-events: none; }
-.app.card::before {
-  content: attr(data-name);
+.app.card::before, .app.card::after {
   position: absolute;
-  left: 24px;
-  top: var(--edge);
-  height: calc(var(--bar) - var(--edge));
+  top: 0;
+  height: var(--bar);
+  padding-top: var(--edge);
   display: flex;
   align-items: center;
   font-weight: 600;
-  font-size: 30px;
+  font-size: 24px;
+}
+.app.card::before {
+  content: attr(data-name);
+  left: 0;
+  right: 0;
+  padding-left: 24px;
   letter-spacing: .06em;
   text-transform: uppercase;
+  border-bottom: 2px solid var(--rule);
+}
+.app.card::after {
+  content: attr(data-clock);
+  right: 24px;
+  font-variant-numeric: tabular-nums;
 }
 #screen.swiping #bar { opacity: 0; pointer-events: none; transition: none; }
 
@@ -274,7 +293,7 @@ button {
   0%, 72% { opacity: .75; }
   100% { opacity: 0; }
 }
-#screen.in-app.swiping #edge { opacity: 0; transition: none; }
+#screen.in-app.swiping #edge { animation: none; opacity: 0; }
 
 /* ---------- notifications ---------- */
 #toasts {

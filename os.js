@@ -214,6 +214,7 @@ const Quad = (() => {
       for (const id of cards) {
         const app = apps.get(id);
         mount(app);
+        app.el.dataset.clock = $('#bar-clock').textContent;   // each card draws its own status bar
         app.el.classList.add('card', 'tracking');
       }
       screen.classList.add('swiping', 'tracking');
