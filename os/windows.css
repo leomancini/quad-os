@@ -45,7 +45,7 @@
   opacity: 0;
   visibility: visible;
   z-index: 20;
-  transition: transform .32s var(--ease), opacity .14s .2s;
+  transition: transform .32s var(--ease), border-radius .32s var(--ease), opacity .12s .24s;
 }
 /* The other apps' cards wait off to the left until the switcher is called up, then slide
    in from that side with a little spring. */

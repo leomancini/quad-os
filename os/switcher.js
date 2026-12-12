@@ -98,10 +98,13 @@ export function startSwitcher() {
       for (let n = icon; n && n !== screen; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
       const scale = icon.offsetWidth / SIZE;
       el.classList.add('leaving');
+      // Round the corners as it shrinks so it lands with the icon's own shape.
+      el.style.borderRadius = `${parseFloat(getComputedStyle(icon).borderRadius) / scale}px`;
       el.style.transform = `translate(${x + icon.offsetWidth / 2 - SIZE / 2}px, ${y + icon.offsetHeight - SIZE}px) scale(${scale})`;
       setTimeout(() => {
         el.style.transition = 'none';     // put it away without animating back across the screen
         el.classList.remove('leaving');
+        el.style.borderRadius = '';
         if (!cards) el.style.transform = '';
         el.getBoundingClientRect();
         el.style.transition = '';
