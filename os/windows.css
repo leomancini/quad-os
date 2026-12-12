@@ -40,12 +40,12 @@
   transition: transform .26s var(--ease), opacity .18s, translate .38s var(--pop), visibility 0s;
 }
 .app.card.tracking { transition: opacity .18s, translate .38s var(--pop); }
-/* A closing app's card slides away instead of fading on the spot. */
+/* A closing app's card shrinks into its home-screen icon, fading out as it lands. */
 .app.leaving {
-  opacity: 1;
+  opacity: 0;
   visibility: visible;
   z-index: 20;
-  transition: transform .32s var(--ease);
+  transition: transform .32s var(--ease), opacity .14s .2s;
 }
 /* The other apps' cards wait off to the left until the switcher is called up, then slide
    in from that side with a little spring. */

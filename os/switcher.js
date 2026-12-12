@@ -22,7 +22,6 @@ export function startSwitcher() {
   const pitch = (scale) => SIZE * scale + CARD_GAP;
   let g = null;         // the pointer being tracked
   let cards = null;     // app ids in card order while swiping or in the switcher
-  let last = { scale: 1, lift: 0 };   // where layout() last put the cards
   let scroll = 0;       // switcher scroll, px (0 = first card centred)
 
   function order() {
@@ -44,7 +43,6 @@ export function startSwitcher() {
   }
 
   function layout(scale, lift, shift) {
-    last = { scale, lift };
     cards.forEach((id, k) => {
       apps.get(id).el.style.transform = `translate(${shift - k * pitch(scale)}px, ${-lift}px) scale(${scale})`;
     });
@@ -87,13 +85,19 @@ export function startSwitcher() {
     }
   }
 
-  // Close the app: its card slides off to the left while the home screen comes forward.
-  function goHome(slide) {
-    const { el } = apps.get(current);
+  // Close the app: its card shrinks into its icon on the home screen as home comes forward.
+  function goHome(animate) {
+    const id = current;
+    const { el } = apps.get(id);
     end(null);
-    if (slide) {
+    const icon = animate && $(`.tile[data-app="${id}"] .face`);
+    if (icon) {
+      // Where the icon sits on the panel, in layout px (unaffected by home's own animation).
+      let x = 0, y = 0;
+      for (let n = icon; n && n !== screen; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
+      const scale = icon.offsetWidth / SIZE;
       el.classList.add('leaving');
-      el.style.transform = `translate(${-SIZE}px, ${-last.lift}px) scale(${last.scale})`;   // straight out to the left
+      el.style.transform = `translate(${x + icon.offsetWidth / 2 - SIZE / 2}px, ${y + icon.offsetHeight - SIZE}px) scale(${scale})`;
       setTimeout(() => {
         el.style.transition = 'none';     // put it away without animating back across the screen
         el.classList.remove('leaving');
