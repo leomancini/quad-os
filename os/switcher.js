@@ -3,7 +3,7 @@ import { $, SIZE, BAR, clamp } from './dom.js';
 import { apps, current, recent, fit, screen, mount, open, home, setSwitcherCloser } from './shell.js';
 
 // Swipe up from the bottom edge of an app. The app follows the finger and shrinks to a
-// card. Once it has gone far enough to call up the switcher, the other apps pop in as
+// card. Once it has gone far enough to call up the switcher, the other apps slide in as
 // cards in a row beside it (most recent nearest). The home screen waits behind, back
 // and blurred, and only comes forward when the app is closed.
 //   flick up, or drag most of the way up  -> home

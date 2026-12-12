@@ -37,9 +37,9 @@
   visibility: visible;
   pointer-events: auto;
   z-index: 20;
-  transition: transform .26s var(--ease), opacity .18s, scale .38s var(--pop), visibility 0s;
+  transition: transform .26s var(--ease), opacity .18s, translate .38s var(--pop), visibility 0s;
 }
-.app.card.tracking { transition: opacity .18s, scale .38s var(--pop); }
+.app.card.tracking { transition: opacity .18s, translate .38s var(--pop); }
 /* A closing app's card slides away instead of fading on the spot. */
 .app.leaving {
   opacity: 1;
@@ -47,9 +47,10 @@
   z-index: 20;
   transition: transform .32s var(--ease);
 }
-/* The other apps' cards stay out of sight until the switcher is called up, then pop in. */
-.app.card.side { opacity: 0; scale: .7; }
-.app.card.side.in { opacity: 1; scale: 1; }
+/* The other apps' cards wait off to the left until the switcher is called up, then slide
+   in from that side with a little spring. */
+.app.card.side { opacity: 0; translate: -260px 0; }
+.app.card.side.in { opacity: 1; translate: 0 0; }
 .app.card > * { pointer-events: none; }
 
 /* swipe-up-from-bottom handle: big enough to see, clear of the bezel (which covers
