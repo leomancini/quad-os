@@ -26,6 +26,7 @@ function paint(ctx, px, cell, grid) {
 export default {
   id: 'pixel',
   name: 'Pixel',
+  icon: '<rect x="23" y="23" width="18" height="18" fill="#ff4a1c"/><rect x="41" y="23" width="18" height="18" fill="#ffd23f"/><rect x="59" y="23" width="18" height="18" fill="#1fb89a"/><rect x="23" y="41" width="18" height="18" fill="#ffd23f"/><rect x="41" y="41" width="18" height="18" fill="#f4f4f2"/><rect x="59" y="41" width="18" height="18" fill="#6f7dff"/><rect x="23" y="59" width="18" height="18" fill="#1fb89a"/><rect x="41" y="59" width="18" height="18" fill="#6f7dff"/><rect x="59" y="59" width="18" height="18" fill="#ff8ac4"/>',
 
   // Home-screen tile: the artwork itself, one canvas pixel per cell.
   tile(face, os) {

@@ -15,6 +15,7 @@ const TICKS = Array.from({ length: 12 }, (_, i) =>
 export default {
   id: 'timer',
   name: 'Timer',
+  icon: '<circle cx="50" cy="50" r="27" fill="none" stroke="#5a5a57" stroke-width="9"/><path d="M50 23 A27 27 0 1 1 23 50" fill="none" stroke="#ff4a1c" stroke-width="9"/><circle cx="50" cy="50" r="4" fill="#f4f4f2"/>',
   background: true, // mounted at boot so a running timer survives a reload
 
   // Home-screen tile: the time left. Kept current by render() below.

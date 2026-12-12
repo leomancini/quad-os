@@ -1,0 +1,40 @@
+.tt { height: 100%; display: flex; flex-direction: column; }
+.tt-top { height: 96px; display: flex; border-bottom: 2px solid var(--rule); }
+.tt-stat {
+  flex: 1;
+  padding: 0 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-right: 2px solid var(--rule);
+}
+.tt-stat:last-child { border-right: 0; }
+.tt-stat span { font-size: 20px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+.tt-stat b { font: 600 48px/1 var(--display); font-variant-numeric: tabular-nums; }
+
+.tt-board { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); }
+.tt-cell {
+  display: grid;
+  place-items: center;
+  border-right: 2px solid var(--rule);
+  border-bottom: 2px solid var(--rule);
+}
+.tt-cell:nth-child(3n) { border-right: 0; }
+.tt-cell[data-mark=""]:active { background: var(--fill); }
+.tt-cell svg { width: 116px; height: 116px; }
+.tt-cell:not([data-mark=""]) svg { animation: tt-in .22s var(--pop); }
+@keyframes tt-in {
+  from { transform: scale(.5); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.tt-cell.dim svg { opacity: .3; }
+.tt-cell.win { background: var(--fill); }
+
+.tt-say {
+  height: 84px;
+  padding: 0 24px var(--edge);
+  font-size: 26px;
+  color: var(--dim);
+  text-align: center;
+}
+.tt-say.over { color: var(--text); }

@@ -38,6 +38,7 @@ const ICONS = {
 export default {
   id: 'sketch',
   name: 'Sketch',
+  icon: '<path d="M22 66 C26 30 44 26 46 50 C48 74 64 72 62 48 C61 34 70 30 78 38" fill="none" stroke="#ff4a1c" stroke-width="9" stroke-linecap="round"/>',
 
   // Home-screen tile: a small copy of the current drawing.
   tile(face, os) {

@@ -97,7 +97,7 @@ export function startSwitcher() {
       } else if (shown || id === current) {
         // A card on show fades out where it is, then is put away.
         el.style.opacity = '0';
-        setTimeout(() => { if (!cards) { stow(app, wasOpen); drop(); } }, 200);
+        setTimeout(() => { if (!cards) { stow(app); drop(); } }, 200);
       } else {
         stow(app);
         drop();

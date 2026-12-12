@@ -4,9 +4,9 @@ A small touch "web OS" for a 720×720 square display, built for a Raspberry Pi 4
 Waveshare 4inch DPI LCD (C). It is plain HTML, CSS and JavaScript with no build step and
 no network dependency: the Pi serves it to itself and shows it in a full-screen browser.
 
-| Home | Timer | Calc | Stopwatch |
-| --- | --- | --- | --- |
-| ![Home](docs/home.png) | ![Timer](docs/timer.png) | ![Calc](docs/calc.png) | ![Stopwatch](docs/stopwatch.png) |
+| Home | Timer |
+| --- | --- |
+| ![Home](docs/home.png) | ![Timer](docs/timer.png) |
 
 ## Tilt
 
@@ -16,40 +16,20 @@ remembers it.
 
 ## What's in it
 
-- **Home** — a three-by-three grid of app previews with names underneath. A preview is a still picture
-  of the app as it was last left, retaken each time it closes (apps keep running in the
-  background, they are just not drawn). Opening an app grows its window out of the preview
-  to full screen; closing shrinks it back.
-- **Sketch** — finger drawing with colours, brush sizes, eraser, undo and clear. Supports
-  several fingers at once.
-- **Timer** — drag the ring to set up to 60 minutes or tap a preset length. Keeps running in the
-  background and notifies when done.
-
-- **Calc** — a four-function calculator with big keys.
-- **Dice** — one to four dice; tap to roll.
+- **Home** — a three-by-three grid of app icons with names underneath. Opening an app grows
+  its window out of the icon to full screen; closing shrinks it back. Apps keep running in
+  the background.
 - **Pairs** — a memory game: find the eight pairs of creatures in as few moves as you can.
 - **Peek** — creatures pop out of nine holes; tap them before they hide. Thirty seconds a round.
+- **Tic Tac** — noughts and crosses against the ghost, who is good but not perfect.
+- **Slide** — the eight-tile sliding puzzle: put the numbers in order.
+- **Dice** — one to four dice; tap to roll.
 - **Ghost** — ask it a question out loud, then tap it. It has opinions.
-- **Pixel** — a 16×16 pixel-art editor with a 12-colour palette, erase, fill and undo.
-- **Stopwatch** — start, stop and laps; keeps running in the background.
-
-The status bar is always the same, on the home screen and over every app: a short date, any
-app chips, the clock. It has no background; it floats over the app and inverts against
-whatever is beneath it. There is no back button. Drag up from the bottom edge of an app and
-it follows your finger, shrinking to a card, with the home screen dim and blurred behind:
-
-- swipe up and let go to close it: the card shrinks back into its place on the home screen and the home
-  screen comes forward;
-- swipe up far enough to shrink the app, then pause, for the app switcher: the other apps slide in from the left as cards
-  beside it. Drag sideways to browse, tap a card to open it, tap anywhere else for home;
-- let go early and the app glides back into place.
-
-A handle marks the edge for a second after an app opens, and again when you touch there.
-
-The enclosure's window hides at least 5 px of each edge of the panel and has 25 px round
-corners. `os/base.css` carries these as `--edge` and `--corner`; text and controls keep
-clear of them, apps have matching round corners, and the area outside the window is painted
-black.
+- **Sketch** — finger drawing with colours, brush sizes, eraser, undo and clear. Supports
+  several fingers at once.
+- **Pixel** — a small pixel-art grid with a palette, fill, undo and clear.
+- **Timer** — drag the ring to set up to 60 minutes or tap a preset length. Keeps running in the
+  background and notifies when done.
 
 ## Run it
 

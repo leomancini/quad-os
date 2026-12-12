@@ -24,6 +24,8 @@ const fresh = () => ({ deck: shuffled(), found: [], up: [], moves: 0 });
 export default {
   id: 'pairs',
   name: 'Pairs',
+  // two of the same creature, side by side
+  icon: `<g transform="translate(8 27) scale(.42)">${CREATURES[0]}</g><g transform="translate(50 27) scale(.42)">${CREATURES[0]}</g>`,
 
   mount(root, os) {
     let st = os.store.get('game', null);

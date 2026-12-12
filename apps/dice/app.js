@@ -8,6 +8,7 @@ const roll = () => 1 + Math.floor(Math.random() * 6);
 export default {
   id: 'dice',
   name: 'Dice',
+  icon: '<rect x="22" y="22" width="56" height="56" fill="#f4f4f2"/><circle cx="35" cy="35" r="5.5" fill="#000"/><circle cx="65" cy="35" r="5.5" fill="#000"/><circle cx="50" cy="50" r="5.5" fill="#000"/><circle cx="35" cy="65" r="5.5" fill="#000"/><circle cx="65" cy="65" r="5.5" fill="#000"/>',
 
   mount(root, os) {
     const st = { count: 2, values: [3, 4], ...os.store.get('state', {}) };

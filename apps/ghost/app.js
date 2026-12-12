@@ -15,6 +15,7 @@ const THINKING = ['Hmm…', 'Let me float on it…', 'Consulting the beyond…',
 export default {
   id: 'ghost',
   name: 'Ghost',
+  icon: `<g transform="translate(20 18) scale(.6)">${CREATURES[GHOST]}</g>`,
 
   mount(root, os) {
     let busy = false, last = -1;

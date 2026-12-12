@@ -8,6 +8,8 @@ const LINES = ['They barely noticed you.', 'A respectable haul.', 'They are star
 export default {
   id: 'peek',
   name: 'Peek',
+  // one eye looking over the edge of its hole
+  icon: `<g transform="translate(22 30) scale(.56)">${CREATURES[1]}</g><rect x="0" y="62" width="100" height="38" fill="#1a1a1a"/><rect x="18" y="62" width="64" height="6" fill="#f4f4f2"/>`,
 
   mount(root, os) {
     let best = os.store.get('best', 0);

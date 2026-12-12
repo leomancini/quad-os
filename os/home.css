@@ -1,6 +1,6 @@
 /* ---------- home ----------
-   A grid of slots under the status bar, names underneath. Each slot shows a still
-   picture of its app, retaken whenever the app closes (see shell.js).
+   A grid of slots under the status bar, names underneath. Each slot shows its
+   app's icon (see shell.js).
    Behind an open app the home screen sits back, out of sight. During a swipe it shows
    dimly through, blurred, and only comes forward, sharp, once the app is closed. The
    blur is switched on and off rather than animated: an animated blur costs the Pi about
@@ -33,16 +33,16 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 16px;
 }
-/* The slot: holds a still picture of the app (.shot, a scaled-down copy of its content). */
+/* The slot: holds the app's icon. */
 .tile .face {
   display: block;
   position: relative;
   overflow: hidden;
-  width: 164px;
-  height: 164px;
-  border-radius: 38px;
+  width: 132px;
+  height: 132px;
+  border-radius: 31px;
   background: var(--fill);
 }
 .tile .name {
@@ -51,19 +51,4 @@
   letter-spacing: .06em;
   text-transform: uppercase;
 }
-.shot {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 720px;
-  height: 720px;
-  padding-top: var(--bar);
-  transform: scale(calc(164 / 720));
-  transform-origin: 0 0;
-  text-align: left;
-  pointer-events: none;
-  contain: strict;
-}
-.shot .app-body { will-change: auto; }
-/* A still picture stays still. */
-.shot * { animation: none !important; transition: none !important; }
+.tile .face svg { display: block; width: 100%; height: 100%; }

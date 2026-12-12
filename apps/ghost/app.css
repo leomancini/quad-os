@@ -6,7 +6,9 @@
   to { transform: translateY(12px); }
 }
 .gh-ghost:active svg { scale: .96; }
-.gh-ghost.think svg { animation: gh-think 1.1s var(--ease); }
+/* Thinking moves the whole button, so the ghost's own bobbing carries on underneath and
+   it never jumps when the text changes. */
+.gh-ghost.think { animation: gh-think 1.1s var(--ease); }
 @keyframes gh-think {
   0% { transform: none; }
   25% { transform: translateY(-34px) rotate(-10deg); }
