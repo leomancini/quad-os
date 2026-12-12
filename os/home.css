@@ -1,23 +1,24 @@
 /* ---------- home ----------
    A grid of slots under the status bar, names underneath. Each closed app's own window
    rests in its slot as a live miniature (see windows.css).
-   Behind an open app the home screen sits back and blurred. It shows dimly through
-   during a swipe and only comes forward, sharp, once the app is closed. */
+   Behind an open app the home screen sits back, out of sight. During a swipe it shows
+   dimly through, blurred, and only comes forward, sharp, once the app is closed. The
+   blur is switched on and off rather than animated: an animated blur costs the Pi about
+   a fifth of its frames. */
 #home {
   position: absolute;
   inset: var(--bar) 0 0 0;
   display: flex;
   flex-direction: column;
   transform-origin: 50% 45%;
-  transition: opacity .3s, transform .46s var(--glide), filter .36s;
+  transition: opacity .3s, transform .46s var(--glide);
 }
 #screen.in-app #home {
   opacity: 0;
   transform: scale(.86);
-  filter: blur(16px);
   pointer-events: none;
 }
-#screen.in-app.swiping #home { opacity: .5; }
+#screen.in-app.swiping #home { opacity: .5; filter: blur(16px); }
 
 /* Two columns, three rows, set well in from the sides. */
 #tiles {

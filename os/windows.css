@@ -33,7 +33,9 @@
 .app.placed { transition: opacity .3s; translate: none; }
 /* While one app is open the other miniatures are out of sight. */
 #screen.in-app .app:not(.open):not(.card) { opacity: 0; }
-.app-body { position: relative; width: 720px; height: 656px; overflow: hidden; }
+/* The app's content is a layer of its own, so that while the window's corners animate the
+   Pi's GPU only re-clips a finished picture instead of redrawing the app every frame. */
+.app-body { position: relative; width: 720px; height: 656px; overflow: hidden; will-change: transform; }
 
 /* Cards: while an app is swiped up, and in the app switcher, apps are cards in a row
    beneath the status bar, which stays put. */
