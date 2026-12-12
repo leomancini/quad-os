@@ -1,0 +1,71 @@
+.pk { position: relative; height: 100%; display: flex; flex-direction: column; }
+.pk-top { height: 96px; display: flex; border-bottom: 2px solid var(--rule); }
+.pk-stat {
+  flex: 1;
+  padding: 0 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-right: 2px solid var(--rule);
+}
+.pk-stat:last-child { border-right: 0; }
+.pk-stat span { font-size: 20px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+.pk-stat b { font: 600 48px/1 var(--display); font-variant-numeric: tabular-nums; }
+
+.pk-board { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); touch-action: none; }
+/* A hole: a dark slot at the bottom of its cell that the creature rises out of. */
+.pk-hole {
+  position: relative;
+  overflow: hidden;
+  border-right: 2px solid var(--rule);
+  border-bottom: 2px solid var(--rule);
+}
+.pk-hole:nth-child(3n) { border-right: 0; }
+.pk-hole:nth-child(n + 7) { border-bottom: 0; }
+.pk-hole::after {
+  content: "";
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  bottom: 22px;
+  height: 10px;
+  background: var(--fill);
+}
+.pk-hole svg {
+  position: absolute;
+  left: 50%;
+  bottom: 32px;
+  width: 124px;
+  height: 124px;
+  margin-left: -62px;
+  transform: translateY(170px);
+  transition: transform .16s var(--ease);
+}
+.pk-hole.up svg { transform: none; transition: transform .22s var(--pop); }
+.pk-hole.got { background: var(--fill); }
+.pk-hole.got svg { transform: translateY(170px) scale(.6); }
+
+/* Before and after a round. */
+.pk-over {
+  position: absolute;
+  inset: 98px 0 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--bg);
+}
+.pk-over[hidden] { display: none; }
+.pk-over b { font: 600 96px/1 var(--display); text-transform: uppercase; }
+.pk-over span { font-size: 26px; color: var(--dim); margin-bottom: 30px; }
+.pk-go {
+  width: 320px;
+  height: 110px;
+  font: 600 44px/1 var(--display);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  background: var(--spot);
+  color: var(--ink);
+}
+.pk-go:active { opacity: .8; }

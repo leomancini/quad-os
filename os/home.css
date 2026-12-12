@@ -20,13 +20,13 @@
 }
 #screen.in-app.swiping #home { opacity: .5; filter: blur(16px); }
 
-/* Two columns, three rows, set well in from the sides. */
+/* Three columns, three rows. */
 #tiles {
   flex: 1;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   grid-auto-rows: 1fr;
-  padding: 0 150px calc(10px + var(--edge));
+  padding: 0 44px calc(10px + var(--edge));
 }
 .tile {
   display: flex;
@@ -65,3 +65,5 @@
   contain: strict;
 }
 .shot .app-body { will-change: auto; }
+/* A still picture stays still. */
+.shot * { animation: none !important; transition: none !important; }

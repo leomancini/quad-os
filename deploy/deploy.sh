@@ -16,6 +16,7 @@ ssh "$HOST" '
   cp ~/quad-os/deploy/quados.service ~/.config/systemd/user/quados.service
   systemctl --user daemon-reload
   systemctl --user enable --now quados.service
+  systemctl --user restart quados.service
   mkdir -p ~/.config/autostart
   cp ~/quad-os/deploy/quad-os.desktop ~/.config/autostart/quad-os.desktop
 '

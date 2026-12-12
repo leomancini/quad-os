@@ -1,0 +1,82 @@
+.pr { position: relative; height: 100%; display: flex; flex-direction: column; }
+.pr-top {
+  height: 96px;
+  display: flex;
+  align-items: stretch;
+  border-bottom: 2px solid var(--rule);
+}
+.pr-stat {
+  flex: 1;
+  padding: 0 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-right: 2px solid var(--rule);
+}
+.pr-stat span { font-size: 20px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+.pr-stat b { font: 600 48px/1 var(--display); font-variant-numeric: tabular-nums; }
+.pr-new { width: 240px; font: 600 30px/1 var(--display); letter-spacing: .04em; text-transform: uppercase; }
+.pr-new:active, .pr-again:active { background: var(--fill); }
+
+.pr-board {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+}
+/* A card face down is a plain dark square; face up it shows its creature. */
+.pr-card {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: var(--fill);
+  border-right: 2px solid var(--bg);
+  border-bottom: 2px solid var(--bg);
+}
+.pr-card:nth-child(4n) { border-right: 0; }
+.pr-card:nth-child(n + 13) { border-bottom: 0; }
+.pr-card:active { background: #242424; }
+.pr-card svg { width: 104px; height: 104px; opacity: 0; transform: scale(.6); transition: opacity .12s, transform .18s var(--pop); }
+.pr-card.up { background: var(--bg); }
+.pr-card.up svg { opacity: 1; transform: none; }
+/* A found pair hops, then settles in, blinking now and then. */
+.pr-card.hop svg { animation: pr-hop .5s var(--ease); }
+@keyframes pr-hop {
+  0% { transform: none; }
+  35% { transform: translateY(-18px) rotate(-6deg); }
+  70% { transform: translateY(0) rotate(4deg); }
+  100% { transform: none; }
+}
+.pr-card.found .pr-eye { transform-box: fill-box; transform-origin: 50% 50%; animation: pr-blink 4.2s infinite; }
+.pr-card.found:nth-child(odd) .pr-eye { animation-delay: 1.7s; }
+.pr-card.found:nth-child(3n) .pr-eye { animation-duration: 5.6s; }
+@keyframes pr-blink {
+  0%, 94%, 100% { transform: none; }
+  97% { transform: scaleY(.1); }
+}
+
+/* Finished: the result sits over the top strip; the creatures stay on show. */
+.pr-won {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-left: 24px;
+  background: var(--bg);
+  border-bottom: 2px solid var(--rule);
+}
+.pr-won[hidden] { display: none; }
+.pr-won b { font: 600 48px/1 var(--display); color: var(--spot); white-space: nowrap; }
+.pr-won span { flex: 1; font-size: 22px; line-height: 1.15; color: var(--dim); }
+.pr-again {
+  align-self: stretch;
+  width: 200px;
+  font: 600 30px/1 var(--display);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  background: var(--spot);
+  color: var(--ink);
+}
+.pr-again:active { background: var(--spot); opacity: .8; }

@@ -166,7 +166,16 @@ export function startShell() {
     el.dataset.app = def.id;
     el.innerHTML = '<span class="face"></span><span class="name"></span>';
     $('.name', el).textContent = def.name;
-    el.addEventListener('click', () => open(def.id));
+    // Opened on release rather than on click: for a moment after a swipe the browser
+    // delivers touches but holds back their clicks, which made a quick re-open do nothing.
+    let down = null;
+    el.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
+    el.addEventListener('pointerup', (e) => {
+      if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 30 * fit) open(def.id);
+      down = null;
+    });
+    el.addEventListener('pointercancel', () => { down = null; });
+    el.addEventListener('click', (e) => { if (!e.pointerType) open(def.id); });   // keyboard
     tiles.append(el);
   }
 

@@ -1,0 +1,60 @@
+.dc { height: 100%; display: flex; flex-direction: column; }
+.dc-top {
+  height: 96px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px solid var(--rule);
+}
+.dc-top span { font-size: 24px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+.dc-top b { font: 600 64px/1 var(--display); font-variant-numeric: tabular-nums; }
+
+.dc-table {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 28px;
+  padding: 0 110px;
+}
+.dc-table[data-count="1"] { --die: 260px; }
+.dc-table[data-count="2"] { --die: 220px; padding: 0 40px; }
+.dc-table[data-count="3"], .dc-table[data-count="4"] { --die: 180px; }
+.dc-die {
+  width: var(--die);
+  height: var(--die);
+  padding: calc(var(--die) * .13);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  place-items: center;
+  background: var(--text);
+  transform: rotate(var(--turn));
+}
+.dc-die.tumble { transform: rotate(var(--turn)) scale(.94); }
+.dc-die i { width: 72%; height: 72%; border-radius: 50%; }
+.dc-die i.on { background: var(--ink); }
+/* the single pip of a one is the spot colour */
+.dc-die[data-v="1"] i.on { background: var(--spot); }
+
+.dc-bar { height: 110px; display: flex; border-top: 2px solid var(--rule); }
+.dc-bar button {
+  width: 100px;
+  padding-bottom: var(--edge);
+  font: 600 44px/1 var(--display);
+  border-right: 2px solid var(--rule);
+  color: var(--dim);
+}
+.dc-bar button:active { background: var(--fill); }
+.dc-bar button.on { background: var(--text); color: var(--ink); }
+.dc-bar .dc-roll {
+  flex: 1;
+  border-right: 0;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  background: var(--spot);
+  color: var(--ink);
+}
+.dc-bar .dc-roll:active { background: var(--spot); opacity: .8; }

@@ -2,7 +2,7 @@
 Description=Quad OS local web server (http://127.0.0.1:8720)
 
 [Service]
-ExecStart=/usr/bin/python3 -m http.server 8720 --bind 127.0.0.1 --directory %h/quad-os
+ExecStart=/usr/bin/python3 %h/quad-os/deploy/serve.py %h/quad-os
 Restart=on-failure
 
 [Install]

@@ -11,7 +11,7 @@
   justify-content: space-between;
   /* Side padding is set so the gap from the window's edge to the date (and to the clock)
      equals the gap above their capitals. */
-  padding: var(--edge) 23px 0;
+  padding: calc(var(--edge) + 8px) 27px 0;
   color: #fff;
   mix-blend-mode: difference;
   pointer-events: none;

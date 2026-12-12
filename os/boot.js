@@ -35,6 +35,6 @@ startSwitcher();
 // For the console, and for anything outside the OS that wants to drive it.
 window.Quad = { open, home, apps };
 
-// Deep link for testing: #app=timer or #app=gallery&arg=2
+// Deep link for testing: #app=timer (apps that take one also get &arg=...)
 const hash = new URLSearchParams(location.hash.slice(1));
 if (hash.get('app')) open(hash.get('app'), hash.get('arg'));
