@@ -124,6 +124,14 @@ export function startShell() {
   }
 
   // Every app is mounted straight away: its window is its own preview on the home screen.
+  // They are put in place without animation: nothing should glide or change shape while
+  // the page is loading. Animations switch on once the fonts are in and layout is final.
+  screen.classList.add('booting');
   for (const app of apps.values()) mount(app);
-  document.fonts?.ready.then(() => { for (const app of apps.values()) rest(app); });
+  const settled = () => {
+    for (const app of apps.values()) rest(app);
+    screen.getBoundingClientRect();
+    requestAnimationFrame(() => screen.classList.remove('booting'));
+  };
+  Promise.race([document.fonts?.ready, new Promise((done) => setTimeout(done, 1500))]).then(settled);
 }

@@ -27,6 +27,8 @@
   z-index: 12;
   transition: transform .46s var(--glide), border-radius .46s var(--glide), opacity .2s, z-index 0s;
 }
+/* Nothing animates while the page is loading (see startShell). */
+#screen.booting .app { transition: none; }
 /* While one app is open the other miniatures are out of sight. */
 #screen.in-app .app:not(.open):not(.card) { opacity: 0; }
 .app-body { position: relative; width: 720px; height: 656px; overflow: hidden; }
