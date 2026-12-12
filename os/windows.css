@@ -20,7 +20,7 @@
   /* Closed, the window is invisible over its icon: it fades out as it lands there, and
      fades in as it leaves. */
   opacity: 0;
-  transition: transform .46s var(--glide), border-radius .46s var(--glide), opacity .32s ease-in-out .12s, z-index 0s .46s;
+  transition: transform .46s var(--glide), border-radius .46s var(--glide), opacity .3s ease-out, z-index 0s .46s;
   will-change: transform;
 }
 .app.open {
