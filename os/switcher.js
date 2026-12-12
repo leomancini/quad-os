@@ -1,6 +1,6 @@
 // The swipe-up gesture and the app switcher.
 import { $, SIZE, BAR, clamp } from './dom.js';
-import { apps, current, recent, fit, screen, mount, open, home, setSwitcherCloser } from './shell.js';
+import { apps, current, recent, fit, screen, mount, open, home, stow, unstow, setSwitcherCloser } from './shell.js';
 
 // Swipe up from the bottom edge of an app. The app follows the finger and shrinks to a
 // card; the home screen waits behind, back and blurred, until the app is closed.
@@ -10,7 +10,7 @@ import { apps, current, recent, fit, screen, mount, open, home, setSwitcherClose
 //                                   a card to open it, tap elsewhere for home
 //   barely move                  -> back to the app
 const EDGE_ZONE = 72;      // px from the bottom where the gesture can start
-const EDGE_SLOP = 10;      // px of upward travel before the app starts to move
+const EDGE_SLOP = 24;      // px of upward travel before the app starts to move (less is a tap that slipped)
 const EDGE_SWITCH = 140;   // px of travel (card about three-quarters size) before a pause or a release counts
 const EDGE_HOME = 400;     // px of travel past which it always goes home
 const EDGE_FLICK = 0.5;    // px per ms upward that goes home regardless of travel
@@ -36,6 +36,7 @@ export function startSwitcher() {
     for (const id of cards) {
       const app = apps.get(id);
       mount(app);
+      clearTimeout(app.stowing);
       app.el.style.opacity = '';
       app.el.classList.add('card', 'tracking');
       app.el.classList.toggle('side', id !== current);
@@ -53,9 +54,15 @@ export function startSwitcher() {
     for (const id of cards) apps.get(id).el.classList.toggle('tracking', on);
   }
 
-  // The other apps' cards pop in (or back out); CSS does the spring.
+  // The other apps' cards slide in (or back out); CSS does the spring. Their windows are
+  // only brought out when they are first needed.
   function popIn(on) {
-    for (const id of cards) if (id !== current) apps.get(id).el.classList.toggle('in', on);
+    for (const id of cards) {
+      if (id === current) continue;
+      const app = apps.get(id);
+      if (on && app.el.classList.contains('away')) { unstow(app); app.el.getBoundingClientRect(); }
+      app.el.classList.toggle('in', on);
+    }
   }
 
   function settle() {
@@ -71,36 +78,29 @@ export function startSwitcher() {
     setSwitcherCloser(null);
     screen.classList.remove('swiping', 'switcher');
     for (const id of ids) {
-      const { el } = apps.get(id);
+      const app = apps.get(id), { el } = app;
       const shown = el.classList.contains('in');
+      const wasOpen = id === current;
       el.classList.remove('tracking', 'side', 'in');
+      // Leave being a card: back to the slot, and (unless it is the app closing) away.
+      const drop = () => {
+        el.classList.remove('card');
+        el.style.transform = '';
+        el.style.opacity = '';
+      };
       if (id === keep) {
         // Glide back to full screen as a card, then become an ordinary app again.
         el.style.transform = '';
         setTimeout(() => { if (!cards) el.classList.remove('card'); }, 280);
+      } else if (id === current && !keep) {
+        drop();   // the app being closed glides to its slot; home() puts it away after
+      } else if (shown || id === current) {
+        // A card on show fades out where it is, then is put away.
+        el.style.opacity = '0';
+        setTimeout(() => { if (!cards) { stow(app, wasOpen); drop(); } }, 200);
       } else {
-        // Back to its place on the home screen, without flying there: the card is put
-        // straight in its slot and fades in with the home screen.
-        const place = () => {
-          el.style.transition = 'none';     // jump to the slot, invisible...
-          el.classList.remove('card');
-          el.style.transform = '';
-          el.style.opacity = '0';
-          el.getBoundingClientRect();
-          el.style.transition = '';         // ...then only fade
-          el.classList.add('placed');
-          el.style.opacity = '';
-          setTimeout(() => el.classList.remove('placed'), 400);
-        };
-        if (keep && (shown || id === current)) {
-          // Another card was picked: this one fades out where it is first.
-          el.style.opacity = '0';
-          setTimeout(() => { if (!cards) place(); }, 200);
-        } else if (id === current) {
-          // The app being closed glides to its slot.
-          el.classList.remove('card');
-          el.style.transform = '';
-        } else place();
+        stow(app);
+        drop();
       }
     }
   }

@@ -2,7 +2,8 @@
 //
 // An app is a module in apps/<id>/app.js whose default export is { id, name, mount }.
 //   mount(root, os)  called once, at boot. May return { show(), hide(), deeplink(arg) }.
-// Every app stays mounted: closed, its window is its live preview on the home screen.
+// Every app stays mounted and keeps running. Closed, its window is put away and the home
+// screen shows a still picture of how it looked.
 // `os` is the context() object below.
 import { $, SIZE } from './dom.js';
 import { store } from './store.js';
@@ -30,7 +31,6 @@ function context(id) {
     store: store(id),
     notify: (o) => notify({ ...o, onTap: () => open(id) }),
     chip: (text) => { setChip(id, text); renderChips(current); },
-    face: () => face(id),
     isOpen: () => current === id,
     scale: () => fit,
     home,
@@ -39,10 +39,12 @@ function context(id) {
 }
 
 // ---- home-screen previews ----
-// A closed app is not hidden. Its real window rests, scaled down, in its slot on the home
-// screen, so the home screen is a grid of live miniatures. Opening an app is that window
-// growing to full screen; closing is it shrinking back. CSS does the gliding (windows.css);
-// this works out where each window rests.
+// Each slot on the home screen holds a still picture of its app (a copy of the app's
+// content, scaled down). Opening an app is its real window growing out of the slot to
+// full screen; closing is it shrinking back, after which the picture is retaken and the
+// window is put away. Still pictures are part of the home screen's own layer, so the Pi
+// animates one window at a time instead of six. CSS does the gliding (windows.css); this
+// works out where each window rests and takes the pictures.
 function rest(app) {
   const slot = face(app.def.id);
   if (!slot || !app.el) return;
@@ -52,6 +54,38 @@ function rest(app) {
   app.el.style.setProperty('--rest',
     `translate(${x + slot.offsetWidth / 2 - SIZE / 2}px, ${y + slot.offsetHeight - SIZE}px) scale(${scale})`);
   app.el.style.setProperty('--rest-radius', `${parseFloat(getComputedStyle(slot).borderRadius) / scale}px`);
+}
+
+// Retake the still picture in an app's slot.
+export function snapshot(app) {
+  const slot = face(app.def.id);
+  if (!slot || !app.el) return;
+  const live = app.el.firstChild;
+  const body = live.cloneNode(true);
+  const from = live.querySelectorAll('canvas'), to = body.querySelectorAll('canvas');
+  from.forEach((c, i) => { try { to[i].getContext('2d').drawImage(c, 0, 0); } catch { /* empty canvas */ } });
+  const style = getComputedStyle(app.el);
+  const shot = document.createElement('div');
+  shot.className = 'shot';
+  shot.inert = true;
+  shot.style.background = style.backgroundColor;
+  shot.style.paddingTop = style.paddingTop;
+  body.style.height = getComputedStyle(live).height;
+  shot.append(body);
+  slot.replaceChildren(shot);
+}
+
+// Put a closed app's window away (it keeps running, it just isn't drawn).
+export function stow(app, retake = false) {
+  clearTimeout(app.stowing);
+  if (!app.el || app.def.id === current) return;
+  if (retake) snapshot(app);
+  app.el.classList.add('away');
+}
+// Bring a window back so it can be shown, starting from its slot.
+export function unstow(app) {
+  clearTimeout(app.stowing);
+  app.el?.classList.remove('away');
 }
 
 export function mount(app) {
@@ -75,6 +109,7 @@ export function open(id, arg) {
   mount(app);
   recent = [id, ...recent.filter((x) => x !== id)];
   if (current !== id) {
+    unstow(app);
     app.el.getBoundingClientRect(); // commit where it is so the transition runs
     app.el.classList.add('open');
     current = id;
@@ -93,12 +128,17 @@ export function home() {
   app.api.hide?.();
   app.el.classList.remove('open');
   current = null;
+  // Once it has shrunk into its slot, swap the window for a fresh still picture.
+  clearTimeout(app.stowing);
+  app.stowing = setTimeout(() => { if (!app.el.classList.contains('card')) stow(app, true); }, 520);
   screen.classList.remove('in-app');
   title();
   renderChips(current);
 }
 
 export { title as refreshTitle };
+
+const clampTilt = (v) => Math.max(-5, Math.min(5, parseFloat(v) || 0));
 
 // On the real panel fit is 1; on a bigger dev screen the 720 px square is scaled to fit.
 function fitScreen() {
@@ -110,6 +150,13 @@ function fitScreen() {
 export function startShell() {
   screen = $('#screen');
   fitScreen();
+  // Tilt: degrees clockwise to turn the whole picture, for a panel that sits a little
+  // crooked in its enclosure. Set it once on the device with ?tilt=1 (or ?tilt=0 to
+  // clear it); it is remembered there.
+  const asked = new URLSearchParams(location.search).get('tilt');
+  if (asked != null) localStorage.setItem('quad.tilt', asked);
+  const tilt = clampTilt(localStorage.getItem('quad.tilt'));
+  if (tilt) screen.style.setProperty('--tilt', `${tilt}deg`);
   addEventListener('resize', fitScreen);
 
   const tiles = $('#tiles');
@@ -123,13 +170,13 @@ export function startShell() {
     tiles.append(el);
   }
 
-  // Every app is mounted straight away: its window is its own preview on the home screen.
-  // They are put in place without animation: nothing should glide or change shape while
-  // the page is loading. Animations switch on once the fonts are in and layout is final.
+  // Every app is mounted straight away, without animation: nothing should glide or change
+  // shape while the page is loading. Once the fonts are in and layout is final, each has
+  // its picture taken for the home screen and is put away, and animations switch on.
   screen.classList.add('booting');
   for (const app of apps.values()) mount(app);
   const settled = () => {
-    for (const app of apps.values()) rest(app);
+    for (const app of apps.values()) { rest(app); stow(app, true); if (app.def.id === current) snapshot(app); }
     screen.getBoundingClientRect();
     requestAnimationFrame(() => screen.classList.remove('booting'));
   };

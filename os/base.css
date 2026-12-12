@@ -77,5 +77,6 @@ button {
   background: var(--bg);
   overflow: hidden;
   touch-action: none;
-  transform: scale(var(--fit, 1));
+  /* --tilt squares the picture up with an enclosure the panel sits slightly crooked in. */
+  transform: rotate(var(--tilt, 0deg)) scale(var(--fit, 1));
 }

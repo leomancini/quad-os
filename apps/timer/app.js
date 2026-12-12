@@ -74,8 +74,6 @@ export default {
         b.classList.toggle('on', Number(b.dataset.s) === st.dur);
       });
       os.chip(st.running ? text : null);
-      const tile = os.face()?.firstChild;
-      if (tile && tile.textContent !== text) tile.textContent = text;
     }
 
     function set(dur) {

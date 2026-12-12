@@ -1,6 +1,6 @@
 /* ---------- home ----------
-   A grid of slots under the status bar, names underneath. Each closed app's own window
-   rests in its slot as a live miniature (see windows.css).
+   A grid of slots under the status bar, names underneath. Each slot shows a still
+   picture of its app, retaken whenever the app closes (see shell.js).
    Behind an open app the home screen sits back, out of sight. During a swipe it shows
    dimly through, blurred, and only comes forward, sharp, once the app is closed. The
    blur is switched on and off rather than animated: an animated blur costs the Pi about
@@ -35,9 +35,11 @@
   justify-content: center;
   gap: 8px;
 }
-/* The slot an app's miniature rests in. */
+/* The slot: holds a still picture of the app (.shot, a scaled-down copy of its content). */
 .tile .face {
   display: block;
+  position: relative;
+  overflow: hidden;
   width: 164px;
   height: 164px;
   border-radius: 38px;
@@ -49,3 +51,17 @@
   letter-spacing: .06em;
   text-transform: uppercase;
 }
+.shot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 720px;
+  height: 720px;
+  padding-top: var(--bar);
+  transform: scale(calc(164 / 720));
+  transform-origin: 0 0;
+  text-align: left;
+  pointer-events: none;
+  contain: strict;
+}
+.shot .app-body { will-change: auto; }

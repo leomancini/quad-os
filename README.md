@@ -8,10 +8,18 @@ no network dependency: the Pi serves it to itself and shows it in a full-screen 
 | --- | --- | --- | --- | --- |
 | ![Home](docs/home.png) | ![Gallery](docs/gallery.png) | ![Timer](docs/timer.png) | ![Calc](docs/calc.png) | ![Stopwatch](docs/stopwatch.png) |
 
+## Tilt
+
+If the panel sits slightly crooked in its enclosure, open the OS once with `?tilt=1` to turn
+the whole picture 1° clockwise (negative for anticlockwise, `?tilt=0` to clear). The device
+remembers it.
+
 ## What's in it
 
-- **Home** — two columns of live miniatures: each closed app's real window, scaled down, with
-  its name underneath. Opening an app grows that window to full screen; closing shrinks it back.
+- **Home** — two columns of app previews with names underneath. A preview is a still picture
+  of the app as it was last left, retaken each time it closes (apps keep running in the
+  background, they are just not drawn). Opening an app grows its window out of the preview
+  to full screen; closing shrinks it back.
 - **Gallery** — nine generated artworks. Tap for full screen, swipe sideways to browse,
   swipe down to close, tap to hide the controls.
 - **Sketch** — finger drawing with colours, brush sizes, eraser, undo and clear. Supports

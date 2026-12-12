@@ -1,6 +1,6 @@
 /* ---------- app windows ---------- */
-/* A closed app rests, scaled down, in its slot on the home screen (--rest and
-   --rest-radius come from shell.js): the home screen is a grid of live miniatures. Open,
+/* A closed app's window rests, scaled down, exactly over its slot on the home screen
+   (--rest and --rest-radius come from shell.js), where it is put away once it has landed. Open,
    it fills the panel with the enclosure window's round corners (the window's radius plus
    the hidden strip, so the two are concentric). Opening and closing glide between the
    two, corners included. */
@@ -29,8 +29,8 @@
 }
 /* Nothing animates while the page is loading (see startShell). */
 #screen.booting .app { transition: none; }
-/* An app put straight back in its slot (see end() in switcher.js): it only fades in. */
-.app.placed { transition: opacity .3s; translate: none; }
+/* A closed app's window is put away; the home screen shows a still picture of it. */
+.app.away { display: none; }
 /* While one app is open the other miniatures are out of sight. */
 #screen.in-app .app:not(.open):not(.card) { opacity: 0; }
 /* The app's content is a layer of its own, so that while the window's corners animate the

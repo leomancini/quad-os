@@ -43,7 +43,6 @@ export default {
       lap.disabled = !st.running && t === 0;
       root.firstChild.classList.toggle('running', st.running);
       os.chip(st.running ? short : null);
-      setText(os.face()?.firstChild, short);
     }
 
     function renderLaps() {
