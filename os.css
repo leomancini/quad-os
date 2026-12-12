@@ -276,13 +276,15 @@ button {
 .toast.out { transform: translateY(-100%); }
 @keyframes toast-in { from { transform: translateY(-100%); } }
 
-/* ---------- dev aid: ?bezel=1 draws the enclosure's window over the screen ---------- */
-html.bezel #screen::after {
+/* ---------- the enclosure's window ----------
+   Everything outside the window is painted black, so the picture ends in the same
+   round corners as the enclosure and nothing is half cut off at the rim. */
+#screen::after {
   content: "";
   position: absolute;
   inset: var(--edge);
   border-radius: var(--corner);
-  box-shadow: 0 0 0 60px #6f4e37;
+  box-shadow: 0 0 0 60px #000;
   z-index: 100;
   pointer-events: none;
 }

@@ -27,7 +27,8 @@ the app follows your finger and shrinks, and goes home if you let go far enough 
 
 The enclosure's window hides about 8 px of each edge of the panel and has 25 px round
 corners. `os.css` carries these as `--edge` and `--corner`; backgrounds run full bleed, and
-text and controls keep clear of them. Add `?bezel=1` to draw the window on a desktop browser.
+text and controls keep clear of them. The area outside the window is painted black, so the
+picture has the same round corners as the enclosure.
 
 ## Run it
 

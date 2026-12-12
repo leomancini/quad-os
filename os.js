@@ -249,7 +249,6 @@ const Quad = (() => {
     screen = $('#screen');
     const params = new URLSearchParams(location.search);
     if (params.has('kiosk')) document.documentElement.classList.add('kiosk');
-    if (params.has('bezel')) document.documentElement.classList.add('bezel');
 
     fitScreen();
     addEventListener('resize', fitScreen);
