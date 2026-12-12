@@ -26,6 +26,12 @@
   --fill: #1a1a1a;
   --spot: #ff4a1c;
   --bar: 64px;
+  /* The enclosure's window is a little smaller than the panel and has round corners:
+     it hides about --edge of every side and cuts each corner at --corner (measured
+     from the visible edge). Backgrounds run full bleed underneath; text, icons and
+     anything that must be read or seen stays clear of both. */
+  --edge: 8px;
+  --corner: 25px;
   --display: "Barlow Condensed", "Arial Narrow", sans-serif;
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
@@ -79,7 +85,7 @@ button {
   display: flex;
   align-items: stretch;
   justify-content: space-between;
-  padding-right: 24px;
+  padding: var(--edge) 24px 0 0;
   background: var(--bg);
   border-bottom: 2px solid var(--rule);
   z-index: 30;
@@ -189,6 +195,8 @@ button {
   letter-spacing: .06em;
   text-transform: uppercase;
 }
+/* bottom row: lift the label clear of the hidden edge and the corner cut */
+.tile:nth-child(n + 4) .name { padding-bottom: calc(10px + var(--edge)); }
 .tile:active .face { opacity: .6; }
 
 /* ---------- app windows ---------- */
@@ -213,21 +221,35 @@ button {
 }
 .app-body { position: relative; width: 720px; height: 656px; overflow: hidden; }
 
-/* swipe-up-from-bottom hint */
+/* While an app is being swiped up it tracks the finger: no transition, a hairline
+   outline so the shrinking card reads against the home screen behind it. */
+.app.dragging {
+  transition: none;
+  transform-origin: 50% 100%;
+  outline: 2px solid var(--rule);
+  z-index: 20;
+}
+.app { transform-origin: 50% 100%; }
+#screen.in-app.swiping #home { opacity: var(--peek, 0); transition: none; }
+
+/* swipe-up-from-bottom handle: big enough to see, clear of the bezel (which covers
+   about 8 px of the panel's edge), and inverted so it shows on any app. */
 #edge {
   position: absolute;
   left: 50%;
-  bottom: 5px;
-  width: 96px;
-  height: 4px;
-  margin-left: -48px;
-  background: rgba(255, 255, 255, .4);
+  bottom: 18px;
+  width: 200px;
+  height: 8px;
+  margin-left: -100px;
+  background: #fff;
+  mix-blend-mode: difference;
   z-index: 40;
   pointer-events: none;
   opacity: 0;
   transition: opacity .2s;
 }
-#screen.in-app #edge { opacity: 1; }
+#screen.in-app #edge { opacity: .75; }
+#screen.in-app.swiping #edge { opacity: 0; transition: none; }
 
 /* ---------- notifications ---------- */
 #toasts {
@@ -244,7 +266,7 @@ button {
   text-align: left;
   background: var(--spot);
   color: var(--ink);
-  padding: 18px 24px;
+  padding: calc(18px + var(--edge)) 24px 18px;
   font-size: 24px;
   border-bottom: 2px solid var(--bg);
   animation: toast-in .25s var(--ease);
@@ -253,3 +275,14 @@ button {
 .toast b { display: block; font: 600 40px/1.1 var(--display); text-transform: uppercase; letter-spacing: .02em; }
 .toast.out { transform: translateY(-100%); }
 @keyframes toast-in { from { transform: translateY(-100%); } }
+
+/* ---------- dev aid: ?bezel=1 draws the enclosure's window over the screen ---------- */
+html.bezel #screen::after {
+  content: "";
+  position: absolute;
+  inset: var(--edge);
+  border-radius: var(--corner);
+  box-shadow: 0 0 0 60px #6f4e37;
+  z-index: 100;
+  pointer-events: none;
+}

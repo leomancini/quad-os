@@ -176,30 +176,80 @@ const Quad = (() => {
     screen.style.setProperty('--fit', fit);
   }
 
-  // Swipe up from the bottom edge of any app to go home.
+  // Swipe up from the bottom edge of any app to go home. The app follows the finger and
+  // shrinks like a card, with the home screen showing through behind it; let go past the
+  // threshold (or flick) and it goes home, otherwise it settles back.
+  const EDGE_ZONE = 72;     // px from the bottom where the gesture can start
+  const EDGE_SLOP = 10;     // px of upward travel before the app starts to move
+  const EDGE_COMMIT = 170;  // px of travel that sends the app home on release
+  const EDGE_FLICK = 0.45;  // px per ms upward that sends it home regardless of travel
   function edgeGesture() {
     let g = null;
+    const clamp = (v) => Math.max(0, Math.min(1, v));
+
+    function finish(goHome) {
+      const { el } = g;
+      const dy = g.dy;
+      g = null;
+      if (!el) return;
+      el.classList.remove('dragging');
+      screen.classList.remove('swiping');
+      screen.style.removeProperty('--peek');
+      if (goHome) {
+        // Fly the card on up and out; home() hides it once the transition has run.
+        el.style.transform = `translate(0, ${-(dy + 160)}px) scale(.3)`;
+        home();
+        setTimeout(() => { el.style.transform = ''; }, 260);
+      } else {
+        el.style.transform = '';
+      }
+    }
+
     addEventListener('pointerdown', (e) => {
+      if (g) return;
       const s = screen.getBoundingClientRect();
       const y = (e.clientY - s.top) / fit;
-      g = current && y > SIZE - 40 ? { id: e.pointerId, y: e.clientY, t: performance.now() } : null;
+      if (!current || y < SIZE - EDGE_ZONE || y > SIZE) return;
+      g = { id: e.pointerId, x: e.clientX, y: e.clientY, dy: 0, el: null, trail: [[performance.now(), e.clientY]] };
     }, true);
+
     addEventListener('pointermove', (e) => {
       if (!g || e.pointerId !== g.id) return;
-      if ((g.y - e.clientY) / fit > 70 && performance.now() - g.t < 600) {
-        g = null;
-        home();
+      const dy = Math.max(0, (g.y - e.clientY) / fit);
+      const dx = (e.clientX - g.x) / fit;
+      g.dy = dy;
+      g.trail.push([performance.now(), e.clientY]);
+      if (g.trail.length > 6) g.trail.shift();
+      if (!g.el) {
+        if (dy < EDGE_SLOP) return;
+        g.el = apps.get(current).el;
+        g.el.classList.add('dragging');
+        screen.classList.add('swiping');
       }
+      // Past the slop the gesture belongs to the shell, not the app underneath.
+      e.stopPropagation();
+      const scale = 1 - 0.6 * clamp(dy / 560);
+      g.el.style.transform = `translate(${dx * 0.4}px, ${-dy}px) scale(${scale})`;
+      screen.style.setProperty('--peek', clamp(dy / 260));
     }, true);
-    const end = () => { g = null; };
-    addEventListener('pointerup', end, true);
-    addEventListener('pointercancel', end, true);
+
+    addEventListener('pointerup', (e) => {
+      if (!g || e.pointerId !== g.id) return;
+      const [t0, y0] = g.trail[0];
+      const dt = performance.now() - t0;
+      const speed = dt > 0 ? (y0 - e.clientY) / fit / dt : 0;   // px per ms, upward
+      finish(!!g.el && (g.dy > EDGE_COMMIT || (speed > EDGE_FLICK && g.dy > 40)));
+    }, true);
+    addEventListener('pointercancel', (e) => {
+      if (g && e.pointerId === g.id) finish(false);
+    }, true);
   }
 
   function boot() {
     screen = $('#screen');
     const params = new URLSearchParams(location.search);
     if (params.has('kiosk')) document.documentElement.classList.add('kiosk');
+    if (params.has('bezel')) document.documentElement.classList.add('bezel');
 
     fitScreen();
     addEventListener('resize', fitScreen);

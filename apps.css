@@ -55,8 +55,8 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 84px;
-  padding-left: 24px;
+  height: calc(84px + var(--edge));
+  padding: 0 0 var(--edge) 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -91,7 +91,7 @@
   border-top: 2px solid var(--rule);
 }
 /* colours are a flush paint strip; the selected one carries a black square */
-.sk-swatch { width: 68px; background: var(--c); display: grid; place-items: center; }
+.sk-swatch { width: 68px; background: var(--c); display: grid; place-items: center; padding-bottom: var(--edge); }
 .sk-swatch.on::after { content: ""; width: 22px; height: 22px; background: #000; }
 .sk-gap { flex: 1; }
 .sk-tool {
@@ -99,6 +99,7 @@
   border-left: 2px solid var(--rule);
   display: grid;
   place-items: center;
+  padding-bottom: var(--edge);
 }
 .sk-tool svg { width: 34px; height: 34px; }
 .sk-tool:active { background: var(--fill); }
@@ -164,6 +165,7 @@
 
 .tm-actions { flex: 1; display: grid; grid-template-columns: 1fr 2fr; }
 .tm-actions button {
+  padding-bottom: var(--edge);
   font: 600 44px/1 var(--display);
   letter-spacing: .04em;
   text-transform: uppercase;
@@ -208,7 +210,7 @@
   border-bottom: 2px solid var(--rule);
 }
 .ca-keys button:nth-child(4n) { border-right: 0; }
-.ca-keys button:nth-child(n + 17) { border-bottom: 0; }
+.ca-keys button:nth-child(n + 17) { border-bottom: 0; padding-bottom: var(--edge); }
 .ca-keys button:active { background: var(--fill); }
 .ca-keys .fn { color: var(--dim); }
 .ca-keys .op { color: var(--spot); }
@@ -250,6 +252,7 @@
   border-top: 2px solid var(--rule);
 }
 .px-bar button {
+  padding-bottom: var(--edge);
   font: 600 34px/1 var(--display);
   letter-spacing: .04em;
   text-transform: uppercase;
@@ -287,6 +290,7 @@
 .sw-laps small { font-size: 22px; color: var(--dim); text-align: right; }
 .sw-actions { height: 152px; display: grid; grid-template-columns: 1fr 2fr; border-top: 2px solid var(--rule); }
 .sw-actions button {
+  padding-bottom: var(--edge);
   font: 600 44px/1 var(--display);
   letter-spacing: .04em;
   text-transform: uppercase;

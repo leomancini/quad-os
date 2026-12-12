@@ -22,7 +22,12 @@ no network dependency: the Pi serves it to itself and shows it in a full-screen 
 - **Pixel** — a 16×16 pixel-art editor with a 12-colour palette, erase, fill and undo.
 - **Stopwatch** — start, stop and laps; keeps running in the background.
 
-Tap the bar at the top left, or swipe up from the bottom edge, to return home.
+Tap the bar at the top left, or drag the handle at the bottom edge upwards, to return home:
+the app follows your finger and shrinks, and goes home if you let go far enough up or flick.
+
+The enclosure's window hides about 8 px of each edge of the panel and has 25 px round
+corners. `os.css` carries these as `--edge` and `--corner`; backgrounds run full bleed, and
+text and controls keep clear of them. Add `?bezel=1` to draw the window on a desktop browser.
 
 ## Run it
 
