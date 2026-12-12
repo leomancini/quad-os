@@ -3,18 +3,18 @@ import { $, SIZE, BAR, clamp } from './dom.js';
 import { apps, current, recent, fit, screen, mount, open, home, setSwitcherCloser } from './shell.js';
 
 // Swipe up from the bottom edge of an app. The app follows the finger and shrinks to a
-// card. Once it has gone far enough to call up the switcher, the other apps slide in as
-// cards in a row beside it (most recent nearest). The home screen waits behind, back
-// and blurred, and only comes forward when the app is closed.
-//   flick up, or drag most of the way up  -> home
-//   let go part way                        -> app switcher: drag sideways to browse,
-//                                             tap a card to open it, tap elsewhere for home
-//   barely move                            -> back to the app
+// card; the home screen waits behind, back and blurred, until the app is closed.
+//   swipe up and let go          -> home (the card shrinks into its icon)
+//   pause part way, then let go  -> app switcher: the other apps slide in as cards beside
+//                                   it (most recent nearest); drag sideways to browse, tap
+//                                   a card to open it, tap elsewhere for home
+//   barely move                  -> back to the app
 const EDGE_ZONE = 72;      // px from the bottom where the gesture can start
 const EDGE_SLOP = 10;      // px of upward travel before the app starts to move
-const EDGE_SWITCH = 70;    // px of travel that opens the switcher on release
-const EDGE_HOME = 400;     // px of travel that goes home on release
+const EDGE_SWITCH = 140;   // px of travel (card about three-quarters size) before a pause or a release counts
+const EDGE_HOME = 400;     // px of travel past which it always goes home
 const EDGE_FLICK = 0.5;    // px per ms upward that goes home regardless of travel
+const PAUSE_MS = 160;      // how long the finger must hold still to call up the switcher
 const CARD_SCALE = 0.6;    // card size in the switcher
 const CARD_GAP = 36;       // px between cards
 const CARD_LIFT = 144;     // px a card is raised so it sits mid-way between the status bar and the bottom
@@ -22,6 +22,7 @@ export function startSwitcher() {
   const pitch = (scale) => SIZE * scale + CARD_GAP;
   let g = null;         // the pointer being tracked
   let cards = null;     // app ids in card order while swiping or in the switcher
+  let pause = 0;        // timer that notices the finger holding still
   let scroll = 0;       // switcher scroll, px (0 = first card centred)
 
   function order() {
@@ -175,11 +176,14 @@ export function startSwitcher() {
     const far = clamp(dy / 220);
     const scale = 1 - (1 - CARD_SCALE) * far;
     layout(scale, Math.min(dy, SIZE * (1 - scale) - (BAR + 8) * far), dx * 0.5);
-    // The other cards show in the range where letting go gives the switcher. The margin
-    // stops them flickering when the finger hovers at either end of it.
-    if (g.popped) g.popped = dy > EDGE_SWITCH - 30 && dy < EDGE_HOME + 30;
-    else g.popped = dy > EDGE_SWITCH && dy < EDGE_HOME;
-    popIn(g.popped);
+    // The other cards only come in when the finger pauses part way up; carrying on to
+    // the top sends them away again.
+    clearTimeout(pause);
+    if (dy > EDGE_HOME) { g.paused = false; popIn(false); }
+    else if (!g.paused && dy > EDGE_SWITCH) {
+      const held = g;
+      pause = setTimeout(() => { if (g === held && cards) { held.paused = true; popIn(true); } }, PAUSE_MS);
+    }
   }, true);
 
   addEventListener('pointerup', (e) => {
@@ -202,8 +206,10 @@ export function startSwitcher() {
     const [t0, y0] = was.trail[0];
     const dt = performance.now() - t0;
     const speed = dt > 0 ? (y0 - e.clientY) / fit / dt : 0;   // px per ms, upward
+    clearTimeout(pause);
     if (was.dy > EDGE_HOME || (speed > EDGE_FLICK && was.dy > 40)) goHome(true);
-    else if (was.dy > EDGE_SWITCH) enterSwitcher();
+    else if (was.paused) enterSwitcher();
+    else if (was.dy > EDGE_SWITCH) goHome(true);   // swiped up and let go without pausing
     else end(current);
   }, true);
 
@@ -211,6 +217,7 @@ export function startSwitcher() {
     if (!g || e.pointerId !== g.id) return;
     const was = g;
     g = null;
+    clearTimeout(pause);
     if ('pan' in was) settle();
     else if (was.swipe) end(current);
   }, true);
