@@ -1,3 +1,5 @@
+/* The paper runs up under the status bar. */
+.app[data-app="sketch"] { background: #121212; }
 .sk-paper { background: #121212; }
 .sk-canvas { display: block; width: 720px; height: 552px; touch-action: none; }
 .sk-hint {

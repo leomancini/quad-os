@@ -1,3 +1,5 @@
+/* The canvas colour runs up under the status bar. */
+.app[data-app="pixel"] { background: #121212; }
 .px-tile { background: #121212; image-rendering: pixelated; object-fit: cover; }
 .px-canvas {
   position: absolute;

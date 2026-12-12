@@ -101,7 +101,8 @@ export default {
 
 `os` gives an app namespaced storage (`os.store`), notifications (`os.notify`) and a status
 chip in the bar (`os.chip`); see `os/shell.js`. An app's content starts below the status
-bar (the safe area); only its background or a picture should run underneath. An app that
+bar (the safe area); only its background or a picture should run underneath. Give the app
+its own colour there with `.app[data-app="<id>"] { background: … }` in its `app.css`. An app that
 fails to load is skipped and the rest of the OS still starts.
 
 ## Fonts

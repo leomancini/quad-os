@@ -1,3 +1,6 @@
+/* Pictures run full bleed, under the status bar. */
+.app[data-app="gallery"] { padding-top: 0; }
+.app[data-app="gallery"] .app-body { height: 720px; }
 .g-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -8,15 +11,15 @@
 .g-thumb { position: relative; overflow: hidden; }
 .g-thumb:active { opacity: .6; }
 .g-thumb > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* favourite: a corner flag */
+/* favourite: a corner flag (bottom right, clear of the status bar) */
 .g-thumb.fav::after {
   content: "";
   position: absolute;
-  top: 0;
+  bottom: 0;
   right: 0;
   border: 20px solid var(--spot);
   border-left-color: transparent;
-  border-bottom-color: transparent;
+  border-top-color: transparent;
 }
 
 /* The viewer runs full bleed, under the status bar; its controls stay in the safe area. */
