@@ -71,14 +71,23 @@ export function startSwitcher() {
     screen.classList.remove('swiping', 'switcher');
     for (const id of ids) {
       const { el } = apps.get(id);
+      const shown = id === current || el.classList.contains('in');
       el.classList.remove('tracking', 'side', 'in');
       if (id === keep) {
         // Glide back to full screen as a card, then become an ordinary app again.
         el.style.transform = '';
         setTimeout(() => { if (!cards) el.classList.remove('card'); }, 280);
       } else {
+        // Back to its place on the home screen. A card that was on show glides there;
+        // one that was still waiting out of sight is simply put there, so it doesn't
+        // come flying in from the side as the home screen returns.
+        if (!shown) el.classList.add('placed');
         el.classList.remove('card');
-        el.style.transform = '';   // back to its place on the home screen
+        el.style.transform = '';
+        if (!shown) {
+          el.getBoundingClientRect();
+          requestAnimationFrame(() => el.classList.remove('placed'));
+        }
       }
     }
   }
