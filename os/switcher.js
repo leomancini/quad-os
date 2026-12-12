@@ -36,6 +36,7 @@ export function startSwitcher() {
     for (const id of cards) {
       const app = apps.get(id);
       mount(app);
+      app.el.style.opacity = '';
       app.el.classList.add('card', 'tracking');
       app.el.classList.toggle('side', id !== current);
     }
@@ -71,23 +72,35 @@ export function startSwitcher() {
     screen.classList.remove('swiping', 'switcher');
     for (const id of ids) {
       const { el } = apps.get(id);
-      const shown = id === current || el.classList.contains('in');
+      const shown = el.classList.contains('in');
       el.classList.remove('tracking', 'side', 'in');
       if (id === keep) {
         // Glide back to full screen as a card, then become an ordinary app again.
         el.style.transform = '';
         setTimeout(() => { if (!cards) el.classList.remove('card'); }, 280);
       } else {
-        // Back to its place on the home screen. A card that was on show glides there;
-        // one that was still waiting out of sight is simply put there, so it doesn't
-        // come flying in from the side as the home screen returns.
-        if (!shown) el.classList.add('placed');
-        el.classList.remove('card');
-        el.style.transform = '';
-        if (!shown) {
+        // Back to its place on the home screen, without flying there: the card is put
+        // straight in its slot and fades in with the home screen.
+        const place = () => {
+          el.style.transition = 'none';     // jump to the slot, invisible...
+          el.classList.remove('card');
+          el.style.transform = '';
+          el.style.opacity = '0';
           el.getBoundingClientRect();
-          requestAnimationFrame(() => el.classList.remove('placed'));
-        }
+          el.style.transition = '';         // ...then only fade
+          el.classList.add('placed');
+          el.style.opacity = '';
+          setTimeout(() => el.classList.remove('placed'), 400);
+        };
+        if (keep && (shown || id === current)) {
+          // Another card was picked: this one fades out where it is first.
+          el.style.opacity = '0';
+          setTimeout(() => { if (!cards) place(); }, 200);
+        } else if (id === current) {
+          // The app being closed glides to its slot.
+          el.classList.remove('card');
+          el.style.transform = '';
+        } else place();
       }
     }
   }
