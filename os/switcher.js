@@ -1,6 +1,6 @@
 // The swipe-up gesture and the app switcher.
 import { $, SIZE, BAR, clamp } from './dom.js';
-import { apps, current, recent, fit, screen, mount, open, home, setSwitcherCloser } from './shell.js';
+import { apps, current, recent, fit, screen, mount, open, home, iconBox, setSwitcherCloser } from './shell.js';
 
 // Swipe up from the bottom edge of an app. The app follows the finger and shrinks to a
 // card; the home screen waits behind, back and blurred, until the app is closed.
@@ -91,16 +91,12 @@ export function startSwitcher() {
     const id = current;
     const { el } = apps.get(id);
     end(null);
-    const icon = animate && $(`.tile[data-app="${id}"] .face`);
-    if (icon) {
-      // Where the icon sits on the panel, in layout px (unaffected by home's own animation).
-      let x = 0, y = 0;
-      for (let n = icon; n && n !== screen; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
-      const scale = icon.offsetWidth / SIZE;
+    const to = animate && iconBox(id);
+    if (to) {
+      el.classList.remove('opening');
       el.classList.add('leaving');
-      // Round the corners as it shrinks so it lands with the icon's own shape.
-      el.style.borderRadius = `${parseFloat(getComputedStyle(icon).borderRadius) / scale}px`;
-      el.style.transform = `translate(${x + icon.offsetWidth / 2 - SIZE / 2}px, ${y + icon.offsetHeight - SIZE}px) scale(${scale})`;
+      el.style.borderRadius = to.radius;
+      el.style.transform = to.transform;
       setTimeout(() => {
         el.style.transition = 'none';     // put it away without animating back across the screen
         el.classList.remove('leaving');

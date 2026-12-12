@@ -27,7 +27,7 @@ app chips, the clock. It has no background; it floats over the app and inverts a
 whatever is beneath it. There is no back button. Drag up from the bottom edge of an app and
 it follows your finger, shrinking to a card, with the home screen dim and blurred behind:
 
-- swipe up and let go to close it: the card shrinks into its home-screen icon and the home
+- swipe up and let go to close it: the card shrinks into its home-screen icon (apps open by growing out of it) and the home
   screen comes forward;
 - swipe up far enough to shrink the app, then pause, for the app switcher: the other apps slide in from the left as cards
   beside it. Drag sideways to browse, tap a card to open it, tap anywhere else for home;

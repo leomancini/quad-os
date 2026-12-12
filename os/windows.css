@@ -40,6 +40,10 @@
   transition: transform .26s var(--ease), opacity .18s, translate .38s var(--pop), visibility 0s;
 }
 .app.card.tracking { transition: opacity .18s, translate .38s var(--pop); }
+/* An app opens by growing out of its home-screen icon. */
+.app.open.opening {
+  transition: transform .32s var(--ease), border-radius .32s var(--ease), opacity .1s, visibility 0s;
+}
 /* A closing app's card shrinks into its home-screen icon, fading out as it lands. */
 .app.leaving {
   opacity: 0;
