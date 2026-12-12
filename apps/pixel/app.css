@@ -1,0 +1,42 @@
+.px-tile { background: #121212; image-rendering: pixelated; object-fit: cover; }
+.px-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 560px;
+  height: 560px;
+  background: #121212;
+  touch-action: none;
+}
+.px-pal {
+  position: absolute;
+  left: 560px;
+  top: 0;
+  width: 160px;
+  height: 560px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-left: 2px solid var(--rule);
+}
+.px-pal button { background: var(--c); display: grid; place-items: center; }
+.px-pal button.on::after { content: ""; width: 22px; height: 22px; background: #000; outline: 4px solid #fff; }
+.px-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 560px;
+  height: 96px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 2px solid var(--rule);
+}
+.px-bar button {
+  padding-bottom: var(--edge);
+  font: 600 34px/1 var(--display);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  border-right: 2px solid var(--rule);
+}
+.px-bar button:last-child { border-right: 0; }
+.px-bar button:active { background: var(--fill); }
+.px-bar button.on { background: var(--text); color: var(--ink); }

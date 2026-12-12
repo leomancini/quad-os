@@ -1,0 +1,24 @@
+/* ---------- notifications ---------- */
+#toasts {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  display: block;
+  width: 100%;
+  min-height: 112px;
+  text-align: left;
+  background: var(--spot);
+  color: var(--ink);
+  padding: calc(18px + var(--edge)) 24px 18px;
+  font-size: 24px;
+  border-bottom: 2px solid var(--bg);
+  animation: toast-in .25s var(--ease);
+  transition: transform .2s;
+}
+.toast b { display: block; font: 600 40px/1.1 var(--display); text-transform: uppercase; letter-spacing: .02em; }
+.toast.out { transform: translateY(-100%); }
+@keyframes toast-in { from { transform: translateY(-100%); } }

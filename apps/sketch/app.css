@@ -1,0 +1,36 @@
+.sk-paper { background: #121212; }
+.sk-canvas { display: block; width: 720px; height: 552px; touch-action: none; }
+.sk-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 250px;
+  text-align: center;
+  font-size: 30px;
+  color: var(--faint);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .2s;
+}
+.sk-hint.on { opacity: 1; }
+.sk-bar {
+  height: 104px;
+  display: flex;
+  align-items: stretch;
+  border-top: 2px solid var(--rule);
+}
+/* colours are a flush paint strip; the selected one carries a black square */
+.sk-swatch { width: 68px; background: var(--c); display: grid; place-items: center; padding-bottom: var(--edge); }
+.sk-swatch.on::after { content: ""; width: 22px; height: 22px; background: #000; }
+.sk-gap { flex: 1; }
+.sk-tool {
+  width: 84px;
+  border-left: 2px solid var(--rule);
+  display: grid;
+  place-items: center;
+  padding-bottom: var(--edge);
+}
+.sk-tool svg { width: 34px; height: 34px; }
+.sk-tool:active { background: var(--fill); }
+.sk-tool.on { background: var(--text); color: var(--ink); }
+.sk-size i { display: block; border-radius: 50%; background: var(--text); }

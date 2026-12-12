@@ -1,0 +1,79 @@
+.g-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 2px;
+  height: 100%;
+}
+.g-thumb { position: relative; overflow: hidden; }
+.g-thumb:active { opacity: .6; }
+.g-thumb > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* favourite: a corner flag */
+.g-thumb.fav::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  border: 20px solid var(--spot);
+  border-left-color: transparent;
+  border-bottom-color: transparent;
+}
+
+/* The viewer runs full bleed, under the status bar; its controls stay in the safe area. */
+.g-view {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: #000;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity .16s;
+}
+.g-view.on { opacity: 1; }
+.g-view[hidden] { display: none; }
+.g-track { display: flex; width: max-content; height: 720px; will-change: transform; }
+.g-pane { flex: 0 0 720px; height: 720px; }
+.g-pane svg { display: block; width: 720px; height: 720px; }
+
+.g-btn {
+  width: 84px;
+  height: 84px;
+  background: #000;
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.g-btn svg { width: 34px; height: 34px; }
+.g-btn:active { background: var(--fill); }
+/* Close: a big target set in from the corner, its radius concentric with the app's. */
+.g-close {
+  position: absolute;
+  left: 16px;
+  top: calc(var(--bar) + 8px);
+  width: 96px;
+  height: 96px;
+  border-radius: calc(var(--corner) + var(--edge) - 16px);
+  transition: opacity .15s;
+}
+.g-close svg { width: 40px; height: 40px; }
+.g-fav { border-left: 2px solid var(--rule); }
+.g-fav svg { fill: none; stroke: var(--text); stroke-width: 3; }
+.g-fav.on svg { fill: var(--spot); stroke: var(--spot); }
+.g-cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(84px + var(--edge));
+  padding: 0 0 var(--edge) 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #000;
+  transition: opacity .15s;
+}
+.g-cap > div { display: flex; align-items: baseline; gap: 16px; }
+.g-cap b { font: 600 40px/1 var(--display); text-transform: uppercase; letter-spacing: .02em; }
+.g-cap span { font-size: 22px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.g-view.bare .g-close, .g-view.bare .g-cap { opacity: 0; pointer-events: none; }

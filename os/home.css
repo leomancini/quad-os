@@ -1,0 +1,53 @@
+/* ---------- home ----------
+   A grid of app icons under the status bar: round-cornered live tiles, names underneath.
+   Behind an open app the home screen sits back and blurred. It shows dimly through
+   during a swipe and only comes forward, sharp, once the app is closed. */
+#home {
+  position: absolute;
+  inset: var(--bar) 0 0 0;
+  display: flex;
+  flex-direction: column;
+  transform-origin: 50% 45%;
+  transition: opacity .3s, transform .3s var(--ease), filter .3s;
+}
+#screen.in-app #home {
+  opacity: 0;
+  transform: scale(.86);
+  filter: blur(16px);
+  pointer-events: none;
+}
+#screen.in-app.swiping #home { opacity: .5; }
+
+#tiles {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  padding: 8px 20px calc(18px + var(--edge));
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.tile .face {
+  position: relative;
+  display: block;
+  width: 188px;
+  height: 188px;
+  border-radius: 44px;
+  overflow: hidden;
+  background: var(--fill);
+  text-align: left;
+}
+.tile .face > * { width: 100%; height: 100%; }
+.tile .face > svg, .tile .face > canvas { display: block; }
+.tile .name {
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.tile:active .face { opacity: .6; }

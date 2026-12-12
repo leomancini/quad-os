@@ -10,7 +10,7 @@ no network dependency: the Pi serves it to itself and shows it in a full-screen 
 
 ## What's in it
 
-- **Home** — a small clock, the date, and a round-cornered live icon for each app.
+- **Home** — a round-cornered live icon for each app, under the status bar.
 - **Gallery** — nine generated artworks. Tap for full screen, swipe sideways to browse,
   swipe down to close, tap to hide the controls.
 - **Sketch** — finger drawing with colours, brush sizes, eraser, undo and clear. Supports
@@ -22,20 +22,23 @@ no network dependency: the Pi serves it to itself and shows it in a full-screen 
 - **Pixel** — a 16×16 pixel-art editor with a 12-colour palette, erase, fill and undo.
 - **Stopwatch** — start, stop and laps; keeps running in the background.
 
-There is no back button. Drag up from the bottom edge of an app and it follows your finger,
-shrinking to a card with the other apps in a row beside it, while the home screen comes
-forward out of a blur behind:
+The status bar is always the same, on the home screen and over every app: a short date, any
+app chips, the clock. It has no background; it floats over the app and inverts against
+whatever is beneath it. There is no back button. Drag up from the bottom edge of an app and
+it follows your finger, shrinking to a card, with the home screen dim and blurred behind:
 
-- flick up, or drag most of the way up, to go home;
-- let go part way for the app switcher: drag sideways to browse, tap a card to open it, tap
-  anywhere else for home.
+- flick up, or drag most of the way up, to close it: the card slides off to the left and
+  the home screen comes forward;
+- let go part way for the app switcher: the other apps pop in as cards beside it. Drag
+  sideways to browse, tap a card to open it, tap anywhere else for home;
+- let go early and the app glides back into place.
 
 A handle marks the edge for a second after an app opens, and again when you touch there.
 
-The enclosure's window hides about 8 px of each edge of the panel and has 25 px round
-corners. `os.css` carries these as `--edge` and `--corner`; backgrounds run full bleed, and
-text and controls keep clear of them. The area outside the window is painted black, so the
-picture has the same round corners as the enclosure.
+The enclosure's window hides at least 5 px of each edge of the panel and has 25 px round
+corners. `os/base.css` carries these as `--edge` and `--corner`; text and controls keep
+clear of them, apps have matching round corners, and the area outside the window is painted
+black.
 
 ## Run it
 
@@ -73,19 +76,33 @@ that key in `~/.config/labwc/rc.xml`:
 
 ## Writing an app
 
-Apps are single files in `apps/` that register themselves:
+The shell is plain ES modules in `os/`, with no build step:
+
+| File | What it does |
+| --- | --- |
+| `boot.js` | entry point: loads the apps, starts everything |
+| `shell.js` | which apps exist, opening and closing them, home-screen icons |
+| `bar.js` | status bar: date, chips, clock |
+| `switcher.js` | the swipe-up gesture and the app switcher |
+| `notify.js`, `store.js`, `dom.js` | notifications and beep, per-app storage, helpers |
+
+Each app is a folder, `apps/<id>/`, with `app.js` and `app.css`. To add one, make the folder
+and add its id to `apps/apps.js`:
 
 ```js
-Quad.register({
+// apps/hello/app.js
+export default {
   id: 'hello',
   name: 'Hello',
-  tile(face, os) { face.textContent = 'hi'; },      // the home-screen tile
-  mount(root, os) { root.textContent = 'Hello'; },  // called once, on first open
-});
+  tile(face, os) { face.textContent = 'hi'; },      // the home-screen icon
+  mount(root, os) { root.textContent = 'Hello'; },  // called once
+};
 ```
 
-`os` gives an app namespaced storage (`os.store`), notifications (`os.notify`), a status
-chip in the bar (`os.chip`), and full-screen mode (`os.immersive`). See `os.js`.
+`os` gives an app namespaced storage (`os.store`), notifications (`os.notify`) and a status
+chip in the bar (`os.chip`); see `os/shell.js`. An app's content starts below the status
+bar (the safe area); only its background or a picture should run underneath. An app that
+fails to load is skipped and the rest of the OS still starts.
 
 ## Fonts
 

@@ -1,0 +1,67 @@
+.tm-tile {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  background: var(--spot);
+  color: var(--ink);
+  font: 600 76px/1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.tm { height: 100%; display: flex; flex-direction: column; }
+.tm-dial { position: relative; width: 400px; height: 400px; margin: 14px auto; touch-action: none; }
+.tm-dial svg { display: block; width: 400px; height: 400px; }
+.tm-ticks line { stroke: var(--faint); stroke-width: 3; }
+.tm-track { fill: none; stroke: var(--fill); stroke-width: 28; }
+.tm-arc { fill: none; stroke: var(--spot); stroke-width: 28; }
+.tm-hand { stroke: var(--text); stroke-width: 8; }
+.tm.running .tm-hand, .tm.done .tm-hand { display: none; }
+.tm-read {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.tm-read b { font: 600 124px/1 var(--display); font-variant-numeric: tabular-nums; }
+.tm-read span {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin-top: 6px;
+}
+.tm.done .tm-read b { color: var(--spot); animation: tm-blink 1s steps(2, jump-none) infinite; }
+@keyframes tm-blink { 50% { opacity: .25; } }
+
+.tm-presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 2px solid var(--rule);
+  border-bottom: 2px solid var(--rule);
+}
+.tm-presets button {
+  height: 78px;
+  font-size: 26px;
+  font-weight: 600;
+  text-align: left;
+  padding-left: 24px;
+  border-right: 2px solid var(--rule);
+}
+.tm-presets button:last-child { border-right: 0; }
+.tm-presets button.on { background: var(--text); color: var(--ink); }
+.tm-presets button:active { background: var(--fill); }
+
+.tm-actions { flex: 1; display: grid; grid-template-columns: 1fr 2fr; }
+.tm-actions button {
+  padding-bottom: var(--edge);
+  font: 600 44px/1 var(--display);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.tm-reset:active { background: var(--fill); }
+.tm-go { background: var(--spot); color: var(--ink); }
+.tm-go:active { opacity: .8; }
+.tm-go:disabled { background: var(--fill); color: var(--faint); }

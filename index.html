@@ -4,8 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=720, user-scalable=no">
 <title>Quad OS</title>
-<link rel="stylesheet" href="os.css">
-<link rel="stylesheet" href="apps.css">
+<link rel="stylesheet" href="os/base.css">
+<link rel="stylesheet" href="os/bar.css">
+<link rel="stylesheet" href="os/home.css">
+<link rel="stylesheet" href="os/windows.css">
+<link rel="stylesheet" href="os/notify.css">
+<link rel="stylesheet" href="os/mask.css">
 </head>
 <body>
 <div id="screen">
@@ -18,10 +22,6 @@
   </header>
 
   <main id="home">
-    <section class="clock">
-      <div id="h-time"></div>
-    </section>
-
     <section id="tiles"></section>
   </main>
 
@@ -30,13 +30,6 @@
   <div id="edge"></div>
 </div>
 
-<script src="os.js"></script>
-<script src="apps/gallery.js"></script>
-<script src="apps/sketch.js"></script>
-<script src="apps/timer.js"></script>
-<script src="apps/calc.js"></script>
-<script src="apps/pixel.js"></script>
-<script src="apps/stopwatch.js"></script>
-<script>Quad.boot();</script>
+<script type="module" src="os/boot.js"></script>
 </body>
 </html>

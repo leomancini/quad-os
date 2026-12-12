@@ -1,0 +1,77 @@
+/* ---------- app windows ---------- */
+.app {
+  position: absolute;
+  inset: 0;
+  /* Safe area: the status bar floats over the top --bar of every app. An app's content
+     starts below it; only the app's background (or a picture) may run underneath. */
+  padding-top: var(--bar);
+  background: var(--bg);
+  z-index: 10;
+  opacity: 0;
+  transform: translateY(48px);
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform .22s var(--ease), opacity .16s, visibility 0s .22s;
+}
+.app.open {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  pointer-events: auto;
+  transition: transform .22s var(--ease), opacity .16s, visibility 0s;
+}
+.app-body { position: relative; width: 720px; height: 656px; overflow: hidden; }
+
+/* An app always has the enclosure window's round corners (the window's radius plus the
+   hidden strip, so the two are concentric). As a card the whole app scales. */
+.app {
+  transform-origin: 50% 100%;
+  border-radius: calc(var(--corner) + var(--edge));
+  overflow: hidden;
+}
+
+/* Cards: while an app is swiped up, and in the app switcher, apps are cards in a row
+   beneath the status bar, which stays put. */
+.app.card {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 20;
+  transition: transform .26s var(--ease), opacity .18s, scale .38s var(--pop), visibility 0s;
+}
+.app.card.tracking { transition: opacity .18s, scale .38s var(--pop); }
+/* A closing app's card slides away instead of fading on the spot. */
+.app.leaving {
+  opacity: 1;
+  visibility: visible;
+  z-index: 20;
+  transition: transform .32s var(--ease);
+}
+/* The other apps' cards stay out of sight until the switcher is called up, then pop in. */
+.app.card.side { opacity: 0; scale: .7; }
+.app.card.side.in { opacity: 1; scale: 1; }
+.app.card > * { pointer-events: none; }
+
+/* swipe-up-from-bottom handle: big enough to see, clear of the bezel (which covers
+   about 8 px of the panel's edge), and inverted so it shows on any app. */
+#edge {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  width: 200px;
+  height: 8px;
+  margin-left: -100px;
+  background: #fff;
+  mix-blend-mode: difference;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .2s;
+}
+/* shown when an app opens, gone a second later; a touch near the bottom edge brings it back */
+#screen.in-app #edge { animation: edge-hint 1.4s both; }
+@keyframes edge-hint {
+  0%, 72% { opacity: .75; }
+  100% { opacity: 0; }
+}
+#screen.in-app.swiping #edge { animation: none; opacity: 0; }

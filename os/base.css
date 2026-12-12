@@ -1,0 +1,80 @@
+/* Quad OS shell — designed for a 720x720, 72 mm touch panel (10 px ≈ 1 mm).
+   Flat and ruled: square corners, hairline dividers, one spot colour, no cards. */
+@font-face {
+  font-family: "Barlow Condensed";
+  font-weight: 600;
+  src: url("../fonts/BarlowCondensed-SemiBold.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  font-weight: 500;
+  src: url("../fonts/BarlowSemiCondensed-Medium.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  font-weight: 600;
+  src: url("../fonts/BarlowSemiCondensed-SemiBold.ttf") format("truetype");
+}
+
+:root {
+  --bg: #000;
+  --ink: #000;
+  --text: #f4f4f2;
+  --dim: #8a8a86;
+  --faint: #5a5a57;
+  --rule: #303030;
+  --fill: #1a1a1a;
+  --spot: #ff4a1c;
+  --bar: 64px;
+  /* The enclosure's window is 71 mm square with 2.5 mm corners; the panel's picture is
+     a little bigger, so the window hides a strip of every side (--edge) and cuts each
+     corner at --corner, measured from the visible edge. 5 px is the least it can hide
+     (a 71.9 mm picture); if the picture is nearer 72.5 mm the bezel hides 2-3 px more.
+     Text, icons and controls keep clear of the strip and the corner cuts. */
+  --edge: 5px;
+  --pop: cubic-bezier(.3, 1.6, .5, 1);   /* overshoots a little, like a spring */
+  --corner: 25px;
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+}
+
+body {
+  font: 500 24px/1.2 "Barlow Semi Condensed", "Arial Narrow", sans-serif;
+  color: var(--text);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html.kiosk, html.kiosk * { cursor: none !important; }
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 0;
+  margin: 0;
+}
+
+#screen {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 720px;
+  height: 720px;
+  margin: -360px 0 0 -360px;
+  background: var(--bg);
+  overflow: hidden;
+  touch-action: none;
+  transform: scale(var(--fit, 1));
+}

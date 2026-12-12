@@ -1,0 +1,40 @@
+/* ---------- status bar ----------
+   Always the same, on the home screen and over every app: date, chips, clock. It has no
+   background of its own: it floats over whatever is underneath and inverts against it,
+   so it reads on any colour. Apps leave it a safe area (see windows.css). */
+#bar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: var(--bar);
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  padding: var(--edge) 28px 0;
+  color: #fff;
+  mix-blend-mode: difference;
+  pointer-events: none;
+  z-index: 30;
+}
+#bar-title, #bar-clock {
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  font-size: 32px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+#bar-right { display: flex; align-items: center; gap: 22px; }
+#bar-chips { display: flex; align-self: stretch; }
+
+.chip {
+  pointer-events: auto;
+  padding: 0 4px 0 12px;
+  font-weight: 600;
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.chip i { width: 14px; height: 14px; background: #fff; }
