@@ -1,4 +1,9 @@
 /* ---------- app windows ---------- */
+/* A closed app rests, scaled down, in its slot on the home screen (--rest and
+   --rest-radius come from shell.js): the home screen is a grid of live miniatures. Open,
+   it fills the panel with the enclosure window's round corners (the window's radius plus
+   the hidden strip, so the two are concentric). Opening and closing glide between the
+   two, corners included. */
 .app {
   position: absolute;
   inset: 0;
@@ -6,51 +11,36 @@
      starts below it; only the app's background (or a picture) may run underneath. */
   padding-top: var(--bar);
   background: var(--bg);
+  overflow: hidden;
   z-index: 10;
-  opacity: 0;
-  transform: translateY(48px);
-  visibility: hidden;
+  transform-origin: 50% 100%;
+  transform: var(--rest, scale(0));
+  border-radius: var(--rest-radius, 0);
   pointer-events: none;
-  transition: transform .22s var(--ease), opacity .16s, visibility 0s .22s;
+  transition: transform .46s var(--glide), border-radius .46s var(--glide), opacity .2s, z-index 0s .46s;
+  will-change: transform;
 }
 .app.open {
-  opacity: 1;
   transform: none;
-  visibility: visible;
-  pointer-events: auto;
-  transition: transform .22s var(--ease), opacity .16s, visibility 0s;
-}
-.app-body { position: relative; width: 720px; height: 656px; overflow: hidden; }
-
-/* An app always has the enclosure window's round corners (the window's radius plus the
-   hidden strip, so the two are concentric). As a card the whole app scales. */
-.app {
-  transform-origin: 50% 100%;
   border-radius: calc(var(--corner) + var(--edge));
-  overflow: hidden;
+  pointer-events: auto;
+  z-index: 12;
+  transition: transform .46s var(--glide), border-radius .46s var(--glide), opacity .2s, z-index 0s;
 }
+/* While one app is open the other miniatures are out of sight. */
+#screen.in-app .app:not(.open):not(.card) { opacity: 0; }
+.app-body { position: relative; width: 720px; height: 656px; overflow: hidden; }
 
 /* Cards: while an app is swiped up, and in the app switcher, apps are cards in a row
    beneath the status bar, which stays put. */
 .app.card {
   opacity: 1;
-  visibility: visible;
   pointer-events: auto;
+  border-radius: calc(var(--corner) + var(--edge));
   z-index: 20;
-  transition: transform .26s var(--ease), opacity .18s, translate .38s var(--pop), visibility 0s;
+  transition: transform .26s var(--ease), opacity .18s, translate .38s var(--pop);
 }
 .app.card.tracking { transition: opacity .18s, translate .38s var(--pop); }
-/* An app opens by growing out of its home-screen icon. */
-.app.open.opening {
-  transition: transform .32s var(--ease), border-radius .32s var(--ease), opacity .1s, visibility 0s;
-}
-/* A closing app's card shrinks into its home-screen icon, fading out as it lands. */
-.app.leaving {
-  opacity: 0;
-  visibility: visible;
-  z-index: 20;
-  transition: transform .32s var(--ease), border-radius .32s var(--ease), opacity .12s .24s;
-}
 /* The other apps' cards wait off to the left until the switcher is called up, then slide
    in from that side with a little spring. */
 .app.card.side { opacity: 0; translate: -260px 0; }

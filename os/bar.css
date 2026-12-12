@@ -9,7 +9,9 @@
   display: flex;
   align-items: stretch;
   justify-content: space-between;
-  padding: var(--edge) 28px 0;
+  /* Side padding is set so the gap from the window's edge to the date (and to the clock)
+     equals the gap above their capitals. */
+  padding: var(--edge) 23px 0;
   color: #fff;
   mix-blend-mode: difference;
   pointer-events: none;

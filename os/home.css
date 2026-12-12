@@ -1,5 +1,6 @@
 /* ---------- home ----------
-   A grid of app icons under the status bar: round-cornered live tiles, names underneath.
+   A grid of slots under the status bar, names underneath. Each closed app's own window
+   rests in its slot as a live miniature (see windows.css).
    Behind an open app the home screen sits back and blurred. It shows dimly through
    during a swipe and only comes forward, sharp, once the app is closed. */
 #home {
@@ -8,7 +9,7 @@
   display: flex;
   flex-direction: column;
   transform-origin: 50% 45%;
-  transition: opacity .3s, transform .3s var(--ease), filter .3s;
+  transition: opacity .3s, transform .46s var(--glide), filter .36s;
 }
 #screen.in-app #home {
   opacity: 0;
@@ -18,36 +19,32 @@
 }
 #screen.in-app.swiping #home { opacity: .5; }
 
+/* Two columns, three rows, set well in from the sides. */
 #tiles {
   flex: 1;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(2, 1fr);
-  padding: 8px 20px calc(18px + var(--edge));
+  grid-template-columns: repeat(2, 1fr);
+  grid-auto-rows: 1fr;
+  padding: 0 150px calc(10px + var(--edge));
 }
 .tile {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 8px;
 }
+/* The slot an app's miniature rests in. */
 .tile .face {
-  position: relative;
   display: block;
-  width: 188px;
-  height: 188px;
-  border-radius: 44px;
-  overflow: hidden;
+  width: 164px;
+  height: 164px;
+  border-radius: 38px;
   background: var(--fill);
-  text-align: left;
 }
-.tile .face > * { width: 100%; height: 100%; }
-.tile .face > svg, .tile .face > canvas { display: block; }
 .tile .name {
   font-weight: 600;
-  font-size: 22px;
+  font-size: 20px;
   letter-spacing: .06em;
   text-transform: uppercase;
 }
-.tile:active .face { opacity: .6; }

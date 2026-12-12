@@ -1,10 +1,10 @@
 // The swipe-up gesture and the app switcher.
 import { $, SIZE, BAR, clamp } from './dom.js';
-import { apps, current, recent, fit, screen, mount, open, home, iconBox, setSwitcherCloser } from './shell.js';
+import { apps, current, recent, fit, screen, mount, open, home, setSwitcherCloser } from './shell.js';
 
 // Swipe up from the bottom edge of an app. The app follows the finger and shrinks to a
 // card; the home screen waits behind, back and blurred, until the app is closed.
-//   swipe up and let go          -> home (the card shrinks into its icon)
+//   swipe up and let go          -> home (the card shrinks back to its place there)
 //   pause part way, then let go  -> app switcher: the other apps slide in as cards beside
 //                                   it (most recent nearest); drag sideways to browse, tap
 //                                   a card to open it, tap elsewhere for home
@@ -36,7 +36,6 @@ export function startSwitcher() {
     for (const id of cards) {
       const app = apps.get(id);
       mount(app);
-      app.el.classList.remove('leaving');
       app.el.classList.add('card', 'tracking');
       app.el.classList.toggle('side', id !== current);
     }
@@ -79,33 +78,14 @@ export function startSwitcher() {
         setTimeout(() => { if (!cards) el.classList.remove('card'); }, 280);
       } else {
         el.classList.remove('card');
-        setTimeout(() => {   // after it has faded
-          if (!cards && !el.classList.contains('leaving')) el.style.transform = '';
-        }, 260);
+        el.style.transform = '';   // back to its place on the home screen
       }
     }
   }
 
-  // Close the app: its card shrinks into its icon on the home screen as home comes forward.
-  function goHome(animate) {
-    const id = current;
-    const { el } = apps.get(id);
+  // Close the app: its card glides back to its place on the home screen.
+  function goHome() {
     end(null);
-    const to = animate && iconBox(id);
-    if (to) {
-      el.classList.remove('opening');
-      el.classList.add('leaving');
-      el.style.borderRadius = to.radius;
-      el.style.transform = to.transform;
-      setTimeout(() => {
-        el.style.transition = 'none';     // put it away without animating back across the screen
-        el.classList.remove('leaving');
-        el.style.borderRadius = '';
-        if (!cards) el.style.transform = '';
-        el.getBoundingClientRect();
-        el.style.transition = '';
-      }, 340);
-    }
     home();
   }
 
@@ -196,7 +176,7 @@ export function startSwitcher() {
         scroll = clamp(Math.round(scroll / step), 0, cards.length - 1) * step;
         settle();
       } else if (was.card) pick(was.card);
-      else goHome(true);
+      else goHome();
       return;
     }
     const was = g;
@@ -206,9 +186,9 @@ export function startSwitcher() {
     const dt = performance.now() - t0;
     const speed = dt > 0 ? (y0 - e.clientY) / fit / dt : 0;   // px per ms, upward
     clearTimeout(pause);
-    if (was.dy > EDGE_HOME || (speed > EDGE_FLICK && was.dy > 40)) goHome(true);
+    if (was.dy > EDGE_HOME || (speed > EDGE_FLICK && was.dy > 40)) goHome();
     else if (was.paused) enterSwitcher();
-    else if (was.dy > EDGE_SWITCH) goHome(true);   // swiped up and let go without pausing
+    else if (was.dy > EDGE_SWITCH) goHome();   // swiped up and let go without pausing
     else end(current);
   }, true);
 

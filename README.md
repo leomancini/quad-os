@@ -10,7 +10,8 @@ no network dependency: the Pi serves it to itself and shows it in a full-screen 
 
 ## What's in it
 
-- **Home** — a round-cornered live icon for each app, under the status bar.
+- **Home** — two columns of live miniatures: each closed app's real window, scaled down, with
+  its name underneath. Opening an app grows that window to full screen; closing shrinks it back.
 - **Gallery** — nine generated artworks. Tap for full screen, swipe sideways to browse,
   swipe down to close, tap to hide the controls.
 - **Sketch** — finger drawing with colours, brush sizes, eraser, undo and clear. Supports
@@ -27,7 +28,7 @@ app chips, the clock. It has no background; it floats over the app and inverts a
 whatever is beneath it. There is no back button. Drag up from the bottom edge of an app and
 it follows your finger, shrinking to a card, with the home screen dim and blurred behind:
 
-- swipe up and let go to close it: the card shrinks into its home-screen icon (apps open by growing out of it) and the home
+- swipe up and let go to close it: the card shrinks back into its place on the home screen and the home
   screen comes forward;
 - swipe up far enough to shrink the app, then pause, for the app switcher: the other apps slide in from the left as cards
   beside it. Drag sideways to browse, tap a card to open it, tap anywhere else for home;
@@ -81,7 +82,7 @@ The shell is plain ES modules in `os/`, with no build step:
 | File | What it does |
 | --- | --- |
 | `boot.js` | entry point: loads the apps, starts everything |
-| `shell.js` | which apps exist, opening and closing them, home-screen icons |
+| `shell.js` | which apps exist, opening and closing them, where each rests on the home screen |
 | `bar.js` | status bar: date, chips, clock |
 | `switcher.js` | the swipe-up gesture and the app switcher |
 | `notify.js`, `store.js`, `dom.js` | notifications and beep, per-app storage, helpers |
@@ -94,7 +95,6 @@ and add its id to `apps/apps.js`:
 export default {
   id: 'hello',
   name: 'Hello',
-  tile(face, os) { face.textContent = 'hi'; },      // the home-screen icon
   mount(root, os) { root.textContent = 'Hello'; },  // called once
 };
 ```

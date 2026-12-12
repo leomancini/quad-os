@@ -32,6 +32,7 @@
      (a 71.9 mm picture); if the picture is nearer 72.5 mm the bezel hides 2-3 px more.
      Text, icons and controls keep clear of the strip and the corner cuts. */
   --edge: 5px;
+  --glide: cubic-bezier(.22, 1, .36, 1);   /* quick away, long soft landing */
   --pop: cubic-bezier(.3, 1.6, .5, 1);   /* overshoots a little, like a spring */
   --corner: 25px;
   --display: "Barlow Condensed", "Arial Narrow", sans-serif;

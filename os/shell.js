@@ -1,13 +1,9 @@
 // The shell: which apps exist, which one is open, and the home screen's tiles.
 //
-// An app is a module in apps/<id>/app.js whose default export is
-//   { id, name, mount, tile, background }
-//   mount(root, os)  called once — when the app is first opened, or just after boot,
-//                    whichever comes first (every app is mounted so the app switcher has
-//                    a card for it). May return { show(), hide(), deeplink(arg) }.
-//   tile(face, os)   draws the app's live tile on the home screen (called at boot and
-//                    each time the app is closed).
-// Apps stay mounted in the background. `os` is the context() object below.
+// An app is a module in apps/<id>/app.js whose default export is { id, name, mount }.
+//   mount(root, os)  called once, at boot. May return { show(), hide(), deeplink(arg) }.
+// Every app stays mounted: closed, its window is its live preview on the home screen.
+// `os` is the context() object below.
 import { $, SIZE } from './dom.js';
 import { store } from './store.js';
 import { notify, beep } from './notify.js';
@@ -42,19 +38,20 @@ function context(id) {
   };
 }
 
-// Where an app's window sits when it is shrunk onto its home-screen icon: the transform
-// and corner radius that make the 720 px window cover the icon exactly. Apps open from
-// this and close back to it.
-export function iconBox(id) {
-  const icon = face(id);
-  if (!icon) return null;
+// ---- home-screen previews ----
+// A closed app is not hidden. Its real window rests, scaled down, in its slot on the home
+// screen, so the home screen is a grid of live miniatures. Opening an app is that window
+// growing to full screen; closing is it shrinking back. CSS does the gliding (windows.css);
+// this works out where each window rests.
+function rest(app) {
+  const slot = face(app.def.id);
+  if (!slot || !app.el) return;
   let x = 0, y = 0;   // layout px on the panel, unaffected by home's own animation
-  for (let n = icon; n && n !== screen; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
-  const scale = icon.offsetWidth / SIZE;
-  return {
-    transform: `translate(${x + icon.offsetWidth / 2 - SIZE / 2}px, ${y + icon.offsetHeight - SIZE}px) scale(${scale})`,
-    radius: `${parseFloat(getComputedStyle(icon).borderRadius) / scale}px`,
-  };
+  for (let n = slot; n && n !== screen; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
+  const scale = slot.offsetWidth / SIZE;
+  app.el.style.setProperty('--rest',
+    `translate(${x + slot.offsetWidth / 2 - SIZE / 2}px, ${y + slot.offsetHeight - SIZE}px) scale(${scale})`);
+  app.el.style.setProperty('--rest-radius', `${parseFloat(getComputedStyle(slot).borderRadius) / scale}px`);
 }
 
 export function mount(app) {
@@ -67,6 +64,7 @@ export function mount(app) {
   $('#apps').append(el);
   app.el = el;
   app.api = app.def.mount(el.firstChild, context(app.def.id)) || {};
+  rest(app);
 }
 
 export function open(id, arg) {
@@ -77,21 +75,8 @@ export function open(id, arg) {
   mount(app);
   recent = [id, ...recent.filter((x) => x !== id)];
   if (current !== id) {
-    const el = app.el;
-    // Grow out of the icon, unless something (the app switcher) has already placed it.
-    const from = !current && !el.style.transform && iconBox(id);
-    if (from) {
-      el.style.transition = 'none';
-      el.style.transform = from.transform;
-      el.style.borderRadius = from.radius;
-    }
-    el.getBoundingClientRect(); // commit the starting state so the transition runs
-    if (from) {
-      el.style.transition = el.style.transform = el.style.borderRadius = '';
-      el.classList.add('opening');
-      setTimeout(() => el.classList.remove('opening'), 340);
-    }
-    el.classList.add('open');
+    app.el.getBoundingClientRect(); // commit where it is so the transition runs
+    app.el.classList.add('open');
     current = id;
     screen.classList.add('in-app');
     title();
@@ -107,7 +92,6 @@ export function home() {
   const app = apps.get(current);
   app.api.hide?.();
   app.el.classList.remove('open');
-  app.def.tile?.(face(current), context(current));
   current = null;
   screen.classList.remove('in-app');
   title();
@@ -137,11 +121,9 @@ export function startShell() {
     $('.name', el).textContent = def.name;
     el.addEventListener('click', () => open(def.id));
     tiles.append(el);
-    def.tile?.(el.firstChild, context(def.id));
   }
 
-  // Apps marked background: true start with the OS; the rest are mounted a moment later,
-  // so the app switcher has a card for each of them.
-  for (const app of apps.values()) if (app.def.background) mount(app);
-  setTimeout(() => { for (const app of apps.values()) mount(app); }, 400);
+  // Every app is mounted straight away: its window is its own preview on the home screen.
+  for (const app of apps.values()) mount(app);
+  document.fonts?.ready.then(() => { for (const app of apps.values()) rest(app); });
 }
