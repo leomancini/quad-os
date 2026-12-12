@@ -81,6 +81,6 @@ Barlow by Jeremy Tribby, under the SIL Open Font License (`fonts/OFL.txt`).
 ## 3D simulator
 
 `simulator/` shows Quad OS running on the screen of the enclosure model: open
-<http://127.0.0.1:8720/simulator/>. Drag to orbit, scroll to zoom, double-click off the screen to
+<http://127.0.0.1:8720/simulator/>. Drag to orbit (all the way round, underneath too), scroll to zoom (also over the screen), double-click off the screen to
 swing back to the front; the screen is the live OS and takes touches. The STL files in `simulator/models` are exported from the enclosure CAD, and
 three.js is vendored in `simulator/vendor` (MIT), so it still needs no network.

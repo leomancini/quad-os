@@ -75,6 +75,10 @@ scene.add(sun);
 const fill = new THREE.DirectionalLight(0xffffff, 0.9);
 fill.position.set(-200, 120, -220);
 scene.add(fill);
+// A light from below, so the underside is not black when the view goes under the table.
+const under = new THREE.DirectionalLight(0xffffff, 1.3);
+under.position.set(60, -300, 140);
+scene.add(under);
 const table = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200), new THREE.ShadowMaterial({ opacity: 0.5 }));
 table.rotation.x = -Math.PI / 2;
 table.receiveShadow = true;
@@ -86,7 +90,7 @@ controls.enableDamping = true;
 controls.enablePan = false;
 controls.minDistance = 130;
 controls.maxDistance = 900;
-controls.maxPolarAngle = Math.PI / 2 - 0.02;
+// No polar limit: the view can go under the table to look at the bottom of the enclosure.
 camera.position.set(0, HALF_MM, 340);
 controls.target.set(0, HALF_MM, -27);
 controls.update();
@@ -122,6 +126,18 @@ function stepSwing(now) {
     controls.enableDamping = true;
   }
 }
+
+// Scrolling over the live screen zooms too: the wheel lands inside the iframe, so pass
+// it on to the orbit controls. (Touches stay with the OS.)
+frame.addEventListener('load', () => {
+  frame.contentWindow.addEventListener('wheel', (event) => {
+    event.preventDefault();
+    css.domElement.dispatchEvent(new WheelEvent('wheel', {
+      deltaX: event.deltaX, deltaY: event.deltaY, deltaMode: event.deltaMode,
+      ctrlKey: event.ctrlKey, cancelable: true,
+    }));
+  }, { passive: false, capture: true });
+});
 
 // While dragging the view, keep the pointer from falling into the iframe.
 controls.addEventListener('start', () => { frame.style.pointerEvents = 'none'; });
