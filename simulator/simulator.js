@@ -43,6 +43,22 @@ for (const [name, material] of Object.entries(parts)) {
   });
 }
 
+// Four M3 x 50 socket-head screws, driven from the back. Their heads sit in the tub's
+// counterbores (seat 3.2 mm below the back face at Z = -55.7).
+const steel = new THREE.MeshStandardMaterial({ color: 0xd4d6da, roughness: 0.28, metalness: 0.55 });
+const socket = new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.6, metalness: 0.4 });
+const HEAD_R = 2.75, HEAD_H = 3.0, SEAT_Z = -52.5;
+for (const [x, y] of [[45.8, 30], [45.8, -30], [-45.8, -30], [-36, 45.8]]) {
+  const head = new THREE.Mesh(new THREE.CylinderGeometry(HEAD_R, HEAD_R - 0.25, HEAD_H, 40), steel);
+  head.rotation.x = Math.PI / 2;   // cylinder axis onto Z, narrow (chamfered) end outward
+  head.position.set(x, y, SEAT_Z - HEAD_H / 2);
+  head.castShadow = head.receiveShadow = true;
+  const hex = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, 0.05, 6), socket);
+  hex.rotation.x = Math.PI / 2;
+  hex.position.set(x, y, SEAT_Z - HEAD_H - 0.02);
+  device.add(head, hex);
+}
+
 // The live screen.
 const frame = document.createElement('iframe');
 frame.src = '../';
