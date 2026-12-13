@@ -63,8 +63,8 @@ patch.position.z = SCREEN_Z;
 device.add(patch);
 
 // Light and a soft shadow on the table.
-scene.add(new THREE.HemisphereLight(0xffffff, 0x6b6257, 1.5));
-const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x6b6257, 0.9));
+const sun = new THREE.DirectionalLight(0xffffff, 1.5);
 sun.position.set(140, 320, 260);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
@@ -72,7 +72,7 @@ sun.shadow.radius = 6;
 sun.shadow.bias = -0.0005;
 Object.assign(sun.shadow.camera, { left: -160, right: 160, top: 160, bottom: -160, near: 50, far: 800 });
 scene.add(sun);
-const fill = new THREE.DirectionalLight(0xffffff, 0.9);
+const fill = new THREE.DirectionalLight(0xffffff, 0.5);
 fill.position.set(-200, 120, -220);
 scene.add(fill);
 // A light from below, so the underside is not black when the view goes under the table.
