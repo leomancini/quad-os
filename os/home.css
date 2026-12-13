@@ -52,3 +52,5 @@
   text-transform: uppercase;
 }
 .tile .face svg { display: block; width: 100%; height: 100%; }
+/* While an app's window is out (open, opening or closing), the window is the icon. */
+.tile.out .face { visibility: hidden; }

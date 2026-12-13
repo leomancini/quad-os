@@ -22,6 +22,7 @@ export function setSwitcherCloser(fn) { closeSwitcher = fn; }
 
 export function register(def) { apps.set(def.id, { def, el: null, api: {} }); }
 
+const tile = (id) => $(`.tile[data-app="${id}"]`);
 const face = (id) => $(`.tile[data-app="${id}"] .face`);
 const title = () => setTitle();
 
@@ -39,10 +40,11 @@ function context(id) {
 }
 
 // ---- home-screen previews ----
-// Each slot on the home screen holds its app's icon. Opening an app is its window growing
-// out of the icon to full screen (fading in as it leaves); closing is it shrinking back
-// and fading into the icon, after which the window is put away. CSS does the gliding
-// (windows.css); this works out where each window rests.
+// Each slot on the home screen holds its app's icon. A closed app's window carries the
+// same icon over its content and rests exactly on the slot, so opening an app is the icon
+// itself growing to full screen and thinning out to show the app; closing is the reverse,
+// after which the window is put away and the slot's own icon shows again. CSS does the
+// gliding (windows.css); this works out where each window rests.
 function rest(app) {
   const slot = face(app.def.id);
   if (!slot || !app.el) return;
@@ -59,6 +61,7 @@ export function stow(app) {
   clearTimeout(app.stowing);
   if (!app.el || app.def.id === current) return;
   app.el.classList.add('away');
+  tile(app.def.id)?.classList.remove('out');
 }
 // Bring a window back so it can be shown, starting from its slot.
 export function unstow(app) {
@@ -72,7 +75,7 @@ export function mount(app) {
   el.className = 'app';
   el.dataset.app = app.def.id;
   el.dataset.name = app.def.name;
-  el.innerHTML = '<div class="app-body"></div>';
+  el.innerHTML = `<div class="app-body"></div><div class="app-icon"><svg viewBox="0 0 100 100">${app.def.icon || ''}</svg></div>`;
   $('#apps').append(el);
   app.el = el;
   app.api = app.def.mount(el.firstChild, context(app.def.id)) || {};
@@ -88,6 +91,7 @@ export function open(id, arg) {
   recent = [id, ...recent.filter((x) => x !== id)];
   if (current !== id) {
     unstow(app);
+    tile(id)?.classList.add('out');   // the window is the icon from here on
     app.el.getBoundingClientRect(); // commit where it is so the transition runs
     app.el.classList.add('open');
     current = id;

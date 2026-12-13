@@ -3,7 +3,9 @@
    (--rest and --rest-radius come from shell.js), where it is put away once it has landed. Open,
    it fills the panel with the enclosure window's round corners (the window's radius plus
    the hidden strip, so the two are concentric). Opening and closing glide between the
-   two, corners included. */
+   two, corners included. The window never fades: a copy of the app's icon covers it
+   (.app-icon), so at rest it is the icon, and the icon grows with the window and thins
+   out to show the app. Everything stays inside the window's shape the whole way. */
 .app {
   position: absolute;
   inset: 0;
@@ -17,10 +19,7 @@
   transform: var(--rest, scale(0));
   border-radius: var(--rest-radius, 0);
   pointer-events: none;
-  /* Closed, the window is invisible over its icon: it fades out as it lands there, and
-     fades in as it leaves. */
-  opacity: 0;
-  transition: transform .46s var(--glide), border-radius .46s var(--glide), opacity .3s ease-out, z-index 0s .46s;
+  transition: transform .46s var(--glide), border-radius .46s var(--glide), opacity .18s, z-index 0s .46s;
   will-change: transform;
 }
 .app.open {
@@ -28,11 +27,24 @@
   border-radius: calc(var(--corner) + var(--edge));
   pointer-events: auto;
   z-index: 12;
-  opacity: 1;
-  transition: transform .46s var(--glide), border-radius .46s var(--glide), opacity .3s ease-out, z-index 0s;
+  transition: transform .46s var(--glide), border-radius .46s var(--glide), opacity .18s, z-index 0s;
 }
+/* The icon over the window: the same picture as the home-screen slot, drawn window-sized
+   so the window's own scaling makes it slot-sized at rest. */
+.app-icon {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: var(--fill);
+  pointer-events: none;
+  transition: opacity .34s ease-out;
+  will-change: opacity;
+}
+.app-icon svg { display: block; width: 100%; height: 100%; }
+.app.open .app-icon { opacity: 0; transition: opacity .26s ease-out; }
+.app.card .app-icon { opacity: 0; }
 /* Nothing animates while the page is loading (see startShell). */
-#screen.booting .app { transition: none; }
+#screen.booting .app, #screen.booting .app-icon { transition: none; }
 /* A closed app's window is put away; the home screen shows its icon. */
 .app.away { display: none; }
 /* The app's content is a layer of its own, so that while the window's corners animate the
