@@ -72,8 +72,10 @@ export function startSwitcher() {
     layout(CARD_SCALE, CARD_LIFT, scroll);
   }
 
-  // Put every card away. keep = the app that stays (or becomes) full screen.
-  function end(keep) {
+  // Put every card away. keep = the app that stays (or becomes) full screen. fade = the
+  // app being closed fades out where it is, like the other cards, instead of gliding to
+  // its slot (leaving the switcher for the home screen).
+  function end(keep, fade) {
     const ids = cards;
     cards = null;
     g = null;
@@ -94,6 +96,11 @@ export function startSwitcher() {
         // Glide back to full screen as a card, then become an ordinary app again.
         el.style.transform = '';
         setTimeout(() => { if (!cards) el.classList.remove('card'); }, 280);
+      } else if (id === current && !keep && fade) {
+        // Its icon is back on the home screen straight away, coming up underneath.
+        $(`.tile[data-app="${id}"]`)?.classList.remove('out');
+        el.style.opacity = '0';
+        setTimeout(() => { if (!cards) { stow(app); drop(); } }, 200);
       } else if (id === current && !keep) {
         drop();   // the app being closed glides to its slot; home() puts it away after
       } else if (shown || id === current) {
@@ -107,9 +114,10 @@ export function startSwitcher() {
     }
   }
 
-  // Close the app: its card glides back to its place on the home screen.
-  function goHome() {
-    end(null);
+  // Close the app: its card glides back to its place on the home screen, or, from the
+  // switcher (fade), all the cards simply fade away.
+  function goHome(fade) {
+    end(null, fade);
     home();
   }
 
@@ -128,7 +136,7 @@ export function startSwitcher() {
     scroll = 0;
     screen.classList.add('switcher');
     popIn(true);
-    setSwitcherCloser(() => end(null));
+    setSwitcherCloser(() => end(null, true));
     settle();
   }
 
@@ -206,7 +214,7 @@ export function startSwitcher() {
         scroll = clamp(to, 0, cards.length - 1) * step;
         settle();
       } else if (was.card) pick(was.card);
-      else goHome();
+      else goHome(true);
       return;
     }
     const was = g;
