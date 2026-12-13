@@ -31,7 +31,7 @@ const device = new THREE.Group();
 device.position.y = HALF_MM;
 scene.add(device);
 
-const plastic = new THREE.MeshStandardMaterial({ color: 0x6f4e37, roughness: 0.62, metalness: 0 });
+const plastic = new THREE.MeshStandardMaterial({ color: 0x18181a, roughness: 0.62, metalness: 0 });
 const glass = new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: 0.25, metalness: 0.1 });
 const parts = { shell: plastic, tub: plastic, deck: plastic, cover: plastic, lcd: glass };
 const loader = new STLLoader();
