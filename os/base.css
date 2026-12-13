@@ -67,6 +67,10 @@ button {
   margin: 0;
 }
 
+/* Touches belong to the OS and its apps, not to the browser's own gestures. Only the
+   home screen lets one through (home.css). */
+#bar, #apps, #toasts, #edge { touch-action: none; }
+
 #screen {
   position: absolute;
   left: 50%;
@@ -76,7 +80,6 @@ button {
   margin: -360px 0 0 -360px;
   background: var(--bg);
   overflow: hidden;
-  touch-action: none;
   /* --tilt squares the picture up with an enclosure the panel sits slightly crooked in. */
   transform: rotate(var(--tilt, 0deg)) scale(var(--fit, 1));
 }

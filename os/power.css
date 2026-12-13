@@ -1,0 +1,13 @@
+/* ---------- screen off ----------
+   A black sheet over everything. It catches the touch that wakes the screen. */
+#off {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  touch-action: none;
+  transition: opacity .3s;
+}
+#off.on { opacity: 1; pointer-events: auto; }

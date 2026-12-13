@@ -2,6 +2,7 @@
 import { apps, register, open, home, refreshTitle, startShell } from './shell.js';
 import { startBar } from './bar.js';
 import { startSwitcher } from './switcher.js';
+import { startPower } from './power.js';
 import appIds from '../apps/apps.js';
 
 // An app is a folder: apps/<id>/app.js (default export: the app) and apps/<id>/app.css.
@@ -29,6 +30,7 @@ loaded.forEach((result, i) => {
 });
 
 startShell();
+startPower();   // before the switcher, so a touch that wakes the screen stops here
 startBar({ tapChip: open, dateChanged: refreshTitle });
 startSwitcher();
 

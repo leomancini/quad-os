@@ -9,6 +9,7 @@ import { $, SIZE } from './dom.js';
 import { store } from './store.js';
 import { notify, beep } from './notify.js';
 import { setTitle, setChip, renderChips } from './bar.js';
+import { sleep } from './power.js';
 
 export const apps = new Map();   // id -> { def, el, api }
 export let current = null;       // id of the open app, or null on the home screen
@@ -36,6 +37,8 @@ function context(id) {
     scale: () => fit,
     home,
     beep,
+    sleep,
+    tilt: { get: getTilt, set: setTilt },
   };
 }
 
@@ -48,7 +51,7 @@ function context(id) {
 function rest(app) {
   const slot = face(app.def.id);
   if (!slot || !app.el) return;
-  let x = 0, y = 0;   // layout px on the panel, unaffected by home's own animation
+  let x = 0, y = -$('#tiles').scrollTop;   // layout px on the panel, unaffected by home's own animation
   for (let n = slot; n && n !== screen; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
   const scale = slot.offsetWidth / SIZE;
   app.el.style.setProperty('--rest',
@@ -90,6 +93,7 @@ export function open(id, arg) {
   mount(app);
   recent = [id, ...recent.filter((x) => x !== id)];
   if (current !== id) {
+    rest(app);   // the home screen may have been scrolled since
     unstow(app);
     tile(id)?.classList.add('out');   // the window is the icon from here on
     app.el.getBoundingClientRect(); // commit where it is so the transition runs
@@ -108,6 +112,7 @@ export function home() {
   closeSwitcher?.();
   const app = apps.get(current);
   app.api.hide?.();
+  rest(app);
   app.el.classList.remove('open');
   current = null;
   // Once it has shrunk into its icon, put the window away.
@@ -121,6 +126,14 @@ export function home() {
 export { title as refreshTitle };
 
 const clampTilt = (v) => Math.max(-5, Math.min(5, parseFloat(v) || 0));
+// Tilt: degrees clockwise to turn the whole picture, for a panel that sits a little
+// crooked in its enclosure. Set in Settings (or with ?tilt=1); remembered on the device.
+export function getTilt() { return clampTilt(localStorage.getItem('quad.tilt')); }
+export function setTilt(v) {
+  const tilt = clampTilt(v);
+  localStorage.setItem('quad.tilt', tilt);
+  screen.style.setProperty('--tilt', `${tilt}deg`);
+}
 
 // On the real panel fit is 1; on a bigger dev screen the 720 px square is scaled to fit.
 function fitScreen() {
@@ -132,13 +145,8 @@ function fitScreen() {
 export function startShell() {
   screen = $('#screen');
   fitScreen();
-  // Tilt: degrees clockwise to turn the whole picture, for a panel that sits a little
-  // crooked in its enclosure. Set it once on the device with ?tilt=1 (or ?tilt=0 to
-  // clear it); it is remembered there.
   const asked = new URLSearchParams(location.search).get('tilt');
-  if (asked != null) localStorage.setItem('quad.tilt', asked);
-  const tilt = clampTilt(localStorage.getItem('quad.tilt'));
-  if (tilt) screen.style.setProperty('--tilt', `${tilt}deg`);
+  setTilt(asked != null ? asked : getTilt());
   addEventListener('resize', fitScreen);
 
   const tiles = $('#tiles');

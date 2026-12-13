@@ -10,13 +10,14 @@ no network dependency: the Pi serves it to itself and shows it in a full-screen 
 
 ## Tilt
 
-If the panel sits slightly crooked in its enclosure, open the OS once with `?tilt=1` to turn
-the whole picture 1° clockwise (negative for anticlockwise, `?tilt=0` to clear). The device
-remembers it.
+If the panel sits slightly crooked in its enclosure, turn the whole picture in Settings, a
+tenth of a degree at a time (or open the OS once with `?tilt=1` for 1° clockwise). The
+device remembers it.
 
 ## What's in it
 
-- **Home** — a three-by-three grid of app icons with names underneath. Opening an app grows
+- **Home** — a three-by-three grid of app icons with names underneath; further apps are a
+  scroll down. Opening an app grows
   its window out of the icon to full screen; closing shrinks it back. Apps keep running in
   the background.
 - **Pairs** — a memory game: find the eight pairs of creatures in as few moves as you can.
@@ -30,6 +31,8 @@ remembers it.
 - **Pixel** — a small pixel-art grid with a palette, fill, undo and clear.
 - **Timer** — drag the ring to set up to 60 minutes or tap a preset length. Keeps running in the
   background and notifies when done.
+- **Settings** — screen tilt, and Power off: the screen goes dark (on the Pi the backlight
+  is switched off too) until you tap it anywhere.
 
 ## Run it
 
