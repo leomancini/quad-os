@@ -17,6 +17,8 @@ const EDGE_FLICK = 0.5;    // px per ms upward that goes home regardless of trav
 const PAUSE_MS = 160;      // how long the finger must hold still to call up the switcher
 const CARD_SCALE = 0.6;    // card size in the switcher
 const CARD_GAP = 36;       // px between cards
+const SWITCH_NUDGE = 40;   // px of sideways drag in the switcher that moves on to the next card
+const SWITCH_GLIDE_MS = 220;   // how far ahead a flick in the switcher is carried, as time at its speed
 const CARD_LIFT = 144;     // px a card is raised so it sits mid-way between the status bar and the bottom
 export function startSwitcher() {
   const pitch = (scale) => SIZE * scale + CARD_GAP;
@@ -136,7 +138,7 @@ export function startSwitcher() {
     const y = (e.clientY - s.top) / fit;
     if (cards) {   // switcher is showing: every touch belongs to it
       e.stopPropagation();
-      g = { id: e.pointerId, x: e.clientX, y: e.clientY, scroll, pan: false, card: e.target.closest?.('.app.card')?.dataset.app };
+      g = { id: e.pointerId, x: e.clientX, y: e.clientY, scroll, pan: false, trail: [[performance.now(), e.clientX]], card: e.target.closest?.('.app.card')?.dataset.app };
       return;
     }
     if (!current || y < SIZE - EDGE_ZONE || y > SIZE) return;
@@ -150,6 +152,8 @@ export function startSwitcher() {
       e.stopPropagation();
       if (!g.pan && Math.abs(dx) < 8) return;
       if (!g.pan) { g.pan = true; tracking(true); }
+      g.trail.push([performance.now(), e.clientX]);
+      if (g.trail.length > 6) g.trail.shift();
       const max = (cards.length - 1) * pitch(CARD_SCALE);
       let to = g.scroll + dx;
       if (to < 0) to /= 3;                         // rubber band past either end
@@ -189,8 +193,17 @@ export function startSwitcher() {
       const was = g;
       g = null;
       if (was.pan) {
+        // Land on a card. A short drag or a flick is enough to move on to the next one
+        // (a fast flick carries further); it does not have to be dragged half way.
         const step = pitch(CARD_SCALE);
-        scroll = clamp(Math.round(scroll / step), 0, cards.length - 1) * step;
+        const from = Math.round(was.scroll / step);
+        const dx = (e.clientX - was.x) / fit;
+        const [t0, x0] = was.trail[0];
+        const dt = performance.now() - t0;
+        const speed = dt > 0 ? (e.clientX - x0) / fit / dt : 0;   // px per ms, rightward
+        let to = Math.round((scroll + speed * SWITCH_GLIDE_MS) / step);
+        if (to === from && Math.abs(dx) > SWITCH_NUDGE) to = from + Math.sign(dx);
+        scroll = clamp(to, 0, cards.length - 1) * step;
         settle();
       } else if (was.card) pick(was.card);
       else goHome();
