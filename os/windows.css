@@ -37,7 +37,7 @@
   z-index: 5;
   background: var(--fill);
   pointer-events: none;
-  transition: opacity .34s ease-out;
+  transition: opacity .1s linear;
   will-change: opacity;
 }
 .app-icon svg { display: block; width: 100%; height: 100%; }
