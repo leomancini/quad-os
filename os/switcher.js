@@ -140,11 +140,6 @@ export function startSwitcher() {
       return;
     }
     if (!current || y < SIZE - EDGE_ZONE || y > SIZE) return;
-    // Flash the handle again as a reminder that this edge is the way out.
-    const handle = $('#edge');
-    handle.style.animation = 'none';
-    handle.getBoundingClientRect();
-    handle.style.animation = '';
     g = { id: e.pointerId, x: e.clientX, y: e.clientY, dy: 0, swipe: false, trail: [[performance.now(), e.clientY]] };
   }, true);
 

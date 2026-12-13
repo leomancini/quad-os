@@ -54,27 +54,3 @@
 .app.card.side { opacity: 0; translate: -260px 0; }
 .app.card.side.in { opacity: 1; translate: 0 0; }
 .app.card > * { pointer-events: none; }
-
-/* swipe-up-from-bottom handle: big enough to see, clear of the bezel (which covers
-   about 8 px of the panel's edge), and inverted so it shows on any app. */
-#edge {
-  position: absolute;
-  left: 50%;
-  bottom: 18px;
-  width: 200px;
-  height: 8px;
-  margin-left: -100px;
-  background: #fff;
-  mix-blend-mode: difference;
-  z-index: 40;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity .2s;
-}
-/* shown when an app opens, gone a second later; a touch near the bottom edge brings it back */
-#screen.in-app #edge { animation: edge-hint 1.4s both; }
-@keyframes edge-hint {
-  0%, 72% { opacity: .75; }
-  100% { opacity: 0; }
-}
-#screen.in-app.swiping #edge { animation: none; opacity: 0; }
