@@ -3,5 +3,55 @@
     "file": "red.mp4",
     "name": "Red",
     "note": "Summer"
+  },
+  {
+    "file": "rose.mp4",
+    "name": "Rose",
+    "note": "Summer"
+  },
+  {
+    "file": "amber.mp4",
+    "name": "Amber",
+    "note": "Autumn"
+  },
+  {
+    "file": "jade.mp4",
+    "name": "Jade",
+    "note": "Autumn"
+  },
+  {
+    "file": "gold.mp4",
+    "name": "Gold",
+    "note": "Autumn"
+  },
+  {
+    "file": "umber.mp4",
+    "name": "Umber",
+    "note": "Summer"
+  },
+  {
+    "file": "grey.mp4",
+    "name": "Grey",
+    "note": "Autumn"
+  },
+  {
+    "file": "white.mp4",
+    "name": "White",
+    "note": "Winter"
+  },
+  {
+    "file": "blue.mp4",
+    "name": "Blue",
+    "note": "Winter"
+  },
+  {
+    "file": "purple.mp4",
+    "name": "Purple",
+    "note": "Night"
+  },
+  {
+    "file": "black.mp4",
+    "name": "Black",
+    "note": "Night"
   }
 ]
