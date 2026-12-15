@@ -1,0 +1,317 @@
+{
+  "format": "node-machine/1",
+  "settings": {
+    "name": "Magic Pool",
+    "note": "",
+    "aspect": "3:4",
+    "res": 768,
+    "loop": 24,
+    "view": null
+  },
+  "nodes": [
+    {
+      "id": "out",
+      "type": "output",
+      "x": 2131,
+      "y": 111,
+      "params": {}
+    },
+    {
+      "id": "tpobjo",
+      "type": "advect",
+      "x": 991,
+      "y": 540,
+      "params": {
+        "mode": "around",
+        "speed": 0.15,
+        "life": 4,
+        "fade": true
+      }
+    },
+    {
+      "id": "3sv4ic",
+      "type": "dots",
+      "x": 1222,
+      "y": 539,
+      "params": {
+        "size": 0.4318043559921078,
+        "shape": "disc",
+        "soft": 0,
+        "grow": 0.17,
+        "shade": 0,
+        "blend": "lighten"
+      }
+    },
+    {
+      "id": "5tfw9u",
+      "type": "scatter",
+      "x": 749,
+      "y": 543,
+      "params": {
+        "count": 600,
+        "layout": "random",
+        "jitter": 0,
+        "size": 6,
+        "vary": 0,
+        "thin": 1,
+        "swell": 0,
+        "carry": "random",
+        "seed": 1
+      }
+    },
+    {
+      "id": "he6xui",
+      "type": "feedback",
+      "x": 1147,
+      "y": 115,
+      "params": {
+        "mode": "lighten",
+        "trail": 0.6,
+        "zoom": 1,
+        "turn": 0,
+        "drift": 0,
+        "heading": -90
+      }
+    },
+    {
+      "id": "tgm02m",
+      "type": "chladni",
+      "x": 278,
+      "y": 56,
+      "params": {
+        "m": 1,
+        "n": 6,
+        "blend": 1,
+        "show": "field",
+        "width": 0.07988061468870225,
+        "zoom": 0.5477807857583552
+      },
+      "exposed": [
+        "m"
+      ]
+    },
+    {
+      "id": "triyei",
+      "type": "lfo",
+      "x": 398,
+      "y": 433,
+      "params": {
+        "shape": "drift",
+        "rate": 4,
+        "phase": 0,
+        "steps": 8,
+        "seed": 304
+      }
+    },
+    {
+      "id": "bvs4md",
+      "type": "ripple",
+      "x": 521,
+      "y": 60,
+      "params": {
+        "x": 0.5,
+        "y": 0.5,
+        "rings": 8,
+        "amount": 0.04,
+        "decay": 0,
+        "phase": 0
+      }
+    },
+    {
+      "id": "gnfnbx",
+      "type": "colorize",
+      "x": 1406,
+      "y": 121,
+      "params": {
+        "gradient": [
+          {
+            "t": 0,
+            "color": "#f4eedd"
+          },
+          {
+            "t": 0.25,
+            "color": "#ff6b8f"
+          },
+          {
+            "t": 0.5,
+            "color": "#f4eedd"
+          },
+          {
+            "t": 0.75,
+            "color": "#2a56c6"
+          },
+          {
+            "t": 1,
+            "color": "#121a3a"
+          }
+        ],
+        "wrap": "clamp",
+        "repeat": 1,
+        "cycle": 0,
+        "amount": 1
+      }
+    },
+    {
+      "id": "rdqcj0",
+      "type": "reaction",
+      "x": 888,
+      "y": 128,
+      "params": {
+        "feed": 0.0545,
+        "kill": 0.062,
+        "scale": 1,
+        "speed": 14,
+        "add": 0,
+        "depth": 0.5,
+        "show": "b",
+        "seed": 1
+      }
+    },
+    {
+      "id": "888ure",
+      "type": "feedback",
+      "x": 1468,
+      "y": 536,
+      "params": {
+        "mode": "lighten",
+        "trail": 0.6,
+        "zoom": 1,
+        "turn": 0,
+        "drift": 0,
+        "heading": -90
+      }
+    },
+    {
+      "id": "qywa1j",
+      "type": "mix",
+      "x": 1864,
+      "y": 120,
+      "params": {
+        "mode": "screen",
+        "amount": 1
+      }
+    },
+    {
+      "id": "v6atnh",
+      "type": "mix",
+      "x": 1655,
+      "y": -147,
+      "params": {
+        "mode": "multiply",
+        "amount": 0.15
+      }
+    },
+    {
+      "id": "uu4cpm",
+      "type": "colorize",
+      "x": 1314,
+      "y": -390,
+      "params": {
+        "gradient": [
+          {
+            "t": 0.75,
+            "color": "#000000"
+          },
+          {
+            "t": 1,
+            "color": "#000000"
+          }
+        ],
+        "wrap": "clamp",
+        "repeat": 1,
+        "cycle": 0,
+        "amount": 1
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "tpobjo",
+      "to": "3sv4ic",
+      "in": "points"
+    },
+    {
+      "from": "5tfw9u",
+      "to": "tpobjo",
+      "in": "points"
+    },
+    {
+      "from": "triyei",
+      "to": "tgm02m",
+      "param": "m",
+      "map": [
+        1,
+        6
+      ]
+    },
+    {
+      "from": "triyei",
+      "to": "bvs4md",
+      "param": "phase",
+      "map": [
+        0,
+        1
+      ]
+    },
+    {
+      "from": "tgm02m",
+      "to": "bvs4md",
+      "in": "src"
+    },
+    {
+      "from": "bvs4md",
+      "to": "rdqcj0",
+      "in": "kill"
+    },
+    {
+      "from": "rdqcj0",
+      "to": "he6xui",
+      "in": "src"
+    },
+    {
+      "from": "tgm02m",
+      "to": "rdqcj0",
+      "in": "feed"
+    },
+    {
+      "from": "he6xui",
+      "to": "tpobjo",
+      "in": "flow"
+    },
+    {
+      "from": "3sv4ic",
+      "to": "888ure",
+      "in": "src"
+    },
+    {
+      "from": "he6xui",
+      "to": "gnfnbx",
+      "in": "src"
+    },
+    {
+      "from": "888ure",
+      "to": "qywa1j",
+      "in": "b"
+    },
+    {
+      "from": "qywa1j",
+      "to": "out",
+      "in": "in"
+    },
+    {
+      "from": "gnfnbx",
+      "to": "v6atnh",
+      "in": "a"
+    },
+    {
+      "from": "uu4cpm",
+      "to": "v6atnh",
+      "in": "b"
+    },
+    {
+      "from": "v6atnh",
+      "to": "qywa1j",
+      "in": "a"
+    }
+  ]
+}

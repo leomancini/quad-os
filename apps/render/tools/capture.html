@@ -1,0 +1,82 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Render: making videos</title>
+<pre id="log">Open this through tools/make-videos.py, not by hand.</pre>
+<script type="module">
+// Draws every sketch in ../sketches frame by frame and posts the frames to
+// make-videos.py, which encodes them. One loop of the sketch becomes one video.
+//
+// A sketch driven only by its LFOs repeats exactly, so one loop of frames is a perfect
+// loop. One with a simulation in it (feedback trails, reaction-diffusion, moving points)
+// never quite repeats: it is run for a loop first to settle, then recorded a little past
+// the loop, and that overrun is cross-faded into the frames it overlaps, so the end of
+// the video runs into its start without a jump.
+import { Engine, readSketch } from '../engine.js';
+
+const q = new URLSearchParams(location.search);
+const fps = Number(q.get('fps')) || 30;
+const size = Number(q.get('size')) || 720;
+const fade = Number(q.get('fade') ?? 1.5);   // seconds of cross-fade
+const only = q.get('only') ? q.get('only').split(',') : null;
+const stepsPerFrame = Math.round(60 / fps);  // simulations move in sixtieths of a second
+
+const post = (path, body) => fetch(path, { method: 'POST', body });
+const say = (text) => { document.getElementById('log').textContent = text; return post('/log', text); };
+
+async function record(engine, file, stem) {
+  const sketch = readSketch(await (await fetch(`../sketches/${file}`)).json());
+  sketch.settings.aspect = '1:1';   // the panel is square
+  engine.setSketch(sketch, size, size);
+  const { width: w, height: h } = engine;
+  const frames = Math.round(sketch.settings.loop * fps);
+  const live = engine.hasMemory();
+  const overlap = live ? Math.min(Math.round(fade * fps), frames >> 1) : 0;
+  const settle = live ? frames : 0;
+  await say(`${stem}: ${frames} frames, ${w}x${h}${live ? `, settling ${settle} frames, fading ${overlap}` : ''}`);
+
+  const frame = new Uint8Array(w * h * 4);
+  const draw = (k) => {
+    engine.renderFrame(k / fps, k === 0 ? 0 : stepsPerFrame);
+    return engine.readFrame(frame);
+  };
+  for (let k = 0; k < settle; k++) engine.renderFrame(k / fps, k === 0 ? 0 : stepsPerFrame);
+
+  await post(`/begin?file=${encodeURIComponent(stem)}.mp4&fps=${fps}&w=${w}&h=${h}`);
+  const head = [];   // the first frames, kept to fade the overrun into
+  for (let r = 0; r < frames + overlap; r++) {
+    if (!draw(settle + r)) {
+      await post('/abort');
+      return say(`${stem}: no picture (${engine.errors().join('; ') || 'nothing reaches the output'})`);
+    }
+    if (r < overlap) { head.push(frame.slice()); continue; }
+    if (r >= frames) {
+      // Past the loop: more and more of the frame this one overlaps.
+      const was = head[r - frames], k = (r - frames + 1) / (overlap + 1);
+      for (let i = 0; i < frame.length; i++) frame[i] += (was[i] - frame[i]) * k;
+    }
+    const sent = await post('/frame', frame);
+    if (!sent.ok) throw new Error(`the encoder refused a frame of ${stem}`);
+  }
+  await post('/end');
+  const errors = engine.errors();
+  if (errors.length) await say(`${stem}: drawn with errors: ${errors.join('; ')}`);
+}
+
+try {
+  const engine = new Engine(document.createElement('canvas'));
+  const files = await (await fetch('../sketches/index.json')).json();
+  for (const file of files) {
+    const stem = file.replace(/\.nodemachine\.json$/, '');
+    if (only && !only.includes(stem)) continue;
+    try {
+      await record(engine, file, stem);
+    } catch (err) {
+      await post('/abort');
+      await say(`${stem}: failed: ${err.message}`);
+    }
+  }
+} catch (err) {
+  await say(`failed: ${err.message}`);
+}
+await post('/done');
+</script>

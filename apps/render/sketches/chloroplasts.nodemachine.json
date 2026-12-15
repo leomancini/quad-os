@@ -1,0 +1,312 @@
+{
+  "format": "node-machine/1",
+  "settings": {
+    "name": "Chloroplasts",
+    "note": "",
+    "aspect": "3:4",
+    "res": 768,
+    "loop": 24,
+    "view": null
+  },
+  "nodes": [
+    {
+      "id": "out",
+      "type": "output",
+      "x": 2273,
+      "y": 519,
+      "params": {}
+    },
+    {
+      "id": "tpobjo",
+      "type": "advect",
+      "x": 991,
+      "y": 540,
+      "params": {
+        "mode": "around",
+        "speed": 0.15,
+        "life": 4,
+        "fade": true
+      }
+    },
+    {
+      "id": "3sv4ic",
+      "type": "dots",
+      "x": 1222,
+      "y": 539,
+      "params": {
+        "size": 7.953902853987971,
+        "shape": "disc",
+        "soft": 0,
+        "grow": 0.17,
+        "shade": 0,
+        "blend": "lighten"
+      }
+    },
+    {
+      "id": "5tfw9u",
+      "type": "scatter",
+      "x": 749,
+      "y": 543,
+      "params": {
+        "count": 97.01723378487254,
+        "layout": "random",
+        "jitter": 0,
+        "size": 6,
+        "vary": 0,
+        "thin": 1,
+        "swell": 0,
+        "carry": "random",
+        "seed": 1
+      }
+    },
+    {
+      "id": "tgm02m",
+      "type": "chladni",
+      "x": 278,
+      "y": 56,
+      "params": {
+        "m": 1,
+        "n": 6,
+        "blend": 1,
+        "show": "field",
+        "width": 0.07988061468870225,
+        "zoom": 0.5477807857583552
+      },
+      "exposed": [
+        "m"
+      ]
+    },
+    {
+      "id": "triyei",
+      "type": "lfo",
+      "x": 200,
+      "y": 525,
+      "params": {
+        "shape": "sine",
+        "rate": 4,
+        "phase": 0,
+        "steps": 8,
+        "seed": 304
+      }
+    },
+    {
+      "id": "bvs4md",
+      "type": "ripple",
+      "x": 521,
+      "y": 60,
+      "params": {
+        "x": 0.5,
+        "y": 0.5,
+        "rings": 8,
+        "amount": 0.04,
+        "decay": 0,
+        "phase": 0
+      }
+    },
+    {
+      "id": "gnfnbx",
+      "type": "colorize",
+      "x": 1406,
+      "y": 121,
+      "params": {
+        "gradient": [
+          {
+            "t": 0,
+            "color": "#f4eedd"
+          },
+          {
+            "t": 0.25,
+            "color": "#ff6b8f"
+          },
+          {
+            "t": 0.5,
+            "color": "#f4eedd"
+          },
+          {
+            "t": 0.75,
+            "color": "#2a56c6"
+          },
+          {
+            "t": 1,
+            "color": "#121a3a"
+          }
+        ],
+        "wrap": "clamp",
+        "repeat": 1,
+        "cycle": 0,
+        "amount": 1
+      }
+    },
+    {
+      "id": "888ure",
+      "type": "feedback",
+      "x": 1468,
+      "y": 536,
+      "params": {
+        "mode": "lighten",
+        "trail": 0.6,
+        "zoom": 0.8904502982864873,
+        "turn": 0,
+        "drift": 0,
+        "heading": -90
+      }
+    },
+    {
+      "id": "9cwd7d",
+      "type": "mix",
+      "x": 1987,
+      "y": 531,
+      "params": {
+        "mode": "multiply",
+        "amount": 1
+      }
+    },
+    {
+      "id": "atzimo",
+      "type": "colorize",
+      "x": 1727,
+      "y": 531,
+      "params": {
+        "gradient": [
+          {
+            "t": 0.016442587209302327,
+            "color": "#ebffeb"
+          },
+          {
+            "t": 1,
+            "color": "#ff6600"
+          }
+        ],
+        "wrap": "clamp",
+        "repeat": 1,
+        "cycle": 0,
+        "amount": 1
+      }
+    },
+    {
+      "id": "m7y53w",
+      "type": "colorize",
+      "x": 1603,
+      "y": 938,
+      "params": {
+        "gradient": [
+          {
+            "t": 0,
+            "color": "#ffffff"
+          },
+          {
+            "t": 1,
+            "color": "#00ff4c"
+          }
+        ],
+        "wrap": "clamp",
+        "repeat": 1,
+        "cycle": 0,
+        "amount": 1
+      }
+    },
+    {
+      "id": "q5j44n",
+      "type": "curve",
+      "x": 403,
+      "y": 961,
+      "params": {
+        "shape": "inout",
+        "mirror": false,
+        "steps": 0,
+        "invert": false
+      }
+    },
+    {
+      "id": "eo3c3c",
+      "type": "cells",
+      "x": 1263,
+      "y": 949,
+      "params": {
+        "show": "edges",
+        "width": 8.5,
+        "reach": 60
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "tpobjo",
+      "to": "3sv4ic",
+      "in": "points"
+    },
+    {
+      "from": "5tfw9u",
+      "to": "tpobjo",
+      "in": "points"
+    },
+    {
+      "from": "triyei",
+      "to": "bvs4md",
+      "param": "phase",
+      "map": [
+        0,
+        1
+      ]
+    },
+    {
+      "from": "tgm02m",
+      "to": "bvs4md",
+      "in": "src"
+    },
+    {
+      "from": "bvs4md",
+      "to": "gnfnbx",
+      "in": "src"
+    },
+    {
+      "from": "bvs4md",
+      "to": "tpobjo",
+      "in": "flow"
+    },
+    {
+      "from": "9cwd7d",
+      "to": "out",
+      "in": "in"
+    },
+    {
+      "from": "atzimo",
+      "to": "9cwd7d",
+      "in": "a"
+    },
+    {
+      "from": "triyei",
+      "to": "tgm02m",
+      "param": "m",
+      "map": [
+        1,
+        6
+      ]
+    },
+    {
+      "from": "tpobjo",
+      "to": "eo3c3c",
+      "in": "points"
+    },
+    {
+      "from": "eo3c3c",
+      "to": "m7y53w",
+      "in": "src"
+    },
+    {
+      "from": "m7y53w",
+      "to": "9cwd7d",
+      "in": "b"
+    },
+    {
+      "from": "3sv4ic",
+      "to": "888ure",
+      "in": "src"
+    },
+    {
+      "from": "888ure",
+      "to": "atzimo",
+      "in": "src"
+    }
+  ]
+}

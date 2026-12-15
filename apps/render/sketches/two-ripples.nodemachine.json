@@ -1,0 +1,245 @@
+{
+  "format": "node-machine/1",
+  "settings": {
+    "name": "Two ripples",
+    "note": "A ridge, rippled from below and from above.\nWhere the two cross.",
+    "aspect": "3:4",
+    "res": 768,
+    "loop": 6,
+    "view": null
+  },
+  "nodes": [
+    {
+      "id": "clock",
+      "type": "lfo",
+      "x": -375,
+      "y": 287,
+      "params": {
+        "shape": "ramp",
+        "rate": 1,
+        "phase": 0,
+        "steps": 8,
+        "seed": 1
+      }
+    },
+    {
+      "id": "above",
+      "type": "ripple",
+      "x": 355,
+      "y": 390,
+      "params": {
+        "x": 0.7,
+        "y": -0.1,
+        "rings": 6,
+        "amount": 0.3,
+        "decay": 0,
+        "phase": 0
+      }
+    },
+    {
+      "id": "cross",
+      "type": "mix",
+      "x": 1069,
+      "y": 239,
+      "params": {
+        "mode": "difference",
+        "amount": 1
+      }
+    },
+    {
+      "id": "colour",
+      "type": "colorize",
+      "x": 1357,
+      "y": 84,
+      "params": {
+        "gradient": [
+          {
+            "t": 0,
+            "color": "#0b1020"
+          },
+          {
+            "t": 0.25,
+            "color": "#123a5c"
+          },
+          {
+            "t": 0.5,
+            "color": "#1f7f86"
+          },
+          {
+            "t": 0.75,
+            "color": "#8fd0b0"
+          },
+          {
+            "t": 1,
+            "color": "#f3efd8"
+          }
+        ],
+        "wrap": "clamp",
+        "repeat": 1,
+        "cycle": 0,
+        "amount": 1
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "x": 1633,
+      "y": 145,
+      "params": {}
+    },
+    {
+      "id": "w0l8tt",
+      "type": "lfo",
+      "x": -190,
+      "y": 451,
+      "params": {
+        "shape": "sine",
+        "rate": 1,
+        "phase": 0,
+        "steps": 8,
+        "seed": 1
+      }
+    },
+    {
+      "id": "k62s97",
+      "type": "noise",
+      "x": -147,
+      "y": -17,
+      "params": {
+        "kind": "soft",
+        "scale": 3,
+        "detail": 4,
+        "warp": 0,
+        "contrast": 1.6,
+        "evolve": 0,
+        "seed": 1
+      }
+    },
+    {
+      "id": "ccwn6m",
+      "type": "grains",
+      "x": 458,
+      "y": -122,
+      "params": {
+        "count": 96,
+        "packing": 0.5,
+        "ratio": 1.1500000000000001,
+        "gravity": 1,
+        "tilt": 0,
+        "piston": 0,
+        "drive": "off",
+        "probe": "none",
+        "speed": 1,
+        "probeSize": 80,
+        "px": 0.5,
+        "py": 0.6,
+        "seed": 1
+      },
+      "exposed": [
+        "packing",
+        "ratio",
+        "count",
+        "gravity"
+      ]
+    },
+    {
+      "id": "ylev3q",
+      "type": "dots",
+      "x": 793,
+      "y": -64,
+      "params": {
+        "size": 2.2072485822945582,
+        "shape": "diamond",
+        "soft": 0.75,
+        "grow": 0.23,
+        "shade": 0.34,
+        "blend": "lighten"
+      }
+    },
+    {
+      "id": "6s5wp7",
+      "type": "scatter",
+      "x": 145,
+      "y": -81,
+      "params": {
+        "count": 600,
+        "layout": "random",
+        "jitter": 0,
+        "size": 6,
+        "vary": 0,
+        "thin": 1,
+        "swell": 0,
+        "carry": "random",
+        "seed": 1
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "colour",
+      "to": "out",
+      "in": "in"
+    },
+    {
+      "from": "clock",
+      "to": "k62s97",
+      "param": "evolve",
+      "map": [
+        0,
+        1
+      ]
+    },
+    {
+      "from": "w0l8tt",
+      "to": "above",
+      "param": "phase",
+      "map": [
+        0,
+        1
+      ]
+    },
+    {
+      "from": "above",
+      "to": "cross",
+      "in": "b"
+    },
+    {
+      "from": "ccwn6m",
+      "to": "ylev3q",
+      "in": "points"
+    },
+    {
+      "from": "ylev3q",
+      "to": "cross",
+      "in": "mask"
+    },
+    {
+      "from": "cross",
+      "to": "colour",
+      "in": "src"
+    },
+    {
+      "from": "w0l8tt",
+      "to": "ccwn6m",
+      "param": "gravity",
+      "map": [
+        1,
+        2
+      ]
+    },
+    {
+      "from": "k62s97",
+      "to": "6s5wp7",
+      "in": "map"
+    },
+    {
+      "from": "w0l8tt",
+      "to": "ccwn6m",
+      "param": "count",
+      "map": [
+        96,
+        445.5925280268267
+      ]
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+{
+  "format": "node-machine/1",
+  "settings": {
+    "name": "pulse plant",
+    "note": "",
+    "aspect": "3:4",
+    "res": 768,
+    "loop": 6,
+    "view": null
+  },
+  "nodes": [
+    {
+      "id": "ir0mm3",
+      "type": "voronoi",
+      "x": 806,
+      "y": 1431,
+      "params": {
+        "show": "edges",
+        "scale": 2.331638997054611,
+        "jitter": 1,
+        "width": 0.05868541497707636,
+        "evolve": 0,
+        "seed": 96
+      },
+      "exposed": [
+        "seed"
+      ]
+    },
+    {
+      "id": "6xjxz1",
+      "type": "lfo",
+      "x": 517,
+      "y": 1348,
+      "params": {
+        "shape": "ramp",
+        "rate": 4,
+        "phase": 0,
+        "steps": 8,
+        "seed": 1
+      }
+    },
+    {
+      "id": "mc5gj1",
+      "type": "scatter",
+      "x": 805,
+      "y": 1090,
+      "params": {
+        "count": 16384,
+        "layout": "random",
+        "jitter": 0,
+        "size": 2.5169168576786265,
+        "vary": 0,
+        "thin": 1,
+        "swell": 0,
+        "carry": "random",
+        "seed": 1
+      }
+    },
+    {
+      "id": "gh3xof",
+      "type": "dots",
+      "x": 1324,
+      "y": 1298,
+      "params": {
+        "size": 0.5451430506676742,
+        "shape": "disc",
+        "soft": 0,
+        "grow": 0,
+        "shade": 0,
+        "blend": "lighten"
+      }
+    },
+    {
+      "id": "hh047v",
+      "type": "advect",
+      "x": 1096,
+      "y": 1298,
+      "params": {
+        "mode": "around",
+        "speed": 0.15,
+        "life": 4,
+        "fade": true
+      }
+    },
+    {
+      "id": "80y2az",
+      "type": "feedback",
+      "x": 1551,
+      "y": 1329,
+      "params": {
+        "mode": "lighten",
+        "trail": 0.2621998838299992,
+        "zoom": 1,
+        "turn": 9,
+        "drift": 0,
+        "heading": -90
+      }
+    },
+    {
+      "id": "snqevh",
+      "type": "colorize",
+      "x": 2025,
+      "y": 1669,
+      "params": {
+        "gradient": [
+          {
+            "t": 0.6167981727574751,
+            "color": "#bab74f"
+          },
+          {
+            "t": 0.7229547342192691,
+            "color": "#feffd1"
+          },
+          {
+            "t": 1,
+            "color": "#00d13f"
+          }
+        ],
+        "wrap": "clamp",
+        "repeat": 1,
+        "cycle": 0,
+        "amount": 1
+      }
+    },
+    {
+      "id": "8atibn",
+      "type": "output",
+      "x": 2255,
+      "y": 1683,
+      "params": {}
+    },
+    {
+      "id": "3x3bo7",
+      "type": "reaction",
+      "x": 1790,
+      "y": 1667,
+      "params": {
+        "feed": 0.046,
+        "kill": 0.0635,
+        "scale": 0.46273255257047063,
+        "speed": 17,
+        "add": 0.09,
+        "depth": 0.5,
+        "show": "b",
+        "seed": 1
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "6xjxz1",
+      "to": "ir0mm3",
+      "param": "evolve",
+      "map": [
+        0,
+        1
+      ]
+    },
+    {
+      "from": "ir0mm3",
+      "to": "hh047v",
+      "in": "flow"
+    },
+    {
+      "from": "mc5gj1",
+      "to": "hh047v",
+      "in": "points"
+    },
+    {
+      "from": "hh047v",
+      "to": "gh3xof",
+      "in": "points"
+    },
+    {
+      "from": "gh3xof",
+      "to": "80y2az",
+      "in": "src"
+    },
+    {
+      "from": "snqevh",
+      "to": "8atibn",
+      "in": "in"
+    },
+    {
+      "from": "3x3bo7",
+      "to": "snqevh",
+      "in": "src"
+    },
+    {
+      "from": "ir0mm3",
+      "to": "3x3bo7",
+      "in": "kill"
+    },
+    {
+      "from": "80y2az",
+      "to": "3x3bo7",
+      "in": "start"
+    },
+    {
+      "from": "80y2az",
+      "to": "3x3bo7",
+      "in": "feed"
+    }
+  ]
+}

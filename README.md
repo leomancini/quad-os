@@ -29,6 +29,17 @@ device remembers it.
 - **Sketch** — finger drawing with colours, brush sizes, eraser, undo and clear. Supports
   several fingers at once.
 - **Pixel** — a small pixel-art grid with a palette, fill, undo and clear.
+- **Render** — plays [Node Machine](https://node-machine.zach.coffee/) sketches as looping videos
+  that fill the panel. Put `*.nodemachine.json` files in `apps/render/sketches/`, list them in
+  `index.json` there, and run `apps/render/tools/make-videos.py` (needs ffmpeg and Chrome) to
+  turn them into the videos the app plays. It opens as a screensaver (ten seconds each, fading
+  through black); touch it to take over: drag sideways for the next one, tap to show or hide
+  the name. After thirty seconds untouched it is a screensaver again.
+- **Studies** — the [Raise the Red Lantern colour studies](https://github.com/leomancini/raise-the-red-lantern-color-studies)
+  as looping videos, played the same way as Render (thirty seconds each as a screensaver).
+  `apps/studies/tools/make-videos.mjs` makes the videos: it draws each study page in headless
+  Chrome at the panel's size and records one repeat of its marquee (needs ffmpeg, Chrome, git
+  and a network connection). Both apps share the player in `apps/lib/loops.js`.
 - **Timer** — drag the ring to set up to 60 minutes or tap a preset length. Keeps running in the
   background and notifies when done.
 - **Settings** — screen tilt, and Power off: the screen goes dark (on the Pi the backlight

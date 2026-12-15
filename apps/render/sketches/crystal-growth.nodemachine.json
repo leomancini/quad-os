@@ -1,0 +1,296 @@
+{
+  "format": "node-machine/1",
+  "settings": {
+    "name": "crystal growth",
+    "note": "",
+    "aspect": "3:4",
+    "res": 768,
+    "loop": 6,
+    "view": "i5r01x"
+  },
+  "nodes": [
+    {
+      "id": "9qjdhw",
+      "type": "lfo",
+      "x": 342,
+      "y": 862,
+      "params": {
+        "shape": "drift",
+        "rate": 1,
+        "phase": 0,
+        "steps": 5,
+        "seed": 120
+      },
+      "exposed": [
+        "seed"
+      ]
+    },
+    {
+      "id": "rudhwb",
+      "type": "lfo",
+      "x": 579,
+      "y": 849,
+      "params": {
+        "shape": "sine",
+        "rate": 1,
+        "phase": 0,
+        "steps": 8,
+        "seed": 1
+      },
+      "exposed": [
+        "phase"
+      ]
+    },
+    {
+      "id": "j927np",
+      "type": "pattern",
+      "x": 842,
+      "y": 663,
+      "params": {
+        "kind": "ridge",
+        "angle": -90,
+        "repeat": 1,
+        "offset": 0,
+        "soft": 0
+      }
+    },
+    {
+      "id": "3tpxjv",
+      "type": "scatter",
+      "x": 1200,
+      "y": 615,
+      "params": {
+        "count": 600,
+        "layout": "grid",
+        "jitter": 0,
+        "size": 6,
+        "vary": 0,
+        "thin": 1,
+        "swell": 0,
+        "carry": "random",
+        "seed": 1
+      }
+    },
+    {
+      "id": "8llf0s",
+      "type": "ripple",
+      "x": 1363,
+      "y": 1138,
+      "params": {
+        "x": 0.5,
+        "y": 0.5,
+        "rings": 8,
+        "amount": 0.04,
+        "decay": 0,
+        "phase": 0
+      }
+    },
+    {
+      "id": "1t3r8i",
+      "type": "dots",
+      "x": 1462,
+      "y": 596,
+      "params": {
+        "size": 2.786600480139544,
+        "shape": "disc",
+        "soft": 0,
+        "grow": 0,
+        "shade": 0,
+        "blend": "lighten"
+      }
+    },
+    {
+      "id": "8f5zxn",
+      "type": "output",
+      "x": 2934,
+      "y": 760,
+      "params": {}
+    },
+    {
+      "id": "slium7",
+      "type": "reaction",
+      "x": 1788,
+      "y": 978,
+      "params": {
+        "feed": 0.0545,
+        "kill": 0.062,
+        "scale": 1,
+        "speed": 14,
+        "add": 0,
+        "depth": 0.5,
+        "show": "b",
+        "seed": 1
+      }
+    },
+    {
+      "id": "i5r01x",
+      "type": "colorize",
+      "x": 2610,
+      "y": 819,
+      "params": {
+        "gradient": [
+          {
+            "t": 0,
+            "color": "#0a0a0a"
+          },
+          {
+            "t": 0.1111111111111111,
+            "color": "#8f8f8f"
+          },
+          {
+            "t": 0.2222222222222222,
+            "color": "#f2ecd0"
+          },
+          {
+            "t": 0.3333333333333333,
+            "color": "#e8a623"
+          },
+          {
+            "t": 0.4444444444444444,
+            "color": "#c8323c"
+          },
+          {
+            "t": 0.5555555555555556,
+            "color": "#5b3f9e"
+          },
+          {
+            "t": 0.6666666666666666,
+            "color": "#2f7fc0"
+          },
+          {
+            "t": 0.7777777777777778,
+            "color": "#5cb86a"
+          },
+          {
+            "t": 0.8888888888888888,
+            "color": "#e9d64a"
+          },
+          {
+            "t": 1,
+            "color": "#e36f8c"
+          }
+        ],
+        "wrap": "clamp",
+        "repeat": 1,
+        "cycle": 0,
+        "amount": 1
+      }
+    },
+    {
+      "id": "p0s0yu",
+      "type": "mix",
+      "x": 2152,
+      "y": 927,
+      "params": {
+        "mode": "subtract",
+        "amount": 1
+      }
+    },
+    {
+      "id": "eiktlk",
+      "type": "cells",
+      "x": 2088,
+      "y": 1310,
+      "params": {
+        "show": "cells",
+        "width": 12.5,
+        "reach": 54.33834720099664
+      }
+    },
+    {
+      "id": "bu072v",
+      "type": "mix",
+      "x": 2398,
+      "y": 1273,
+      "params": {
+        "mode": "overlay",
+        "amount": 1
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "9qjdhw",
+      "to": "rudhwb",
+      "param": "phase",
+      "map": [
+        0,
+        1
+      ]
+    },
+    {
+      "from": "rudhwb",
+      "to": "j927np",
+      "param": "offset",
+      "map": [
+        0,
+        1
+      ]
+    },
+    {
+      "from": "j927np",
+      "to": "3tpxjv",
+      "in": "map"
+    },
+    {
+      "from": "3tpxjv",
+      "to": "1t3r8i",
+      "in": "points"
+    },
+    {
+      "from": "j927np",
+      "to": "slium7",
+      "in": "start"
+    },
+    {
+      "from": "1t3r8i",
+      "to": "slium7",
+      "in": "feed"
+    },
+    {
+      "from": "8llf0s",
+      "to": "slium7",
+      "in": "kill"
+    },
+    {
+      "from": "j927np",
+      "to": "8llf0s",
+      "in": "src"
+    },
+    {
+      "from": "8llf0s",
+      "to": "p0s0yu",
+      "in": "a"
+    },
+    {
+      "from": "slium7",
+      "to": "p0s0yu",
+      "in": "b"
+    },
+    {
+      "from": "i5r01x",
+      "to": "8f5zxn",
+      "in": "in"
+    },
+    {
+      "from": "3tpxjv",
+      "to": "eiktlk",
+      "in": "points"
+    },
+    {
+      "from": "p0s0yu",
+      "to": "bu072v",
+      "in": "a"
+    },
+    {
+      "from": "eiktlk",
+      "to": "bu072v",
+      "in": "b"
+    },
+    {
+      "from": "bu072v",
+      "to": "i5r01x",
+      "in": "src"
+    }
+  ]
+}

@@ -1,0 +1,261 @@
+{
+  "format": "node-machine/1",
+  "settings": {
+    "name": "Bubbles",
+    "note": "",
+    "aspect": "3:4",
+    "res": 768,
+    "loop": 6,
+    "view": null
+  },
+  "nodes": [
+    {
+      "id": "out",
+      "type": "output",
+      "x": 2550,
+      "y": 176,
+      "params": {}
+    },
+    {
+      "id": "gkxoo4",
+      "type": "noise",
+      "x": 622,
+      "y": 106,
+      "params": {
+        "kind": "soft",
+        "scale": 2.9357318227963503,
+        "detail": 4,
+        "warp": 0,
+        "contrast": 1.6,
+        "evolve": 0,
+        "seed": 1
+      }
+    },
+    {
+      "id": "5s8abj",
+      "type": "chladni",
+      "x": 639,
+      "y": 485,
+      "params": {
+        "m": 2,
+        "n": 8,
+        "blend": 1,
+        "show": "lines",
+        "width": 0.8681161151167469,
+        "zoom": 1.2981959777940721
+      }
+    },
+    {
+      "id": "4yye49",
+      "type": "advect",
+      "x": 1280,
+      "y": 261,
+      "params": {
+        "mode": "around",
+        "speed": 0.15,
+        "life": 10.75,
+        "fade": true
+      }
+    },
+    {
+      "id": "hgfhpv",
+      "type": "scatter",
+      "x": 994,
+      "y": 89,
+      "params": {
+        "count": 600,
+        "layout": "random",
+        "jitter": 0,
+        "size": 6,
+        "vary": 0,
+        "thin": 1,
+        "swell": 0,
+        "carry": "random",
+        "seed": 1
+      }
+    },
+    {
+      "id": "lf3w9q",
+      "type": "warp",
+      "x": 987,
+      "y": 440,
+      "params": {
+        "mode": "push",
+        "amount": 0.125,
+        "scale": 2.5,
+        "evolve": 0,
+        "seed": 7
+      }
+    },
+    {
+      "id": "vh8zuv",
+      "type": "dots",
+      "x": 1509,
+      "y": 265,
+      "params": {
+        "size": 0.9762681765745489,
+        "shape": "ring",
+        "soft": 0,
+        "grow": 0,
+        "shade": 0,
+        "blend": "lighten"
+      }
+    },
+    {
+      "id": "tzowye",
+      "type": "feedback",
+      "x": 2099,
+      "y": 180,
+      "params": {
+        "mode": "mix",
+        "trail": 2.5825987633533076,
+        "zoom": 1,
+        "turn": 0,
+        "drift": 0.045,
+        "heading": -60
+      },
+      "exposed": [
+        "heading"
+      ]
+    },
+    {
+      "id": "8ddmbe",
+      "type": "curve",
+      "x": 1382,
+      "y": 637,
+      "params": {
+        "shape": "inout",
+        "mirror": true,
+        "steps": 0,
+        "invert": false
+      }
+    },
+    {
+      "id": "5yh23u",
+      "type": "colorize",
+      "x": 2327,
+      "y": 180,
+      "params": {
+        "gradient": [
+          {
+            "t": 0,
+            "color": "#0b1020"
+          },
+          {
+            "t": 0.25,
+            "color": "#123a5c"
+          },
+          {
+            "t": 0.5,
+            "color": "#1f7f86"
+          },
+          {
+            "t": 0.75,
+            "color": "#8fd0b0"
+          },
+          {
+            "t": 1,
+            "color": "#f3efd8"
+          }
+        ],
+        "wrap": "clamp",
+        "repeat": 1,
+        "cycle": 0,
+        "amount": 1
+      }
+    },
+    {
+      "id": "vqhf0y",
+      "type": "mix",
+      "x": 1812,
+      "y": 277,
+      "params": {
+        "mode": "difference",
+        "amount": 1
+      }
+    },
+    {
+      "id": "tlu820",
+      "type": "colorize",
+      "x": 1632,
+      "y": 664,
+      "params": {
+        "gradient": [
+          {
+            "t": 0,
+            "color": "#ffffff"
+          },
+          {
+            "t": 1,
+            "color": "#ffffff"
+          }
+        ],
+        "wrap": "clamp",
+        "repeat": 1,
+        "cycle": 0,
+        "amount": 1
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "hgfhpv",
+      "to": "4yye49",
+      "in": "points"
+    },
+    {
+      "from": "gkxoo4",
+      "to": "lf3w9q",
+      "in": "src"
+    },
+    {
+      "from": "5s8abj",
+      "to": "lf3w9q",
+      "in": "by"
+    },
+    {
+      "from": "lf3w9q",
+      "to": "4yye49",
+      "in": "flow"
+    },
+    {
+      "from": "4yye49",
+      "to": "vh8zuv",
+      "in": "points"
+    },
+    {
+      "from": "8ddmbe",
+      "to": "vh8zuv",
+      "param": "size",
+      "map": [
+        0.9762681765745489,
+        7.193205427241706
+      ]
+    },
+    {
+      "from": "tzowye",
+      "to": "5yh23u",
+      "in": "src"
+    },
+    {
+      "from": "5yh23u",
+      "to": "out",
+      "in": "in"
+    },
+    {
+      "from": "vh8zuv",
+      "to": "vqhf0y",
+      "in": "a"
+    },
+    {
+      "from": "tlu820",
+      "to": "vqhf0y",
+      "in": "b"
+    },
+    {
+      "from": "vqhf0y",
+      "to": "tzowye",
+      "in": "src"
+    }
+  ]
+}

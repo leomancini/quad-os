@@ -1,0 +1,51 @@
+/* Styles for loops.js, the full-panel video player. */
+/* The video takes the whole panel, running up under the status bar. */
+.app.lp-app { background: #000; padding-top: 0; }
+.app.lp-app .app-body { height: 720px; touch-action: none; }
+/* Three videos in a row, a panel apart; loops.js slides them with the finger. */
+.lp-track { position: absolute; inset: 0; overflow: hidden; }
+.lp-video {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 720px;
+  height: 720px;
+  object-fit: cover;
+  background: #000;
+  will-change: transform;
+  pointer-events: none;
+}
+/* The screensaver fades through this to change video, and shows no names. */
+.lp-shade { position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity .8s; pointer-events: none; }
+.lp-shade.on { opacity: 1; }
+.saver .lp-caption { opacity: 0 !important; }
+.lp-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 60px 30px calc(var(--edge) + 18px);
+  background: linear-gradient(transparent, rgba(0, 0, 0, .8));
+  opacity: 0;
+  transition: opacity .4s;
+  pointer-events: none;
+}
+.lp-caption.on { opacity: 1; }
+.lp-caption b {
+  display: block;
+  font: 600 40px/1 var(--display);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.lp-caption span { display: block; margin-top: 8px; font-size: 20px; color: var(--dim); white-space: pre-line; }
+.lp-note {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  padding: 60px;
+  text-align: center;
+  color: var(--dim);
+  background: #000;
+}
+.lp-note.on { display: grid; }

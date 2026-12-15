@@ -1,0 +1,231 @@
+{
+  "format": "node-machine/1",
+  "settings": {
+    "name": "dot shake",
+    "note": "",
+    "aspect": "3:4",
+    "res": 768,
+    "loop": 6,
+    "view": null
+  },
+  "nodes": [
+    {
+      "id": "9qjdhw",
+      "type": "lfo",
+      "x": 260,
+      "y": 555,
+      "params": {
+        "shape": "drift",
+        "rate": 1,
+        "phase": 0,
+        "steps": 5,
+        "seed": 120
+      },
+      "exposed": [
+        "seed"
+      ]
+    },
+    {
+      "id": "rudhwb",
+      "type": "lfo",
+      "x": 580,
+      "y": 515,
+      "params": {
+        "shape": "sine",
+        "rate": 1,
+        "phase": 0,
+        "steps": 8,
+        "seed": 1
+      },
+      "exposed": [
+        "phase"
+      ]
+    },
+    {
+      "id": "8ws983",
+      "type": "dots",
+      "x": 1441,
+      "y": 725,
+      "params": {
+        "size": 5.289799674105702,
+        "shape": "ring",
+        "soft": 0,
+        "grow": 0.77,
+        "shade": 0.77,
+        "blend": "lighten"
+      }
+    },
+    {
+      "id": "j927np",
+      "type": "pattern",
+      "x": 842,
+      "y": 663,
+      "params": {
+        "kind": "ridge",
+        "angle": -90,
+        "repeat": 1,
+        "offset": 0,
+        "soft": 0
+      }
+    },
+    {
+      "id": "nobid2",
+      "type": "advect",
+      "x": 1143,
+      "y": 733,
+      "params": {
+        "mode": "downhill",
+        "speed": 0.8200000000000001,
+        "life": 2,
+        "fade": true
+      }
+    },
+    {
+      "id": "3tpxjv",
+      "type": "scatter",
+      "x": 871,
+      "y": 281,
+      "params": {
+        "count": 600,
+        "layout": "grid",
+        "jitter": 0,
+        "size": 6,
+        "vary": 0,
+        "thin": 1,
+        "swell": 0,
+        "carry": "random",
+        "seed": 1
+      }
+    },
+    {
+      "id": "35o0b7",
+      "type": "colorize",
+      "x": 1898,
+      "y": 723,
+      "params": {
+        "gradient": [
+          {
+            "t": 0,
+            "color": "#0b1020"
+          },
+          {
+            "t": 0.25,
+            "color": "#123a5c"
+          },
+          {
+            "t": 0.5,
+            "color": "#1f7f86"
+          },
+          {
+            "t": 0.75,
+            "color": "#8fd0b0"
+          },
+          {
+            "t": 1,
+            "color": "#f3efd8"
+          }
+        ],
+        "wrap": "clamp",
+        "repeat": 1,
+        "cycle": 0,
+        "amount": 1
+      }
+    },
+    {
+      "id": "6zhls5",
+      "type": "output",
+      "x": 2139,
+      "y": 717,
+      "params": {}
+    },
+    {
+      "id": "sc802s",
+      "type": "feedback",
+      "x": 1663,
+      "y": 723,
+      "params": {
+        "mode": "lighten",
+        "trail": 0.08354496338831313,
+        "zoom": 1.464462896332334,
+        "turn": 0,
+        "drift": 0.145,
+        "heading": -90
+      },
+      "exposed": [
+        "turn"
+      ]
+    },
+    {
+      "id": "kz8dl3",
+      "type": "lfo",
+      "x": 1084,
+      "y": 1153,
+      "params": {
+        "shape": "ramp",
+        "rate": 1,
+        "phase": 0,
+        "steps": 8,
+        "seed": 1
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "9qjdhw",
+      "to": "rudhwb",
+      "param": "phase",
+      "map": [
+        0,
+        1
+      ]
+    },
+    {
+      "from": "rudhwb",
+      "to": "j927np",
+      "param": "offset",
+      "map": [
+        0,
+        1
+      ]
+    },
+    {
+      "from": "j927np",
+      "to": "nobid2",
+      "in": "flow"
+    },
+    {
+      "from": "3tpxjv",
+      "to": "nobid2",
+      "in": "points"
+    },
+    {
+      "from": "nobid2",
+      "to": "8ws983",
+      "in": "points"
+    },
+    {
+      "from": "35o0b7",
+      "to": "6zhls5",
+      "in": "in"
+    },
+    {
+      "from": "8ws983",
+      "to": "sc802s",
+      "in": "src"
+    },
+    {
+      "from": "sc802s",
+      "to": "35o0b7",
+      "in": "src"
+    },
+    {
+      "from": "kz8dl3",
+      "to": "nobid2",
+      "param": "speed",
+      "map": [
+        0.15333333333333343,
+        0.8200000000000001
+      ]
+    }
+  ]
+}

@@ -1,0 +1,396 @@
+{
+  "format": "node-machine/1",
+  "settings": {
+    "name": "pastel fresnel",
+    "note": "",
+    "aspect": "3:4",
+    "res": 768,
+    "loop": 6,
+    "view": null
+  },
+  "nodes": [
+    {
+      "id": "gkxoo4",
+      "type": "noise",
+      "x": 622,
+      "y": 106,
+      "params": {
+        "kind": "soft",
+        "scale": 2.9357318227963503,
+        "detail": 4,
+        "warp": 0,
+        "contrast": 1.6,
+        "evolve": 0,
+        "seed": 1
+      }
+    },
+    {
+      "id": "5s8abj",
+      "type": "chladni",
+      "x": 626,
+      "y": 460,
+      "params": {
+        "m": 2,
+        "n": 8,
+        "blend": 1,
+        "show": "lines",
+        "width": 0.8681161151167469,
+        "zoom": 1.2981959777940721
+      },
+      "exposed": [
+        "m",
+        "n"
+      ]
+    },
+    {
+      "id": "lf3w9q",
+      "type": "warp",
+      "x": 967,
+      "y": 322,
+      "params": {
+        "mode": "push",
+        "amount": 0.125,
+        "scale": 2.5,
+        "evolve": 0,
+        "seed": 7
+      }
+    },
+    {
+      "id": "g7w1a5",
+      "type": "ripple",
+      "x": 967,
+      "y": 688,
+      "params": {
+        "x": 0.75,
+        "y": 0.75,
+        "rings": 8,
+        "amount": 0.1,
+        "decay": 0.7000000000000001,
+        "phase": 0
+      }
+    },
+    {
+      "id": "9qjdhw",
+      "type": "lfo",
+      "x": 238,
+      "y": 665,
+      "params": {
+        "shape": "sine",
+        "rate": 1,
+        "phase": 0,
+        "steps": 6,
+        "seed": 1
+      }
+    },
+    {
+      "id": "azar6q",
+      "type": "pattern",
+      "x": 668,
+      "y": 953,
+      "params": {
+        "kind": "conic",
+        "angle": -105,
+        "repeat": 11,
+        "offset": 0.76,
+        "soft": 0.46
+      }
+    },
+    {
+      "id": "8cli94",
+      "type": "mix",
+      "x": 1346,
+      "y": 496,
+      "params": {
+        "mode": "difference",
+        "amount": 1
+      }
+    },
+    {
+      "id": "n0x46j",
+      "type": "ripple",
+      "x": 968,
+      "y": 1043,
+      "params": {
+        "x": 0.25,
+        "y": 0.25,
+        "rings": 8,
+        "amount": 0.1,
+        "decay": 0.7,
+        "phase": 0
+      }
+    },
+    {
+      "id": "uhk763",
+      "type": "mix",
+      "x": 1347,
+      "y": 903,
+      "params": {
+        "mode": "difference",
+        "amount": 1
+      }
+    },
+    {
+      "id": "oxsuay",
+      "type": "output",
+      "x": 3080,
+      "y": 672,
+      "params": {}
+    },
+    {
+      "id": "mxmade",
+      "type": "lfo",
+      "x": 445,
+      "y": 1292,
+      "params": {
+        "shape": "sine",
+        "rate": 1,
+        "phase": 0,
+        "steps": 16,
+        "seed": 271
+      }
+    },
+    {
+      "id": "u88rvr",
+      "type": "mix",
+      "x": 1952,
+      "y": 658,
+      "params": {
+        "mode": "darken",
+        "amount": 1
+      }
+    },
+    {
+      "id": "nw8fwt",
+      "type": "colorize",
+      "x": 1645,
+      "y": 554,
+      "params": {
+        "gradient": [
+          {
+            "t": 0,
+            "color": "#0d0a09"
+          },
+          {
+            "t": 0.25,
+            "color": "#5a1408"
+          },
+          {
+            "t": 0.5,
+            "color": "#c8401a"
+          },
+          {
+            "t": 0.75,
+            "color": "#f2a23a"
+          },
+          {
+            "t": 1,
+            "color": "#fbeec2"
+          }
+        ],
+        "wrap": "clamp",
+        "repeat": 1,
+        "cycle": 0,
+        "amount": 1
+      }
+    },
+    {
+      "id": "6vzeff",
+      "type": "colorize",
+      "x": 1634,
+      "y": 907,
+      "params": {
+        "gradient": [
+          {
+            "t": 0,
+            "color": "#0b1020"
+          },
+          {
+            "t": 0.25,
+            "color": "#123a5c"
+          },
+          {
+            "t": 0.5,
+            "color": "#1f7f86"
+          },
+          {
+            "t": 0.75,
+            "color": "#8fd0b0"
+          },
+          {
+            "t": 1,
+            "color": "#f3efd8"
+          }
+        ],
+        "wrap": "clamp",
+        "repeat": 1,
+        "cycle": 0,
+        "amount": 1
+      }
+    },
+    {
+      "id": "3xeawk",
+      "type": "threshold",
+      "x": 2178,
+      "y": 1108,
+      "params": {
+        "level": 0.14,
+        "soft": 0,
+        "depth": 0.48,
+        "invert": false
+      }
+    },
+    {
+      "id": "z71xr0",
+      "type": "colorize",
+      "x": 2475,
+      "y": 1147,
+      "params": {
+        "gradient": [
+          {
+            "t": 0,
+            "color": "#f3efd8"
+          },
+          {
+            "t": 1,
+            "color": "#1f7f86"
+          }
+        ],
+        "wrap": "repeat",
+        "repeat": 1,
+        "cycle": 0,
+        "amount": 1
+      }
+    },
+    {
+      "id": "t9u9bq",
+      "type": "mix",
+      "x": 2724,
+      "y": 730,
+      "params": {
+        "mode": "difference",
+        "amount": 1
+      }
+    },
+    {
+      "id": "ndv8ie",
+      "type": "curve",
+      "x": 536,
+      "y": 1481,
+      "params": {
+        "shape": "expo",
+        "mirror": true,
+        "steps": 0,
+        "invert": false
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "gkxoo4",
+      "to": "lf3w9q",
+      "in": "src"
+    },
+    {
+      "from": "5s8abj",
+      "to": "lf3w9q",
+      "in": "by"
+    },
+    {
+      "from": "azar6q",
+      "to": "g7w1a5",
+      "in": "src"
+    },
+    {
+      "from": "lf3w9q",
+      "to": "8cli94",
+      "in": "a"
+    },
+    {
+      "from": "9qjdhw",
+      "to": "gkxoo4",
+      "param": "evolve",
+      "map": [
+        0,
+        1
+      ]
+    },
+    {
+      "from": "azar6q",
+      "to": "n0x46j",
+      "in": "src"
+    },
+    {
+      "from": "g7w1a5",
+      "to": "uhk763",
+      "in": "a"
+    },
+    {
+      "from": "n0x46j",
+      "to": "uhk763",
+      "in": "b"
+    },
+    {
+      "from": "8cli94",
+      "to": "nw8fwt",
+      "in": "src"
+    },
+    {
+      "from": "uhk763",
+      "to": "6vzeff",
+      "in": "src"
+    },
+    {
+      "from": "nw8fwt",
+      "to": "u88rvr",
+      "in": "a"
+    },
+    {
+      "from": "6vzeff",
+      "to": "u88rvr",
+      "in": "b"
+    },
+    {
+      "from": "u88rvr",
+      "to": "3xeawk",
+      "in": "src"
+    },
+    {
+      "from": "3xeawk",
+      "to": "z71xr0",
+      "in": "src"
+    },
+    {
+      "from": "u88rvr",
+      "to": "t9u9bq",
+      "in": "a"
+    },
+    {
+      "from": "z71xr0",
+      "to": "t9u9bq",
+      "in": "b"
+    },
+    {
+      "from": "t9u9bq",
+      "to": "oxsuay",
+      "in": "in"
+    },
+    {
+      "from": "ndv8ie",
+      "to": "n0x46j",
+      "param": "phase",
+      "map": [
+        0,
+        1
+      ]
+    },
+    {
+      "from": "ndv8ie",
+      "to": "g7w1a5",
+      "param": "phase",
+      "map": [
+        0,
+        1
+      ]
+    }
+  ]
+}
