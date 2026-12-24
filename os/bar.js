@@ -1,4 +1,5 @@
-// Status bar: the date on the left, app chips and the clock on the right. It never changes.
+// Status bar: the date on the left, app chips and the clock on the right. The clock is
+// hidden while an app is open (bar.css).
 import { $ } from './dom.js';
 
 const chips = new Map();

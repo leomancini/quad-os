@@ -1,5 +1,6 @@
 /* ---------- status bar ----------
-   Always the same, on the home screen and over every app: date, chips, clock. It has no
+   On the home screen and in the switcher: date, chips, clock. Over an open app the clock
+   is left out (the date and chips stay). It has no
    background of its own: it floats over whatever is underneath and inverts against it,
    so it reads on any colour. Apps leave it a safe area (see windows.css). */
 #bar {
@@ -27,6 +28,8 @@
   font-variant-numeric: tabular-nums;
 }
 #bar-right { display: flex; align-items: center; gap: 22px; }
+/* No clock over an open app; it is back on the home screen and in the switcher. */
+#screen.in-app:not(.switcher) #bar-clock { display: none; }
 #bar-chips { display: flex; align-self: stretch; }
 
 .chip {
