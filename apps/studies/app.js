@@ -8,8 +8,7 @@ import { mountLoops } from '../lib/loops.js';
 export default {
   id: 'studies',
   name: 'Studies',
-  icon: '<path d="M50 0V16M50 84V100" stroke="#f4f4f2" stroke-width="4"/><rect x="33" y="14" width="34" height="9" fill="#ffd23f"/><rect x="33" y="77" width="34" height="9" fill="#ffd23f"/><ellipse cx="50" cy="50" rx="38" ry="29" fill="#e8321e"/><path d="M50 21V79M33 24Q22 50 33 76M67 24Q78 50 67 76" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="3.5"/>',
-  color: '#e8321e',   // the app's own colour: its icon's, and --spot inside it
+  color: '#e8321e',   // the app's own colour: --spot inside it
 
   mount(root, os) {
     return mountLoops(root, os, {

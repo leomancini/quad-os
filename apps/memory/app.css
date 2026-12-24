@@ -1,0 +1,40 @@
+/* Memory Cards (see app.js). The frame is apps/lib/puzzles.css. */
+.mm-board {
+  display: grid;
+  grid-template-columns: repeat(4, 165px);
+  gap: 12px;
+  padding: 12px;
+}
+.mm-card {
+  position: relative;
+  width: 165px;
+  height: 165px;
+  perspective: 1270px;
+}
+.mm-inner {
+  position: absolute;
+  inset: 0;
+  transition: transform .3s ease, opacity .5s ease;
+  transform-style: preserve-3d;
+}
+.mm-card.flipped .mm-inner { transform: rotateY(180deg); }
+.mm-front, .mm-back {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--pz-tile);
+  border-radius: var(--pz-round);
+  backface-visibility: hidden;
+}
+.mm-back {
+  transform: rotateY(180deg);
+  color: var(--pz-red);
+  font: 86px/1 "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", sans-serif;
+}
+.mm-back svg { display: block; }
+.mm-card.matched { pointer-events: none; }
+.mm-card.matched .mm-front { visibility: hidden; }
+.mm-card.matched .mm-inner { opacity: 0; }
+.mm-card.pz-press .mm-inner { transform: scale(.95); }
+.mm-card.flipped.pz-press .mm-inner { transform: rotateY(180deg) scale(.95); }

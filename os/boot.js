@@ -1,12 +1,10 @@
-// Entry point: load the apps listed in apps/apps.js (on the home screen or in its folders),
-// then start the shell.
+// Entry point: load the apps listed in apps/apps.js, then start the shell.
 import { apps, register, open, home, startShell } from './shell.js';
 import { startClock } from './clock.js';
-import { startSwitcher } from './switcher.js';
 import { startPower } from './power.js';
 import layout from '../apps/apps.js';
 
-const appIds = [...new Set(layout.flatMap((entry) => (typeof entry === 'string' ? [entry] : entry.apps ?? [])))];
+const appIds = [...new Set(layout.flatMap((entry) => (typeof entry === 'string' ? [entry] : [])))];
 
 // An app is a folder: apps/<id>/app.js (default export: the app) and apps/<id>/app.css.
 function loadApp(id) {
@@ -33,9 +31,8 @@ loaded.forEach((result, i) => {
 });
 
 startShell(layout);
-startPower();   // before the switcher, so a touch that wakes the screen stops here
+startPower();
 startClock({ tapChip: open });
-startSwitcher();
 
 // For the console, and for anything outside the OS that wants to drive it.
 window.Quad = { open, home, apps };

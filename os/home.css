@@ -1,39 +1,31 @@
 /* ---------- home ----------
    The panel is square and so is everything on the home screen: a page is a square grid of
-   square tiles (two by two, or three by three) that fills the window edge to edge, with
+   square tiles (three by three) that fills the window edge to edge, with
    the same gap between tiles as around them and corners concentric with the window's.
    There is no status bar; the time is a tile.
-   Behind an open app or folder the home screen sits back, out of sight. During a swipe it
-   shows dimly through, blurred, and only comes forward, sharp, once the app is closed. The
-   blur is switched on and off rather than animated: an animated blur costs the Pi about
-   a fifth of its frames. */
+   Behind an open app the home screen sits back, out of sight, and comes forward
+   as the window is swiped away or closed. */
 #home {
   position: absolute;
   inset: 0;
-  transition: opacity .3s, transform .62s var(--spring);
+  transition: opacity .22s, transform .36s var(--land);
   will-change: transform, opacity;   /* a layer of its own all the time: it is only ever moved and faded, never redrawn */
-  touch-action: pan-x;   /* the pages scroll */
+  touch-action: none;   /* shell.js turns the pages itself */
 }
-#screen.in-app #home, #screen.in-folder #home {
+#screen.in-app #home {
   opacity: 0;
   transform: scale(.86);
   pointer-events: none;
 }
-#screen.in-app.swiping #home { opacity: .5; filter: blur(16px); }
 
-/* The home screen's tiles (#tiles) and each folder's (.folder) are laid out the same way:
-   pages side by side, each a grid of --n by --n tiles (shell.js sets --n). A swipe moves
-   one page, and a row of dots shows which is on when there is more than one. */
-#tiles { position: absolute; inset: 0; }
+/* Pages side by side, each a grid of three by three tiles. A swipe moves one page; nothing
+   marks which is on. */
+#tiles { position: absolute; inset: 0; overflow: hidden; }
 .pages {
   position: relative;   /* tiles are measured from here (place() in shell.js) */
   height: 100%;
   display: flex;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: none;
-  scroll-snap-type: x mandatory;
-  overscroll-behavior: contain;
+  will-change: transform;   /* one layer, slid sideways by shell.js (paging) */
 }
 .page {
   flex: 0 0 100%;
@@ -42,22 +34,8 @@
   grid-template-rows: repeat(var(--n, 3), 1fr);
   gap: var(--gap);
   padding: calc(var(--edge) + var(--gap));
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
 }
-.dots {
-  position: absolute;
-  inset: auto 0 calc(var(--edge) + 3px) 0;
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  pointer-events: none;
-}
-.dots i { width: 6px; height: 6px; background: var(--faint); }
-.dots i.on { background: var(--text); }
-
-/* A tile is a square slot, filled by a picture of its app, a folder's apps in miniature, or the
-   clock. Sizes inside a slot are in cqw (hundredths of the slot's width), so a tile looks
+/* A tile is a square slot, filled by a picture of its app, or the clock. Sizes inside a slot are in cqw (hundredths of the slot's width), so a tile looks
    the same on a page of four as on a page of nine. */
 .tile { position: relative; display: block; min-width: 0; min-height: 0; }
 .tile .face {
@@ -84,21 +62,6 @@
 /* While a window is out (open, opening or closing), the window is the tile. */
 .tile.out .face { visibility: hidden; }
 
-/* A folder's tile is its page in miniature: the same grid, gaps and corners, scaled down
-   (--u is one px of the 720 px page), so its window can grow out of it and shrink back
-   onto it without a join. */
-.mini {
-  --u: calc(100cqw / 720);
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: repeat(var(--n, 3), 1fr);
-  grid-template-rows: repeat(var(--n, 3), 1fr);
-  gap: calc(12 * var(--u));
-  padding: calc(17 * var(--u));
-}
-.mini i { display: block; position: relative; min-width: 0; min-height: 0; overflow: hidden; border-radius: calc(13 * var(--u)); background: #000; }
-
 /* The clock tile: the time, the date under it, and app chips (a running timer) at the foot. */
 .clock { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 8cqw 9cqw; }
 #clock-time { font: 600 40cqw/.86 var(--display); font-variant-numeric: tabular-nums; }
@@ -106,20 +69,3 @@
 #clock-chips { margin-top: auto; display: flex; flex-wrap: wrap; gap: 2cqw 5cqw; }
 .chip { display: flex; align-items: center; gap: 2.5cqw; font-weight: 600; font-size: 9cqw; font-variant-numeric: tabular-nums; }
 .chip i { width: 4cqw; height: 4cqw; background: var(--text); }
-
-/* A folder's window is a window like an app's (.app in windows.css: it rests on its tile
-   and grows to fill the panel), with pages of tiles inside. It sits under the app windows,
-   and the home screen steps back behind it as it does behind an app. With an app open over
-   it, it is out of sight like the home screen. */
-#folders { touch-action: pan-x; }   /* its pages scroll */
-.app.folder, .app.folder.open { z-index: 9; }
-/* A folder's window looks exactly like its tile, only bigger: the same grey ground with
-   the apps as black squares on it. So growing out of the tile and shrinking back onto it
-   need no fade or change of colour at either end. */
-.app.folder { background: var(--fill); }
-.folder .tile .face { background: #000; }
-/* While a folder is being swiped shut, shell.js moves its window and the home screen by
-   hand, a step per touch; nothing glides until the finger lets go. */
-.folder.dragging, #screen.folder-dragging #home { transition: none; }
-#screen.in-app .folder.open { opacity: 0; }
-#screen.in-app.swiping .folder.open { opacity: .5; filter: blur(16px); }

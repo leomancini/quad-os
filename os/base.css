@@ -35,6 +35,8 @@
   --pop: cubic-bezier(.3, 1.6, .5, 1);   /* overshoots a little, like a spring */
   /* Springs, as easing curves: --spring goes a touch past and settles (a window opening or
      landing), --bounce goes well past and wobbles once (a tile let go). */
+  /* --land: a window flying back to its tile: quick off the mark, a hair past, then still. */
+  --land: cubic-bezier(.22, 1.1, .36, 1);
   --spring: linear(0, 0.037, 0.126, 0.242, 0.366, 0.488, 0.598, 0.695, 0.777, 0.843, 0.895, 0.934, 0.964, 0.985, 0.999, 1.007, 1.012, 1.015, 1.015, 1.014, 1.013, 1.011, 1.009, 1.007, 1.006, 1.004, 1.003, 1.002, 1);
   --bounce: linear(0, 0.061, 0.207, 0.388, 0.57, 0.733, 0.865, 0.963, 1.028, 1.066, 1.082, 1.082, 1.073, 1.059, 1.044, 1.029, 1.017, 1.007, 1, 0.996, 0.994, 0.993, 0.993, 0.994, 0.996, 0.997, 0.998, 0.999, 1);
   --corner: 25px;

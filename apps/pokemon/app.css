@@ -1,0 +1,154 @@
+/* Pokémon: one entry on the square. Artwork large in the middle, number and types across
+   the top, the name as big as it will go, three facts on a ruled line at the foot.
+   Two cards are stacked and swapped at once; only one scaleX ever animates. */
+.pk {
+  position: relative;
+  width: 720px;
+  height: 720px;
+  overflow: hidden;
+  background: #000;
+  color: var(--text);
+  text-align: left;   /* the tile's picture sits inside a button */
+  touch-action: none;
+}
+
+.pk-card {
+  position: absolute;
+  inset: 0;
+  opacity: 0;   /* no fade: the new one simply replaces the old */
+  --type: var(--spot);
+}
+.pk-card.on { opacity: 1; }
+/* Asked for another: the one showing steps back until the next is ready. */
+
+.pk-art {
+  position: absolute;
+  left: 120px;
+  top: 40px;
+  width: 480px;
+  height: 480px;
+}
+.pk-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.pk-pixel { image-rendering: pixelated; }
+
+.pk-no {
+  position: absolute;
+  left: 34px;
+  top: 24px;
+  font: 600 46px/1 var(--display);
+  letter-spacing: .02em;
+  font-variant-numeric: tabular-nums;
+}
+.pk-hash { color: var(--type); margin-right: 2px; }
+
+.pk-types {
+  position: absolute;
+  right: 34px;
+  top: 28px;
+  display: flex;
+  gap: 8px;
+}
+.pk-type {
+  height: 38px;
+  padding: 0 13px;
+  font: 600 24px/38px var(--display);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: #111;
+}
+
+.pk-name {
+  position: absolute;
+  left: 34px;
+  right: 34px;
+  bottom: 112px;
+  font: 600 112px/.86 var(--display);
+  letter-spacing: .01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pk-facts {
+  position: absolute;
+  left: 34px;
+  right: 34px;
+  bottom: 30px;
+  height: 70px;
+  padding-top: 12px;
+  border-top: 2px solid var(--rule);
+  display: flex;
+  gap: 30px;
+}
+.pk-fact { flex: none; min-width: 0; }
+.pk-a { flex: 1; }
+.pk-label {
+  font: 600 17px/1 var(--display);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--dim);
+  height: 22px;
+}
+.pk-value {
+  font: 600 26px/30px "Barlow Semi Condensed", "Arial Narrow", sans-serif;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The 30 s an entry is held, drawn along the rule. */
+.pk-bar {
+  position: absolute;
+  left: 34px;
+  right: 34px;
+  bottom: 98px;
+  height: 2px;
+  background: var(--text);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  will-change: transform;
+}
+.pk.empty .pk-bar { opacity: 0; }
+
+/* A calm line when the network is not there: on the facts' label row, at the right. */
+.pk-note {
+  position: absolute;
+  right: 34px;
+  bottom: 64px;
+  height: 22px;
+  font: 600 17px/1 var(--display);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--dim);
+  opacity: 0;
+  transition: opacity 300ms var(--ease);
+}
+.pk-note.on { opacity: 1; }
+
+.pk-blank {
+  position: absolute;
+  left: 60px;
+  right: 60px;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: pre-line;
+  font: 600 52px/1.05 var(--display);
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  color: var(--dim);
+  opacity: 0;
+  transition: opacity 300ms var(--ease);
+  pointer-events: none;
+}
+.pk-blank.on { opacity: 1; }

@@ -1,0 +1,76 @@
+/* AI Art Box: a screen, three rotary switches, a character LCD. All positions are in panel
+   pixels: the face is laid out like a front panel, not flowed. */
+.ab {
+  position: relative;
+  width: 720px;
+  height: 720px;
+  background: #000;
+  overflow: hidden;
+  touch-action: none;
+}
+
+/* The screen: the whole width of the panel, 720 x 412; under it the LCD, then the knobs. The
+   pictures are cut to that shape (tools/build-images.sh). */
+.ab-screen {
+  /* Exactly the part of it the enclosure's window shows: the hidden strip (--edge) in from
+     the top and sides, so its corners are whole and the same round as the window's own. It
+     keeps the pictures' own shape (720 x 412). */
+  --w: calc(720px - 2 * var(--edge));
+  position: absolute;
+  left: var(--edge);
+  top: var(--edge);
+  width: var(--w);
+  height: calc(var(--w) * 412 / 720);
+  background: #0c0c0c;
+  overflow: hidden;
+  border-radius: var(--corner);
+}
+.ab-pic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Three knobs, bare: no scale and no names. The LCD says what each is on. A knob is a
+   picture from the strip knobs.webp; app.js moves the strip to the frame for its angle. */
+.ab-knobs {
+  position: absolute;
+  left: 18px;
+  top: 552px;
+  width: 684px;
+  height: 176px;
+  display: flex;
+}
+.ab-knob {
+  position: relative;
+  width: 228px;
+  height: 176px;
+  touch-action: none;
+}
+.ab-cap {
+  position: absolute;
+  left: 26px;
+  top: 0;
+  width: 176px;
+  height: 176px;
+  background: url(knobs.webp) 0 0 / 352px 176px no-repeat;   /* the body */
+}
+.ab-cap i {
+  position: absolute;
+  inset: 0;
+  background: url(knobs.webp) -176px 0 / 352px 176px no-repeat;   /* the pointer */
+}
+
+/* The LCD: between the screen and the knobs, where a hand on a knob does not cover it. */
+.ab-lcd {
+  position: absolute;
+  left: 170px;
+  top: 432px;
+  width: 381px;
+  height: 117px;
+  display: block;
+  touch-action: none;
+  border-radius: 0;
+}

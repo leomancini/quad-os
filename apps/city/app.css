@@ -1,0 +1,137 @@
+/* Pixel City 3 on the square: the picture at its own 512 px, one screen pixel per picture
+   pixel, with the three choices beside it as buttons and the text card underneath.
+   The pixel font is drawn on a 10-per-em grid: only 20 px and 30 px are pixel-exact. */
+@font-face {
+  font-family: "Analog Mono Plus";
+  src: url("fonts/AnalogMonoPlus.ttf") format("truetype");
+  font-display: block;
+}
+
+.city {
+  position: absolute;
+  inset: 0;
+  background: #0a0a0a;
+  color: #000;
+  font-family: "Analog Mono Plus", ui-monospace, Menlo, monospace;
+  text-transform: uppercase;
+  -webkit-font-smoothing: none;
+  text-rendering: optimizeSpeed;
+  text-align: left;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  overflow: hidden;
+}
+
+/* ---- the picture ---- */
+.city .pc-frame {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  width: 512px;
+  height: 512px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #000;
+}
+.city .pc-frame canvas {
+  position: absolute;
+  inset: 0;
+  width: 512px;
+  height: 512px;
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* ---- the choices ---- */
+.city .pc-side {
+  position: absolute;
+  left: 530px;
+  top: 10px;
+  width: 180px;
+  height: 512px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.city button {
+  appearance: none;
+  border: 0;
+  margin: 0 0 6px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 20px;
+  line-height: 27px;
+  text-transform: uppercase;
+  text-align: left;
+  color: #fff;
+  background: #3d3d3d;
+  border-radius: 12px;
+  box-shadow: 0 6px 0 #1c1c1c;   /* a hard ledge, not a blur */
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+  overflow: hidden;
+}
+.city button.pressed { transform: translateY(4px); box-shadow: 0 2px 0 #1c1c1c; }
+.city .pc-opt { flex: 1 1 0; min-height: 0; overflow-wrap: break-word; }
+/* Not typed yet, or between two levels: an empty key. */
+.city .pc-opt.wait { background: #1d1d1d; box-shadow: 0 6px 0 #111; color: transparent; }
+.city .pc-opt.off { visibility: hidden; }
+.city .pc-opt.chosen { background: #fff; color: #000; box-shadow: 0 2px 0 #777; transform: translateY(4px); }
+.city .h { visibility: hidden; }
+
+.city .pc-row { flex: none; display: flex; gap: 8px; }
+.city .pc-row button {
+  flex: 1 1 0;
+  height: 58px;
+  padding: 0;
+  text-align: center;
+  background: #262626;
+  box-shadow: 0 6px 0 #141414;
+  color: #b4b4b4;
+}
+.city .pc-row button.pressed { box-shadow: 0 2px 0 #141414; }
+.city .pc-row button.none { color: #4a4a4a; }
+
+/* ---- the text card ---- */
+.city .pc-card {
+  position: absolute;
+  left: 10px;
+  top: 530px;
+  width: 700px;
+  height: 180px;
+  background: #fff;
+  border-radius: 20px;
+}
+.city .pc-card::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 2px solid #000;
+  border-radius: 17px;
+  pointer-events: none;
+}
+/* 37 letters a line (18 px each), four lines. */
+.city .pc-scene {
+  position: absolute;
+  left: 17px;
+  top: 14px;
+  width: 668px;
+  margin: 0;
+  font-size: 30px;
+  line-height: 38px;
+  text-align: left;
+  overflow-wrap: break-word;
+}
+/* Loading: one dot, two, three, repeat (steps: nothing is animated in between). */
+.city .pc-scene.blink::after {
+  content: "...";
+  display: inline-block;
+  white-space: nowrap;
+  overflow: hidden;
+  vertical-align: bottom;
+  width: 1ch;
+  animation: pc-dots 1.2s steps(1) infinite;
+}
+@keyframes pc-dots { 0% { width: 1ch; } 33% { width: 2ch; } 66% { width: 3ch; } }

@@ -23,10 +23,12 @@ export function mountLoops(root, os, { base, showMs = 10000, empty = 'No videos 
   const tag = '<video class="lp-video" loop muted playsinline preload="auto"></video>';
   root.innerHTML =
     `<div class="lp-track">${tag}${tag}${tag}</div>
+     <canvas class="lp-still" width="${SIZE}" height="${SIZE}"></canvas>
      <div class="lp-shade"></div>
      <div class="lp-note"></div>`;
   const note = root.querySelector('.lp-note');
   const shade = root.querySelector('.lp-shade');
+  const stillEl = root.querySelector('.lp-still');
   const say = (text) => { note.textContent = text; note.classList.toggle('on', !!text); };
 
   // Three videos side by side: the one before, the one showing, the one after. Only
@@ -213,14 +215,55 @@ export function mountLoops(root, os, { base, showMs = 10000, empty = 'No videos 
     if (open) startSaver();
   });
 
+  // ---- parked ----
+  // The Pi can decode two videos at a time in hardware, and every video element that holds
+  // a frame holds a decoder. So a closed app keeps none: once it has been shut a moment (or,
+  // at start-up, once its first frame is in) it draws the frame it was on into a still,
+  // which stands in for the video on the home screen and as the app opens again, and lets
+  // its videos go. Opening it loads them afresh; the still goes when the video is playing.
+  let parkTimer = 0, parked = false;
+  function park() {
+    if (open || parked) return;
+    const v = slots[1];
+    if (v.readyState >= 2 && v.videoWidth) {
+      const k = Math.max(SIZE / v.videoWidth, SIZE / v.videoHeight);   // cover, as the video is shown
+      try {
+        stillEl.getContext('2d').drawImage(v, (SIZE - v.videoWidth * k) / 2, (SIZE - v.videoHeight * k) / 2, v.videoWidth * k, v.videoHeight * k);
+        stillEl.classList.add('on');
+      } catch { /* the frame cannot be read: no still */ }
+    }
+    parked = true;
+    for (const el of slots) {
+      delete el.dataset.file;
+      el.removeAttribute('src');
+      el.load();
+    }
+    for (const url of urls.values()) url.then((u) => URL.revokeObjectURL(u), () => {});
+    urls.clear();
+  }
+  function unpark() {
+    clearTimeout(parkTimer);
+    if (!parked) return;
+    parked = false;
+    if (videos.length) refresh();
+  }
+  const parkSoon = (ms) => { clearTimeout(parkTimer); parkTimer = setTimeout(park, ms); };
+  for (const el of slots) {
+    el.addEventListener('playing', () => { if (el === slots[1]) stillEl.classList.remove('on'); });
+    // The first frame at start-up, with the app closed: the shell takes its picture of it
+    // (it listens for the same event), and then the videos can go.
+    el.addEventListener('loadeddata', () => { if (!open && el === slots[1]) parkSoon(1500); });
+  }
+
   // Only play while the app is open. It always opens as a screensaver.
   return {
-    show() { open = true; play(); startSaver(); },
+    show() { open = true; unpark(); play(); startSaver(); },
     hide() {
       open = false;
       slots[1].pause();
       stopSaver();
       clearTimeout(idleTimer);
+      parkSoon(1500);   // after the shell has taken its picture of the last frame
     },
   };
 }

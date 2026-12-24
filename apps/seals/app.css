@@ -1,0 +1,13 @@
+/* Seals: one seal, centred, as large as the square allows clear of its corner cuts. */
+.sl { position: relative; width: 720px; height: 720px; background: #000; touch-action: none; }
+.sl-seal {
+  position: absolute;
+  left: 20px;
+  top: 20px;
+  width: 680px;
+  height: 680px;
+  object-fit: contain;
+  opacity: 0;
+  pointer-events: none;
+}
+.sl-seal:not([src]) { visibility: hidden; }

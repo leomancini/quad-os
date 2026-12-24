@@ -1,0 +1,2 @@
+# This panel's frame identity: its slug and secret device key. Never commit it.
+config.local.json

@@ -1,0 +1,114 @@
+/* Sky: four bands of New York sky, west to east, and the day along the bottom. */
+.sky {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  overflow: hidden;
+  touch-action: none;
+}
+
+/* The sky. Two copies: a change is the front one fading in over the back one. */
+.sky-bands { position: absolute; inset: 0 0 66px 0; display: flex; }
+.sky-bands i { flex: 1; background: #0b0b0d; }
+.sky-front { will-change: opacity; }
+
+/* The day either side of the moment showing: 97 quarter-hours by four directions, drawn
+   that small and scaled up, the middle one centred. */
+.sky-strip {
+  position: absolute;
+  left: -3.75px;
+  bottom: 0;
+  width: 727.5px;
+  height: 64px;
+  image-rendering: pixelated;
+}
+
+/* The words, once in black and once in white. */
+.sky-ink {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity .35s linear;
+  will-change: opacity;
+}
+.sky-dark { color: #000; opacity: 0; }
+.sky-light { color: #fff; opacity: 1; }
+.sky.on-light .sky-dark { opacity: 1; }
+.sky.on-light .sky-light { opacity: 0; }
+
+.sky-dirs, .sky-hex {
+  position: absolute;
+  left: 0;
+  width: 720px;
+  display: flex;
+  font: 600 21px/1 "Barlow Semi Condensed", sans-serif;
+  letter-spacing: .09em;
+}
+.sky-dirs span, .sky-hex span { flex: 1; text-align: center; }
+.sky-dirs { top: 34px; opacity: .7; }
+.sky-hex { bottom: 92px; font-size: 24px; letter-spacing: .05em; font-variant-numeric: tabular-nums; }
+
+.sky-mid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 296px;
+  text-align: center;
+}
+.sky-time {
+  font: 600 56px/.9 var(--display);
+  letter-spacing: .02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sky-time b { font-weight: 600; }
+.sky-time small { font-size: 28px; letter-spacing: .04em; margin-left: 6px; }
+.sky-day {
+  margin-top: 14px;
+  font: 600 24px/1 var(--display);
+  letter-spacing: .08em;
+}
+.sky-note {
+  margin-top: 16px;
+  font: 600 21px/1 "Barlow Semi Condensed", sans-serif;
+  letter-spacing: .12em;
+  opacity: .7;
+}
+
+/* The moment showing, fixed in the middle: a notch in the sky just above the strip (in the words' colour), and a
+   bar through the strip, which has its own lights and darks: white, edged in black. */
+.sky-mark {
+  position: absolute;
+  left: 358px;
+  bottom: 66px;
+  width: 4px;
+  height: 16px;
+  background: currentColor;
+}
+.sky-cur {
+  position: absolute;
+  left: 357px;
+  bottom: 0;
+  width: 6px;
+  height: 64px;
+  background: #fff;
+  border: solid #000;
+  border-width: 0 2px;
+  pointer-events: none;
+}
+
+/* Nothing to show yet. */
+.sky-empty {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  color: var(--text);
+}
+.sky-empty b { font: 600 72px/1 var(--display); letter-spacing: .04em; }
+.sky-empty span { color: var(--dim); min-height: 30px; }
+.sky.none .sky-empty { display: flex; }
+.sky.none .sky-ink, .sky.none .sky-strip, .sky.none .sky-cur, .sky.none .sky-bands { display: none; }

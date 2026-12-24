@@ -1,0 +1,505 @@
+{
+ "source": "https://leomancini.net/us-state-seals-api",
+ "states": [
+  {
+   "code": "AL",
+   "name": "Alabama",
+   "capital": "Montgomery",
+   "admitted": "1819-12-14",
+   "order": 22,
+   "file": "seals/AL.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "AK",
+   "name": "Alaska",
+   "capital": "Juneau",
+   "admitted": "1959-01-03",
+   "order": 49,
+   "file": "seals/AK.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "AZ",
+   "name": "Arizona",
+   "capital": "Phoenix",
+   "admitted": "1912-02-14",
+   "order": 48,
+   "file": "seals/AZ.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "AR",
+   "name": "Arkansas",
+   "capital": "Little Rock",
+   "admitted": "1836-06-15",
+   "order": 25,
+   "file": "seals/AR.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "CA",
+   "name": "California",
+   "capital": "Sacramento",
+   "admitted": "1850-09-09",
+   "order": 31,
+   "file": "seals/CA.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "CO",
+   "name": "Colorado",
+   "capital": "Denver",
+   "admitted": "1876-08-01",
+   "order": 38,
+   "file": "seals/CO.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "CT",
+   "name": "Connecticut",
+   "capital": "Hartford",
+   "admitted": "1788-01-09",
+   "order": 5,
+   "file": "seals/CT.webp",
+   "w": 640,
+   "h": 639
+  },
+  {
+   "code": "DE",
+   "name": "Delaware",
+   "capital": "Dover",
+   "admitted": "1787-12-07",
+   "order": 1,
+   "file": "seals/DE.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "FL",
+   "name": "Florida",
+   "capital": "Tallahassee",
+   "admitted": "1845-03-03",
+   "order": 27,
+   "file": "seals/FL.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "GA",
+   "name": "Georgia",
+   "capital": "Atlanta",
+   "admitted": "1788-01-02",
+   "order": 4,
+   "file": "seals/GA.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "HI",
+   "name": "Hawaii",
+   "capital": "Honolulu",
+   "admitted": "1959-08-21",
+   "order": 50,
+   "file": "seals/HI.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "ID",
+   "name": "Idaho",
+   "capital": "Boise",
+   "admitted": "1890-07-03",
+   "order": 43,
+   "file": "seals/ID.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "IL",
+   "name": "Illinois",
+   "capital": "Springfield",
+   "admitted": "1818-12-03",
+   "order": 21,
+   "file": "seals/IL.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "IN",
+   "name": "Indiana",
+   "capital": "Indianapolis",
+   "admitted": "1816-12-11",
+   "order": 19,
+   "file": "seals/IN.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "IA",
+   "name": "Iowa",
+   "capital": "Des Moines",
+   "admitted": "1846-12-28",
+   "order": 29,
+   "file": "seals/IA.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "KS",
+   "name": "Kansas",
+   "capital": "Topeka",
+   "admitted": "1861-01-29",
+   "order": 34,
+   "file": "seals/KS.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "KY",
+   "name": "Kentucky",
+   "capital": "Frankfort",
+   "admitted": "1792-06-01",
+   "order": 15,
+   "file": "seals/KY.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "LA",
+   "name": "Louisiana",
+   "capital": "Baton Rouge",
+   "admitted": "1812-04-30",
+   "order": 18,
+   "file": "seals/LA.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "ME",
+   "name": "Maine",
+   "capital": "Augusta",
+   "admitted": "1820-03-15",
+   "order": 23,
+   "file": "seals/ME.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "MD",
+   "name": "Maryland",
+   "capital": "Annapolis",
+   "admitted": "1788-04-28",
+   "order": 7,
+   "file": "seals/MD.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "MA",
+   "name": "Massachusetts",
+   "capital": "Boston",
+   "admitted": "1788-02-06",
+   "order": 6,
+   "file": "seals/MA.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "MI",
+   "name": "Michigan",
+   "capital": "Lansing",
+   "admitted": "1837-01-26",
+   "order": 26,
+   "file": "seals/MI.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "MN",
+   "name": "Minnesota",
+   "capital": "Saint Paul",
+   "admitted": "1858-05-11",
+   "order": 32,
+   "file": "seals/MN.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "MS",
+   "name": "Mississippi",
+   "capital": "Jackson",
+   "admitted": "1817-12-10",
+   "order": 20,
+   "file": "seals/MS.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "MO",
+   "name": "Missouri",
+   "capital": "Jefferson City",
+   "admitted": "1821-08-10",
+   "order": 24,
+   "file": "seals/MO.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "MT",
+   "name": "Montana",
+   "capital": "Helena",
+   "admitted": "1889-11-08",
+   "order": 41,
+   "file": "seals/MT.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "NE",
+   "name": "Nebraska",
+   "capital": "Lincoln",
+   "admitted": "1867-03-01",
+   "order": 37,
+   "file": "seals/NE.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "NV",
+   "name": "Nevada",
+   "capital": "Carson City",
+   "admitted": "1864-10-31",
+   "order": 36,
+   "file": "seals/NV.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "NH",
+   "name": "New Hampshire",
+   "capital": "Concord",
+   "admitted": "1788-06-21",
+   "order": 9,
+   "file": "seals/NH.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "NJ",
+   "name": "New Jersey",
+   "capital": "Trenton",
+   "admitted": "1787-12-18",
+   "order": 3,
+   "file": "seals/NJ.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "NM",
+   "name": "New Mexico",
+   "capital": "Santa Fe",
+   "admitted": "1912-01-06",
+   "order": 47,
+   "file": "seals/NM.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "NY",
+   "name": "New York",
+   "capital": "Albany",
+   "admitted": "1788-07-26",
+   "order": 11,
+   "file": "seals/NY.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "NC",
+   "name": "North Carolina",
+   "capital": "Raleigh",
+   "admitted": "1789-11-21",
+   "order": 12,
+   "file": "seals/NC.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "ND",
+   "name": "North Dakota",
+   "capital": "Bismarck",
+   "admitted": "1889-11-02",
+   "order": 39,
+   "file": "seals/ND.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "OH",
+   "name": "Ohio",
+   "capital": "Columbus",
+   "admitted": "1803-03-01",
+   "order": 17,
+   "file": "seals/OH.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "OK",
+   "name": "Oklahoma",
+   "capital": "Oklahoma City",
+   "admitted": "1907-11-16",
+   "order": 46,
+   "file": "seals/OK.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "OR",
+   "name": "Oregon",
+   "capital": "Salem",
+   "admitted": "1859-02-14",
+   "order": 33,
+   "file": "seals/OR.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "PA",
+   "name": "Pennsylvania",
+   "capital": "Harrisburg",
+   "admitted": "1787-12-12",
+   "order": 2,
+   "file": "seals/PA.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "RI",
+   "name": "Rhode Island",
+   "capital": "Providence",
+   "admitted": "1790-05-29",
+   "order": 13,
+   "file": "seals/RI.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "SC",
+   "name": "South Carolina",
+   "capital": "Columbia",
+   "admitted": "1788-05-23",
+   "order": 8,
+   "file": "seals/SC.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "SD",
+   "name": "South Dakota",
+   "capital": "Pierre",
+   "admitted": "1889-11-02",
+   "order": 40,
+   "file": "seals/SD.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "TN",
+   "name": "Tennessee",
+   "capital": "Nashville",
+   "admitted": "1796-06-01",
+   "order": 16,
+   "file": "seals/TN.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "TX",
+   "name": "Texas",
+   "capital": "Austin",
+   "admitted": "1845-12-29",
+   "order": 28,
+   "file": "seals/TX.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "UT",
+   "name": "Utah",
+   "capital": "Salt Lake City",
+   "admitted": "1896-01-04",
+   "order": 45,
+   "file": "seals/UT.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "VT",
+   "name": "Vermont",
+   "capital": "Montpelier",
+   "admitted": "1791-03-04",
+   "order": 14,
+   "file": "seals/VT.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "VA",
+   "name": "Virginia",
+   "capital": "Richmond",
+   "admitted": "1788-06-25",
+   "order": 10,
+   "file": "seals/VA.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "WA",
+   "name": "Washington",
+   "capital": "Olympia",
+   "admitted": "1889-11-11",
+   "order": 42,
+   "file": "seals/WA.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "WV",
+   "name": "West Virginia",
+   "capital": "Charleston",
+   "admitted": "1863-06-20",
+   "order": 35,
+   "file": "seals/WV.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "WI",
+   "name": "Wisconsin",
+   "capital": "Madison",
+   "admitted": "1848-05-29",
+   "order": 30,
+   "file": "seals/WI.webp",
+   "w": 640,
+   "h": 640
+  },
+  {
+   "code": "WY",
+   "name": "Wyoming",
+   "capital": "Cheyenne",
+   "admitted": "1890-07-10",
+   "order": 44,
+   "file": "seals/WY.webp",
+   "w": 640,
+   "h": 640
+  }
+ ]
+}

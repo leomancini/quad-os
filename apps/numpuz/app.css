@@ -1,0 +1,41 @@
+/* Sliding Numbers (see app.js). The frame is apps/lib/puzzles.css. */
+.np-tile {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 165px;
+  height: 165px;
+  transition: transform .15s ease;
+  will-change: transform;
+}
+.np-face {
+  position: absolute;
+  inset: 0;
+  background: var(--pz-tile);
+  border-radius: var(--pz-round);
+}
+.np-face i {
+  position: absolute;
+  inset: 0;
+  background: var(--np-raised);
+  border-radius: var(--pz-round);
+  opacity: 0;
+}
+.np-face b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 600 76px/1 var(--display);
+  font-variant-numeric: tabular-nums;
+  color: var(--pz-dark);
+}
+/* The number turns green when the tile is home: a green copy fades in over the dark one. */
+.np-face .np-ok { color: var(--pz-green); opacity: 0; transition: opacity .2s ease; }
+.np-tile.correct .np-ok { opacity: 1; }
+.np-tile.correct b:not(.np-ok) { opacity: 0; transition: opacity 0s .2s; }
+
+.np-tile.solved-pop .np-face { animation: np-pop .35s ease both; }
+.np-tile.solved-pop .np-face i { animation: np-flash .35s ease both; }
+@keyframes np-pop { 0% { transform: scale(1); } 50% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes np-flash { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 0; } }

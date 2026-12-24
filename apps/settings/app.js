@@ -2,8 +2,7 @@
 export default {
   id: 'settings',
   name: 'Settings',
-  icon: '<path d="M14 27H86M14 50H86M14 73H86" stroke="#5a5a57" stroke-width="7"/><g fill="#f4f4f2" stroke="#000" stroke-width="4"><circle cx="62" cy="27" r="11"/><circle cx="34" cy="50" r="11"/><circle cx="70" cy="73" r="11"/></g>',
-  color: '#f4f4f2',   // the app's own colour: its icon's, and --spot inside it
+  color: '#f4f4f2',   // the app's own colour: --spot inside it
 
   mount(root, os) {
     root.innerHTML =

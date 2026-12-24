@@ -1,0 +1,6 @@
+{
+  "server": "/proxy/frame",
+  "name": "Quad",
+  "slug": "the-slug-the-server-gave-this-frame",
+  "key": "the-one-time-device-key-from-the-admin-tab"
+}

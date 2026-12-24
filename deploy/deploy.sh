@@ -1,5 +1,6 @@
 #!/bin/sh
-# Copy Quad OS to the Pi, keep its local web server running, and start it at login.
+# Copy Quad OS to the Pi, keep its local web server running, start it at login, and restart
+# the browser on the panel if it is up.
 # Usage: deploy/deploy.sh [user@host]
 # The host can also come from $QUAD_HOST or an untracked deploy/.host file.
 set -e
@@ -19,5 +20,12 @@ ssh "$HOST" '
   systemctl --user restart quados.service
   mkdir -p ~/.config/autostart
   cp ~/quad-os/deploy/quad-os.desktop ~/.config/autostart/quad-os.desktop
+  # If the panel is showing Quad OS, start its browser again so it runs the new code.
+  if pgrep -x chromium >/dev/null; then
+    export XDG_RUNTIME_DIR=/run/user/$(id -u) WAYLAND_DISPLAY=wayland-0
+    pkill -x chromium
+    sleep 2
+    setsid nohup sh ~/quad-os/deploy/kiosk.sh >/tmp/kiosk.log 2>&1 </dev/null &
+  fi
 '
 echo "Deployed to $HOST — served on the Pi at http://127.0.0.1:8720"

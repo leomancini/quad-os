@@ -1,0 +1,76 @@
+/* Infinite: a heap of pixel things on a ground of one colour, a clock and a caption over it.
+   The type is Silkscreen, the pixel face of the original display (fonts/OFL.txt). */
+@font-face {
+  font-family: "Silkscreen";
+  font-weight: 400;
+  font-display: block;
+  src: url("./fonts/silkscreen-400.woff2") format("woff2");
+}
+
+.inf {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+  touch-action: none;
+  font-family: "Silkscreen", ui-monospace, monospace;
+  font-weight: 400;
+  color: rgba(255, 255, 255, .88);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* One canvas px is one panel px; sprites are scaled up inside it without smoothing. */
+.inf-px {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 720px;
+  height: 720px;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* The time to the next drop, top right. */
+.inf-clock {
+  position: absolute;
+  right: 40px;
+  top: 28px;
+  font-size: 64px;
+  line-height: 1;
+  letter-spacing: -2px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* The caption starts beside the clock and runs under it: an unseen block the clock's size
+   floats in the corner, so only the lines next to the clock keep clear of it. */
+.inf-cap {
+  position: absolute;
+  left: 44px;
+  right: 44px;
+  top: 30px;
+  font-size: 32px;
+  line-height: 1.25;
+  white-space: pre-wrap;
+  pointer-events: none;
+}
+.inf-cap::before {
+  content: "";
+  float: right;
+  width: 236px;
+  height: 66px;
+}
+/* The caption's unseen twin, used to find where the whole text will wrap. */
+.inf-ghost { visibility: hidden; white-space: normal; }
+
+.inf-note {
+  position: absolute;
+  left: 60px;
+  right: 60px;
+  top: 300px;
+  text-align: center;
+  font: 500 24px/1.3 "Barlow Semi Condensed", "Arial Narrow", sans-serif;
+  color: var(--dim);
+  pointer-events: none;
+}
+.inf-note:empty { display: none; }

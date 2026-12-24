@@ -1,0 +1,31 @@
+/* Lights Out (see app.js). The frame is apps/lib/puzzles.css. */
+.lt-board {
+  display: grid;
+  grid-template-columns: repeat(4, 165px);
+  gap: 12px;
+  padding: 12px;
+}
+.lt-cell {
+  position: relative;
+  width: 165px;
+  height: 165px;
+  background: var(--pz-tile);
+  border-radius: var(--pz-round);
+  transition: transform .2s ease;
+}
+.lt-cell.pz-press { transform: scale(.92); }
+.lt-cell i {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  border-radius: var(--pz-round);
+  pointer-events: none;
+}
+.lt-lit { background: var(--lt-lit); transition: opacity .2s ease; }
+.lt-cell.lit .lt-lit { opacity: 1; }
+.lt-done { background: var(--lt-done); }
+
+.lt-cell.solved-pop { animation: lt-pop .35s ease both; }
+.lt-cell.solved-pop .lt-done { animation: lt-flash .35s ease both; }
+@keyframes lt-pop { 0% { transform: scale(1); } 50% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes lt-flash { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 0; } }

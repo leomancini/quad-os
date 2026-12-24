@@ -18,15 +18,15 @@
   transform: var(--rest, scale(0));
   border-radius: var(--rest-radius, 0);
   pointer-events: none;
-  /* It lands on its slot, and opens out, with a little spring. */
-  transition: transform .62s var(--spring), opacity .18s, z-index 0s .62s;
+  /* Closing is quicker than opening: it lands on its slot in well under half a second. */
+  transition: transform .36s var(--land), opacity .18s, z-index 0s .36s;
   will-change: transform;
 }
 .app.open {
   transform: none;
   pointer-events: auto;
   z-index: 12;
-  transition: transform .62s var(--spring), opacity .18s, z-index 0s;
+  transition: transform .5s var(--spring), opacity .18s, z-index 0s;
 }
 /* Nothing animates while the page is loading (see startShell). */
 #screen.booting .app { transition: none; }
@@ -35,18 +35,6 @@
 /* The app's content is a layer of its own, so that while the window's corners animate the
    Pi's GPU only re-clips a finished picture instead of redrawing the app every frame. */
 .app-body { position: relative; width: 720px; height: 720px; overflow: hidden; will-change: transform; }
-
-/* Cards: while an app is swiped up, and in the app switcher, apps are cards in a row. */
-.app.card {
-  opacity: 1;
-  pointer-events: auto;
-  border-radius: calc(var(--corner) + var(--edge));
-  z-index: 20;
-  transition: transform .26s var(--ease), opacity .18s, translate .38s var(--pop);
-}
-.app.card.tracking { transition: opacity .18s, translate .38s var(--pop); }
-/* The other apps' cards wait off to the left until the switcher is called up, then slide
-   in from that side with a little spring. */
-.app.card.side { opacity: 0; translate: -260px 0; }
-.app.card.side.in { opacity: 1; translate: 0 0; }
-.app.card > * { pointer-events: none; }
+/* While a window is being swiped away, shell.js moves it and what is behind it by hand, a
+   step per touch; nothing glides until the finger lets go. */
+.app.dragging, #screen.dragging .app, #screen.dragging #home { transition: none; }

@@ -1,0 +1,167 @@
+/* Building: Building Simulator's own look, kept: its pixel typeface, set in capitals on black, in two
+   greys and white, with hairline boxes for buttons. Sizes are multiples of 10 px so the typeface's
+   pixels land on the panel's. */
+@font-face {
+  font-family: "Analog Mono Plus";
+  src: url("fonts/AnalogMonoPlus.ttf") format("truetype");
+  font-display: block;
+}
+.bs {
+  --paper: #f2f2f2;
+  --mute: #8a8a8a;
+  --hair: #3a3a3a;
+  --hair2: #1f1f1f;
+  position: absolute;
+  inset: 0;
+  background: #000;
+  color: var(--paper);
+  font: 400 20px/28px "Analog Mono Plus", ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  font-synthesis: none;
+  text-rendering: optimizeSpeed;
+}
+.bs p, .bs dl, .bs dd { margin: 0; }
+.bs b { font-weight: 400; }
+.bs-dim, .bs dt { color: var(--mute); }
+
+/* ---------- the picture ---------- */
+/* One 720 px canvas. The three views are the same canvas moved and scaled by the compositor: whole,
+   three times the size on one unit, or half size above the instrument panel. */
+.bs-stage { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
+.bs-cv {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 720px;
+  height: 720px;
+  image-rendering: pixelated;
+  transform-origin: 0 0;
+  transition: transform .5s var(--glide);
+  will-change: transform;
+}
+.bs.is-desk .bs-cv { image-rendering: auto; }
+
+.bs-hint {
+  position: absolute;
+  left: 50%;
+  top: 28px;
+  transform: translateX(-50%);
+  padding: 10px 18px 8px;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .4s;
+}
+.bs-hint span { color: var(--mute); }
+.bs.is-hint.is-building .bs-hint { opacity: 1; }
+
+/* ---------- buttons ---------- */
+.bs button {
+  font: inherit;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--paper);
+  background: transparent;
+  border-right: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+  padding: 0 2px;
+  min-width: 0;
+  white-space: nowrap;
+  touch-action: none;
+}
+.bs button.is-down { background: var(--hair2); }
+.bs button[aria-pressed="true"] { background: var(--paper); color: #000; }
+.bs button svg { fill: currentColor; margin-right: 12px; }
+.bs-seg, .bs-grid { display: grid; border-top: 1px solid var(--hair); border-left: 1px solid var(--hair); }
+.bs-seg { grid-auto-flow: column; grid-auto-columns: 1fr; }
+.bs-seg button { height: 64px; }
+.bs-grid { grid-template-columns: repeat(3, 1fr); }
+.bs-grid button { height: 84px; }
+/* the row along the bottom edge: taps only (a swipe up from here closes the app) */
+.bs-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 72px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  border-top: 1px solid var(--hair);
+}
+.bs-bar button { border-bottom: 0; }
+.bs-bar button:last-child { border-right: 0; }
+
+.bs-label { display: flex; align-items: center; gap: 8px; color: var(--mute); }
+.bs-label i { flex: 1; }
+.bs-label b { color: var(--paper); }
+.bs-rows { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 14px; align-content: start; }
+.bs-rows dd { text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- a unit: its window above, what is going on in it below ---------- */
+.bs-unit, .bs-desk, .bs-pick {
+  position: absolute;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .2s, visibility 0s .2s;
+}
+.bs-unit { left: 0; right: 0; top: 424px; bottom: 0; padding: 10px 28px 0; background: #000; }
+.bs.is-unit .bs-unit { opacity: 1; visibility: visible; transition: opacity .3s .25s, visibility 0s; }
+/* the unit's name: as large as fits on one line */
+.bs-name { display: block; height: 48px; margin: 4px 0 8px; overflow: hidden; white-space: nowrap; font-size: 40px; line-height: 48px; }
+.bs-name.is-long { font-size: 30px; }
+.bs-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
+.bs.is-tour .bs-unit .bs-bar { visibility: hidden; }
+
+/* ---------- the instrument panel ---------- */
+.bs-desk { inset: 0; pointer-events: none; }
+.bs.is-desk .bs-desk { opacity: 1; visibility: visible; transition: opacity .3s .15s, visibility 0s; }
+.bs-side { position: absolute; top: 32px; width: 144px; gap: 0 8px; }
+.bs-left { left: 24px; }
+.bs-right { right: 24px; }
+.bs-clock { display: block; font-size: 30px; line-height: 40px; margin: 4px 0 6px; white-space: nowrap; }
+.bs-panel { position: absolute; left: 0; right: 0; top: 360px; bottom: 0; background: #000; pointer-events: auto; }
+.bs-tab {
+  position: absolute;
+  left: 28px;
+  right: 28px;
+  top: 0;
+  height: 288px;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
+}
+.bs-panel[data-on="time"] [data-tab="time"],
+.bs-panel[data-on="weather"] [data-tab="weather"],
+.bs-panel[data-on="building"] [data-tab="building"],
+.bs-panel[data-on="style"] [data-tab="style"] { display: flex; }
+[data-tab="weather"] .bs-grid button { height: 120px; }
+.bs-line { display: flex; align-items: center; gap: 20px; }
+.bs-line p { white-space: nowrap; }
+.bs-line .bs-seg { flex: 1; }
+.bs-line .bs-gap { margin-left: 20px; }
+/* a slider: ticks on a hairline, a white bar for the thumb, the whole height to touch */
+.bs-sl {
+  position: relative;
+  height: 64px;
+  touch-action: none;
+  background:
+    repeating-linear-gradient(90deg, var(--mute) 0 2px, transparent 2px var(--step)) 0 50% / 100% 12px no-repeat,
+    linear-gradient(var(--hair), var(--hair)) center / 100% 2px no-repeat;
+}
+.bs-sl i { position: absolute; left: 0; top: 12px; width: 4px; height: 40px; background: var(--paper); transform: translateX(calc(var(--p, 0) * var(--run))); }
+.bs-t24 { width: 650px; margin: 0 auto; --step: 27px; --run: 646px; }
+.bs-t11 { width: 442px; margin-left: auto; --step: 40px; --run: 438px; }
+
+/* ---------- choosing a tenant ---------- */
+.bs-pick { inset: 0; padding: 24px 28px 0; background: #000; }
+.bs.is-pick .bs-pick { opacity: 1; visibility: visible; transition: opacity .2s, visibility 0s; }
+.bs-four { grid-template-columns: repeat(4, 1fr); margin-top: 12px; }
+.bs-four button { height: 78px; }
+.bs-foot { margin-top: 18px; text-align: center; }

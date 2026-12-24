@@ -1,0 +1,67 @@
+/* Cameras: one camera fills the square; its place and the time there sit on a flat band
+   across the bottom. Only transforms and opacity ever animate. */
+.cm { position: absolute; inset: 0; background: #000; overflow: hidden; touch-action: none; }
+
+/* Three cards in a row, a panel apart; app.js slides them with the finger. */
+.cm-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 720px;
+  height: 720px;
+  overflow: hidden;
+  background: #000;
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* Two pictures to a card: the next one is fetched and decoded behind the one showing. */
+.cm-pic, .cm-frame, .cm-live video {
+  position: absolute;
+  inset: 0;
+  width: 720px;
+  height: 720px;
+  object-fit: cover;
+}
+.cm-pic { visibility: hidden; }
+.cm-pic.on { visibility: visible; }
+/* The last frame of a video that has been let go of. */
+.cm-frame { display: none; }
+.cm-frame.on { display: block; }
+
+/* The one live picture: a video, or YouTube's player, over the still until it plays. */
+.cm-live { position: absolute; inset: 0; opacity: 0; transition: opacity .4s linear; }
+.cm-live.on { opacity: 1; }
+/* The player is 16:9 and smaller than the panel; scaled up to the panel's height, its
+   sides (and with them YouTube's title and mark) fall outside the square. */
+.cm-player { position: absolute; border: 0; transform-origin: 50% 50%; pointer-events: none; background: #000; }
+
+/* The site's scan lines: every other pair of rows a little darker. One still layer. */
+.cm-scan {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, .14) 2px 4px);
+}
+
+/* Every view, as a grid over the whole square. */
+.cm-index {
+  position: absolute;
+  inset: 0;
+  display: none;
+  grid-template-columns: repeat(var(--cols, 4), 1fr);
+  grid-template-rows: repeat(var(--rows, 4), 1fr);
+  background: #000;
+}
+.cm-index.on { display: grid; }
+.cm-cell {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  border-right: 2px solid var(--rule);
+  border-bottom: 2px solid var(--rule);
+  min-width: 0;
+  text-align: center;
+}
+.cm-cell:nth-child(4n) { border-right: 0; }
+.cm-cell b { font: 600 29px/1.05 var(--display); letter-spacing: .02em; text-transform: uppercase; }
+.cm-cell.on b { color: var(--spot); }

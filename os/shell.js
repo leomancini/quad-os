@@ -1,8 +1,7 @@
-// The shell: which apps exist, which one is open, and the home screen's pages, tiles and
-// folders.
+// The shell: which apps exist, which one is open, and the home screen's pages of tiles.
 //
-// An app is a module in apps/<id>/app.js whose default export is { id, name, icon, color, mount }.
-//   color            the app's own colour: the accent in its icon, and --spot inside its window.
+// An app is a module in apps/<id>/app.js whose default export is { id, name, color, mount }.
+//   color            the app's own colour: --spot inside its window.
 //   mount(root, os)  called once, at boot. May return { show(), hide(), deeplink(arg) }.
 // Every app stays mounted and keeps running. Closed, its window is put away and its tile
 // on the home screen shows a picture of it as it was left (snap(), below). There are no
@@ -10,33 +9,24 @@
 // `os` is the context() object below.
 import { $, SIZE, clamp } from './dom.js';
 import { store } from './store.js';
-import { notify, beep } from './notify.js';
+import { notify } from './notify.js';
 import { setChip, renderChips } from './clock.js';
 import { sleep } from './power.js';
 
 export const apps = new Map();   // id -> { def, el, api }
 export let current = null;       // id of the open app, or null on the home screen
-export let recent = [];          // app ids, most recently opened first
 export let fit = 1;              // 1 on the real panel; smaller or larger on a dev screen
 export let screen;
 
-// The app switcher registers a function here that puts its cards away.
-let closeSwitcher = null;
-export function setSwitcherCloser(fn) { closeSwitcher = fn; }
-
 export function register(def) { apps.set(def.id, { def, el: null, api: {} }); }
 
-// The home screen: app ids, folders ({ folder, name, apps }) and widgets ({ widget }), as
-// apps/apps.js lists them.
+// The home screen: app ids and widgets ({ widget }), as apps/apps.js lists them.
 let layout = [];
-let folder = null;               // id of the folder that is showing, or null
-const PER_PAGE = 9;              // three by three at most
-// A page is a square grid that fits what is on it: this many tiles a side.
-const side = (count) => (count <= 1 ? 1 : count <= 4 ? 2 : 3);
+const SIDE = 3;                  // a page is three tiles by three
+const PER_PAGE = SIDE * SIDE;
 
 const tile = (id) => $(`.tile[data-app="${id}"]`);
 const face = (id) => $(`.tile[data-app="${id}"] .face`);
-const folderOf = (id) => layout.find((entry) => entry.apps?.includes(id)) ?? null;
 
 // Where an element sits, in layout px from the top left of `stop`: where it would be drawn
 // with nothing animating, less however far the pages it is on have been scrolled.
@@ -45,7 +35,7 @@ function place(el, stop) {
   for (let n = el; n && n !== stop; n = n.offsetParent) {
     x += n.offsetLeft;
     y += n.offsetTop;
-    if (n !== el) { x -= n.scrollLeft; y -= n.scrollTop; }
+    if (n !== el) { x -= n.scrollLeft + (n.turned ?? 0); y -= n.scrollTop; }
   }
   return { x, y };
 }
@@ -57,9 +47,11 @@ function context(id) {
     notify: (o) => notify({ ...o, onTap: () => open(id) }),
     chip: (text) => { setChip(id, text); renderChips(current); snapSoon(id); },
     isOpen: () => current === id,
+    // Retake the app's home-screen picture: for an app whose look changes while it is closed
+    // (something it was waiting for has loaded).
+    picture: () => { if (current !== id) snap(id); },
     scale: () => fit,
     home,
-    beep,
     sleep,
     tilt: { get: getTilt, set: setTilt },
   };
@@ -77,7 +69,7 @@ function context(id) {
 // pixels, and a video's current frame (kept, small, from one run to the next, since at
 // start-up a video has no frame to show yet).
 const shot = (id) => `<span class="shot" data-shot="${id}"></span>`;
-const WINDOW_STATES = ['open', 'away', 'card', 'tracking', 'side', 'in'];
+const WINDOW_STATES = ['open', 'away', 'dragging'];
 const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 200));
 function still(video, key, keep) {
   let el = null;
@@ -113,8 +105,7 @@ function copyOf(app, keep) {
   copy.querySelectorAll('video').forEach((v, i) => v.replaceWith(still(videos[i], `quad.shot.${app.def.id}.${i}`, keep)));
   return copy;
 }
-// Take an app's picture afresh, for every slot that shows it (its own tile, and its place in
-// a folder's tile). keep: also keep its video frames for next time.
+// Take an app's picture afresh, for its tile. keep: also keep its video frames for next time.
 export function snap(id, keep = false) {
   const app = apps.get(id);
   if (!app?.el) return;
@@ -140,7 +131,6 @@ function fitShots() {
 function rest(app) {
   if (app.el) restOn(app.el, face(app.def.id));
 }
-// The same for any window (an app's, or a folder's) and the slot it rests on.
 function restOn(el, slot) {
   if (!slot || !slot.offsetWidth) return;
   const { x, y } = place(slot, screen);   // layout px on the panel, unaffected by home's own animation
@@ -150,7 +140,7 @@ function restOn(el, slot) {
   const pressed = style.transform === 'none' ? 1 : new DOMMatrix(style.transform).a || 1;
   const scale = slot.offsetWidth / SIZE * pressed;
   const to = { x: x + slot.offsetWidth / 2 - SIZE / 2, y: y + slot.offsetHeight - SIZE - slot.offsetHeight * (1 - pressed) / 2, scale, radius: parseFloat(style.borderRadius) * pressed / scale };
-  el.resting = to;   // the same in numbers, for a window that is moved by hand (folderGestures)
+  el.resting = to;   // the same in numbers, for a window that is moved by hand (swipeUp)
   el.style.setProperty('--rest', `translate(${to.x}px, ${to.y}px) scale(${to.scale})`);
   el.style.setProperty('--rest-radius', `${to.radius}px`);
 }
@@ -181,7 +171,8 @@ export function mount(app) {
   if (app.def.color) el.style.setProperty('--spot', app.def.color);
   $('#apps').append(el);
   app.el = el;
-  app.api = app.def.mount(el.firstChild, context(app.def.id)) || {};
+  // One app that throws as it starts must not stop the rest.
+  try { app.api = app.def.mount(el.firstChild, context(app.def.id)) || {}; } catch (err) { console.error(`Quad OS: app "${app.def.id}" failed to start`, err); }
   // A video that has just got its first frame is worth a new picture (media events don't
   // bubble, hence the capture).
   el.addEventListener('loadeddata', () => { if (current !== app.def.id) snap(app.def.id, true); }, true);
@@ -191,12 +182,10 @@ export function mount(app) {
 export function open(id, arg) {
   const app = apps.get(id);
   if (!app) return;
-  closeSwitcher?.();
   if (current && current !== id) home();
   mount(app);
-  recent = [id, ...recent.filter((x) => x !== id)];
   if (current !== id) {
-    reveal(id);  // its icon may be on another page, or in a folder that is shut
+    reveal(id);  // its tile may be on another page
     rest(app);   // the home screen may have been scrolled since
     unstow(app);
     tile(id)?.classList.add('out');   // the window is the icon from here on
@@ -212,7 +201,6 @@ export function open(id, arg) {
 
 export function home() {
   if (!current) return;
-  closeSwitcher?.();
   const app = apps.get(current);
   app.api.hide?.();
   app.stale = true;   // its tile needs a new picture, taken once the window has landed (stow)
@@ -221,17 +209,15 @@ export function home() {
   current = null;
   // Once it has shrunk into its icon, put the window away.
   clearTimeout(app.stowing);
-  app.stowing = setTimeout(() => { if (!app.el.classList.contains('card')) stow(app); }, 680);
+  app.stowing = setTimeout(() => stow(app), 420);
   screen.classList.remove('in-app');
   renderChips(current);
 }
 
-// ---- pages and folders ----
+// ---- pages ----
 // The home screen is a row of pages, swiped sideways a page at a time; a page is a square
-// grid of square tiles. A folder is a tile that holds apps, drawn as its own page in
-// miniature: tapping it opens a window of its pages, the way an app opens. Swipe up (it
-// shrinks to its tile as the finger goes), or tap between the tiles, to shut it. An app
-// opened from a folder comes back to the folder when it is closed.
+// grid of square tiles, three by three. There are no folders and nothing marks which page
+// is on.
 
 // Calls fn when el is tapped. On release rather than on click: for a moment after a swipe
 // the browser delivers touches but holds back their clicks, which made a quick re-open do
@@ -264,18 +250,6 @@ function appTile(def) {
   return el;
 }
 
-// A folder's tile: its first page in miniature.
-function folderTile(entry, defs) {
-  const el = document.createElement('button');
-  el.className = 'tile';
-  el.dataset.folder = entry.folder;
-  el.setAttribute('aria-label', entry.name);
-  const shown = defs.slice(0, PER_PAGE);
-  el.innerHTML = `<span class="face"><span class="mini" style="--n:${side(shown.length)}">${shown.map((def) => `<i>${shot(def.id)}</i>`).join('')}</span></span>`;
-  onTap(el, () => showFolder(entry.folder));
-  return el;
-}
-
 // The clock tile (clock.js keeps it up to date).
 function clockTile() {
   const el = document.createElement('div');
@@ -285,125 +259,198 @@ function clockTile() {
   return el;
 }
 
-// Lay tiles out on pages inside el, with a dot per page when there is more than one.
+// Lay tiles out on pages inside el.
 function paginate(el, tiles) {
   const pages = document.createElement('div');
   pages.className = 'pages';
   for (let i = 0; i < tiles.length; i += PER_PAGE) {
     const page = document.createElement('div');
     page.className = 'page';
-    page.style.setProperty('--n', side(Math.min(tiles.length, PER_PAGE)));
+    page.style.setProperty('--n', SIDE);
     page.append(...tiles.slice(i, i + PER_PAGE));
     pages.append(page);
   }
-  const dots = document.createElement('div');
-  dots.className = 'dots';
-  if (pages.children.length > 1) for (const _ of pages.children) dots.append(document.createElement('i'));
-  const mark = () => {
-    const at = Math.round(pages.scrollLeft / (pages.clientWidth || SIZE));
-    [...dots.children].forEach((dot, i) => dot.classList.toggle('on', i === at));
+  el.append(pages);
+  paging(pages);
+}
+
+// Turning pages by hand. The row follows the finger, and on letting go it runs to the next
+// page (if it was dragged a fifth of the way, or flicked) or back, quickly, at a pace set
+// by the flick. The browser's own snapping scroll is not used: it takes its time settling.
+const PAGE_SLOP = 10;      // px sideways before the row starts to move
+const PAGE_TURN = 0.2;     // how far across a drag must be for letting go to turn the page
+const PAGE_FLICK = 0.25;   // px per ms that turns it regardless
+function paging(pages) {
+  let g = null, run = 0, x = 0;
+  const last = () => (pages.children.length - 1) * SIZE;
+  // The row is moved as one layer (a transform), which costs the Pi nothing to redraw; a
+  // scrolling box would repaint every tile on the way. pages.turned: how far, for place().
+  const set = (left) => {
+    x = left;
+    pages.turned = Math.round(left);
+    pages.style.transform = `translate3d(${-left}px, 0, 0)`;
   };
-  pages.addEventListener('scroll', mark, { passive: true });
-  mark();
-  el.append(pages, dots);
-}
-
-// A folder opens and shuts the way an app does: its window (the folder's pages) grows out
-// of its tile to fill the panel, and shrinks back onto the tile to shut. The tile is the
-// same page in miniature, so nothing needs to cover the join. null: back to the home screen.
-const folderEl = (id) => $(`#folders .folder[data-folder="${id}"]`);
-const folderTileEl = (id) => $(`.tile[data-folder="${id}"]`);
-export function showFolder(id) {
-  if (folder === id) return;
-  if (folder) {
-    const el = folderEl(folder), slot = folderTileEl(folder);
-    restOn(el, $('.face', slot));
-    el.classList.remove('open');
-    // Once it has shrunk into its tile, put the window away.
-    clearTimeout(el.stowing);
-    el.stowing = setTimeout(() => { el.classList.add('away'); slot.classList.remove('out'); }, 680);
-  }
-  folder = id;
-  if (id) {
-    const el = folderEl(id), slot = folderTileEl(id);
-    clearTimeout(el.stowing);
-    el.classList.remove('away');
-    restOn(el, $('.face', slot));
-    slot.classList.add('out');        // the window is the tile from here on
-    el.getBoundingClientRect();       // commit where it is so the transition runs
-    el.classList.add('open');
-  }
-  screen.classList.toggle('in-folder', !!id);
-}
-
-// Bring an app's tile on show: its folder (or the home screen), turned to its page.
-function reveal(id) {
-  const el = tile(id);
-  if (!el) return;
-  showFolder(folderOf(id)?.folder ?? null);
-  const page = el.closest('.page'), pages = el.closest('.pages');
-  if (Math.abs(pages.scrollLeft - page.offsetLeft) > 1) pages.scrollTo({ left: page.offsetLeft, behavior: 'instant' });
-}
-
-// Shutting a folder by hand: swipe up and its window shrinks toward its tile as the finger
-// travels, the home screen coming forward behind it; there is no card to hold part way, as
-// there is for an app. Let go far enough up (or flick) and it finishes shutting, otherwise
-// it opens out again. The swipe can start anywhere in the folder, since nothing in it
-// scrolls up and down. A tap that lands between the icons shuts it too.
-const SWIPE_SLOP = 32;     // px of upward travel before the window starts to move (a tile's own tap allows 30)
-const SWIPE_FULL = 340;    // px of travel that brings the window all the way to its tile
-const SWIPE_SHUT = 0.3;    // how far along it must be for letting go to shut it
-const SWIPE_FLICK = 0.5;   // px per ms upward that shuts it regardless of travel
-function folderGestures(el) {
-  let g = null;
-  const home = $('#home');
-  // Hand the window back to CSS, which glides it on from wherever it has got to.
-  const release = () => {
-    el.classList.remove('dragging');
-    screen.classList.remove('folder-dragging');
-    el.style.transform = home.style.opacity = home.style.transform = '';
+  const to = (left, speed = 0) => {
+    cancelAnimationFrame(run);
+    const from = x, far = left - from;
+    if (!far) return;
+    // Faster for a harder flick; never long enough to wait for.
+    const ms = Math.max(160, Math.min(300, speed > 0 ? Math.abs(far) / speed * 2.2 : 300));
+    const t0 = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - t0) / ms);
+      set(from + far * (1 - (1 - t) ** 3));
+      if (t < 1) run = requestAnimationFrame(step);
+    };
+    run = requestAnimationFrame(step);
   };
-  el.addEventListener('pointerdown', (e) => {
+  pages.turn = (left) => { cancelAnimationFrame(run); set(left); };   // at once (reveal)
+  pages.addEventListener('pointerdown', (e) => {
     if (g || current) return;
-    g = { id: e.pointerId, x: e.clientX, y: e.clientY, at: 0, swipe: false, tile: !!e.target.closest('.tile'), trail: [[performance.now(), e.clientY]] };
+    cancelAnimationFrame(run);
+    g = { id: e.pointerId, x: e.clientX, y: e.clientY, from: x, drag: false, trail: [[performance.now(), e.clientX]] };
   });
   addEventListener('pointermove', (e) => {
     if (!g || e.pointerId !== g.id) return;
+    const dx = (e.clientX - g.x) / fit, dy = (e.clientY - g.y) / fit;
+    g.trail.push([performance.now(), e.clientX]);
+    if (g.trail.length > 6) g.trail.shift();
+    if (!g.drag) {
+      if (Math.abs(dx) < PAGE_SLOP || Math.abs(dx) < Math.abs(dy)) return;
+      g.drag = true;
+      g.ox = dx;   // it moves from where the finger is now, so it does not jump to catch up
+    }
+    // Past the first or last page it follows at a third of the pace, and springs back.
+    let left = g.from - (dx - g.ox);
+    if (left < 0) left /= 3;
+    if (left > last()) left = last() + (left - last()) / 3;
+    set(left);
+  });
+  const finish = (e) => {
+    if (!g || e.pointerId !== g.id) return;
+    const was = g;
+    g = null;
+    const [t0, x0] = was.trail[0];
+    const dt = performance.now() - t0;
+    const speed = dt > 0 ? (x0 - e.clientX) / fit / dt : 0;   // px per ms, leftward (to the next page)
+    const at = x / SIZE, start = Math.round(was.from / SIZE);
+    let page = start;
+    if (was.drag) {
+      if (speed > PAGE_FLICK || at - start > PAGE_TURN) page = start + 1;
+      if (speed < -PAGE_FLICK || start - at > PAGE_TURN) page = start - 1;
+    }
+    to(Math.max(0, Math.min(last(), page * SIZE)), Math.abs(speed));
+  };
+  addEventListener('pointerup', finish);
+  addEventListener('pointercancel', finish);
+  // A trackpad or mouse wheel, on a desk: one page a gesture.
+  let wheeled = 0;
+  pages.addEventListener('wheel', (e) => {
+    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (Math.abs(d) < 12 || performance.now() - wheeled < 500) return;
+    wheeled = performance.now();
+    to(Math.max(0, Math.min(last(), (Math.round(x / SIZE) + Math.sign(d)) * SIZE)));
+  }, { passive: true });
+}
+
+// Bring an app's tile on show: the home screen turned to its page.
+function reveal(id) {
+  const el = tile(id);
+  if (!el) return;
+  const page = el.closest('.page'), pages = el.closest('.pages');
+  pages.turn(page.offsetLeft);
+}
+
+// Closing an app by hand: swipe up from the bottom edge and its window comes away under
+// the finger, following it and getting smaller the further up it goes, while the home
+// screen comes forward behind. Drop it far enough up (or flick it) and it flies to its
+// tile; drop it sooner and it goes back to full size. There is nothing to hold part way,
+// and no app switcher.
+const SWIPE_EDGE = 72;     // px from the bottom where the swipe can start in an app
+const SWIPE_SLOP = 14;     // px of upward travel before the window comes away (a tile's own tap allows 30)
+const SWIPE_FAR = 430;     // px of travel by which the window is as small as its tile
+const SWIPE_SHUT = 180;    // px of travel past which dropping it closes it
+const SWIPE_FLICK = 0.5;   // px per ms upward that closes it regardless of travel
+// start(e): { el, back, ready } if this touch may begin a swipe (el: the window, back: what
+// is behind it, ready(): called as it comes away), else null. shut(): close it.
+// tap(e, onTile): the touch ended without becoming a swipe. capture: take the touches
+// before the app sees them, and keep them once the swipe is under way.
+function swipeUp({ on, capture = false, start, shut, tap }) {
+  let g = null;
+  const home = $('#home');
+  on.addEventListener('pointerdown', (e) => {
+    if (g) return;
+    const what = start(e);
+    if (!what) return;
+    const box = screen.getBoundingClientRect();
+    g = { ...what, id: e.pointerId, x: e.clientX, y: e.clientY, px: (e.clientX - box.left) / fit, py: (e.clientY - box.top) / fit,
+      dy: 0, swipe: false, tile: !!e.target.closest?.('.tile'), trail: [[performance.now(), e.clientY]] };
+  }, capture);
+  addEventListener('pointermove', (e) => {
+    if (!g || e.pointerId !== g.id) return;
     const dx = (e.clientX - g.x) / fit;
-    const dy = Math.max(0, (g.y - e.clientY) / fit);
+    const dy = g.dy = Math.max(0, (g.y - e.clientY) / fit);
     g.trail.push([performance.now(), e.clientY]);
     if (g.trail.length > 6) g.trail.shift();
     if (!g.swipe) {
       if (dy < SWIPE_SLOP || dy < Math.abs(dx)) return;
       g.swipe = true;
-      restOn(el, $('.face', folderTileEl(el.dataset.folder)));
-      el.classList.add('dragging');
-      screen.classList.add('folder-dragging');
+      g.ox = dx;   // where the finger had got to when the window came away: it moves from
+      g.oy = dy;   // there, not from where the touch began, so it does not jump to catch up
+      g.ready();
+      g.el.classList.add('dragging');
+      screen.classList.add('dragging');
     }
-    // Part way between full size and resting on the tile, by how far the finger has gone.
-    const at = g.at = clamp((dy - SWIPE_SLOP) / (SWIPE_FULL - SWIPE_SLOP));
-    const to = el.resting;
-    const scale = 1 + (to.scale - 1) * at;
-    el.style.transform = `translate(${to.x * at}px, ${to.y * at}px) scale(${scale})`;
-    home.style.opacity = clamp((at - 0.1) / 0.6);
-    home.style.transform = `scale(${0.86 + 0.14 * at})`;
-  });
+    if (capture) e.stopPropagation();   // past the slop the gesture belongs to the shell, not the app
+    // The window shrinks toward its tile's size as it rises, about the point the finger
+    // took hold of, so that point stays under the finger (windows scale about the middle
+    // of their bottom edge).
+    const mx = dx - g.ox, my = Math.max(0, dy - g.oy);
+    const far = clamp(my / (SWIPE_FAR - SWIPE_SLOP));
+    const scale = 1 + (g.el.resting.scale - 1) * far;
+    g.el.style.transform = `translate(${mx + (1 - scale) * (g.px - SIZE / 2)}px, ${-my + (1 - scale) * (g.py - SIZE)}px) scale(${scale})`;
+    g.back.style.opacity = clamp(far / 0.5);
+    if (g.back === home) home.style.transform = `scale(${0.86 + 0.14 * far})`;
+  }, capture);
   const finish = (e, cancelled) => {
     if (!g || e.pointerId !== g.id) return;
     const was = g;
     g = null;
     if (!was.swipe) {
-      if (!cancelled && !was.tile && Math.hypot(e.clientX - was.x, e.clientY - was.y) < 30 * fit) showFolder(null);
+      if (!cancelled) tap?.(e, was);
       return;
     }
+    // The release itself always reaches the app: it saw the touch begin, and must see it end
+    // (a video player that never hears the finger lift ignores every swipe after it).
     const [t0, y0] = was.trail[0];
     const dt = performance.now() - t0;
     const speed = dt > 0 ? (y0 - e.clientY) / fit / dt : 0;   // px per ms, upward
-    release();
-    if (!cancelled && (was.at > SWIPE_SHUT || speed > SWIPE_FLICK)) showFolder(null);
+    // Hand the window back to CSS, which glides it on from wherever it has got to: to its
+    // tile if it is being closed, back to full size if not.
+    was.el.classList.remove('dragging');
+    screen.classList.remove('dragging');
+    was.el.style.transform = was.back.style.opacity = was.back.style.transform = '';
+    if (!cancelled && (was.dy > SWIPE_SHUT || speed > SWIPE_FLICK)) shut();
   };
-  addEventListener('pointerup', (e) => finish(e, false));
-  addEventListener('pointercancel', (e) => finish(e, true));
+  addEventListener('pointerup', (e) => finish(e, false), capture);
+  addEventListener('pointercancel', (e) => finish(e, true), capture);
+}
+
+// An app: swipe up from the bottom edge to close it.
+function appGestures() {
+  swipeUp({
+    on: window,
+    capture: true,
+    start: (e) => {
+      if (!current) return null;
+      const box = screen.getBoundingClientRect();
+      const y = (e.clientY - box.top) / fit;
+      if (y < SIZE - SWIPE_EDGE || y > SIZE) return null;
+      const app = apps.get(current);
+      return { el: app.el, back: $('#home'), ready: () => rest(app) };
+    },
+    shut: home,
+  });
 }
 
 const clampTilt = (v) => Math.max(-5, Math.min(5, parseFloat(v) || 0));
@@ -430,27 +477,11 @@ export function startShell(entries = [...apps.keys()]) {
   setTilt(asked != null ? asked : getTilt());
   addEventListener('resize', fitScreen);
 
-  // The home screen's tiles, and a set of pages for each folder. Apps that failed to load
-  // are left out, and so is a folder with nothing in it.
-  const loaded = (ids) => ids.filter((id) => apps.has(id)).map((id) => apps.get(id).def);
-  layout = entries
-    .map((entry) => (entry.folder ? { ...entry, apps: loaded(entry.apps).map((def) => def.id) } : entry))
-    .filter((entry) => (typeof entry === 'string' ? apps.has(entry) : entry.folder ? entry.apps.length : entry.widget === 'clock'));
-  const tiles = [];
-  for (const entry of layout) {
-    if (typeof entry === 'string') { tiles.push(appTile(apps.get(entry).def)); continue; }
-    if (entry.widget) { tiles.push(clockTile()); continue; }
-    const defs = loaded(entry.apps);
-    tiles.push(folderTile(entry, defs));
-    // The folder's window: a window like an app's, with pages of tiles for content.
-    const el = document.createElement('section');
-    el.className = 'app folder';
-    el.dataset.folder = entry.folder;
-    paginate(el, defs.map(appTile));
-    folderGestures(el);
-    $('#folders').append(el);
-  }
+  // The home screen's tiles. Apps that failed to load are left out.
+  layout = entries.filter((entry) => (typeof entry === 'string' ? apps.has(entry) : entry.widget === 'clock'));
+  const tiles = layout.map((entry) => (typeof entry === 'string' ? appTile(apps.get(entry).def) : clockTile()));
   paginate($('#tiles'), tiles);
+  appGestures();
 
   // Every app is mounted straight away, without animation: nothing should glide or change
   // shape while the page is loading. Once the fonts are in and layout is final, each has
@@ -460,10 +491,6 @@ export function startShell(entries = [...apps.keys()]) {
   const settled = () => {
     fitShots();
     for (const app of apps.values()) { rest(app); snap(app.def.id); stow(app); }
-    for (const el of document.querySelectorAll('#folders .folder')) {
-      restOn(el, $('.face', folderTileEl(el.dataset.folder)));
-      el.classList.add('away');
-    }
     screen.getBoundingClientRect();
     requestAnimationFrame(() => screen.classList.remove('booting'));
   };
