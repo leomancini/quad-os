@@ -2,9 +2,9 @@
 // but that (Render, Studies). The folder holds the videos and an index.json listing them:
 // [{ file, name, note }].
 //
-// It opens as a screensaver: each video for a while, a fade through black to the next, no
-// names. A touch takes over: drag sideways for the next video (it follows the finger), tap
-// to show or hide the name. Left alone for thirty seconds it is a screensaver again.
+// It opens as a screensaver: each video for a while, a fade through black to the next. A
+// touch takes over: drag sideways for the next video (it follows the finger). Left alone
+// for thirty seconds it is a screensaver again. Nothing is drawn over the video.
 const SIZE = 720;
 const SLIDE_MS = 280;
 const SAVER_FADE_MS = 800;     // screensaver: how long it takes to fade to black and back
@@ -24,9 +24,7 @@ export function mountLoops(root, os, { base, showMs = 10000, empty = 'No videos 
   root.innerHTML =
     `<div class="lp-track">${tag}${tag}${tag}</div>
      <div class="lp-shade"></div>
-     <div class="lp-caption"><b></b><span></span></div>
      <div class="lp-note"></div>`;
-  const caption = root.querySelector('.lp-caption');
   const note = root.querySelector('.lp-note');
   const shade = root.querySelector('.lp-shade');
   const say = (text) => { note.textContent = text; note.classList.toggle('on', !!text); };
@@ -91,8 +89,6 @@ export function mountLoops(root, os, { base, showMs = 10000, empty = 'No videos 
       urls.delete(file);
       url.then((u) => URL.revokeObjectURL(u), () => {});
     }
-    caption.firstChild.textContent = videos[at].name;
-    caption.lastChild.textContent = videos[at].note;
     os.store.set('at', at);
   }
   for (const el of slots) {
@@ -144,7 +140,7 @@ export function mountLoops(root, os, { base, showMs = 10000, empty = 'No videos 
     if (!open) return;
     land();
     saver = true;
-    root.classList.add('saver');   // hides the name
+    root.classList.add('saver');
     if (videos.length > 1) saverTimer = setTimeout(saverTurn, showMs);
   }
   function stopSaver() {
@@ -159,14 +155,8 @@ export function mountLoops(root, os, { base, showMs = 10000, empty = 'No videos 
     if (open) idleTimer = setTimeout(startSaver, IDLE_MS);
   }
 
-  // A tap shows or hides the name (and the shade behind it); it stays as it was left.
-  caption.classList.toggle('on', os.store.get('caption', false));
-  function toggleCaption() {
-    os.store.set('caption', caption.classList.toggle('on'));
-  }
-
   // The finger. The row follows a sideways drag; let go past a fifth of the way, or
-  // with a flick, and it carries on to the next video. A tap shows or hides the name.
+  // with a flick, and it carries on to the next video.
   let touch = null;
   const scaled = (e) => ({ x: e.clientX / os.scale(), y: e.clientY / os.scale() });
   root.addEventListener('pointerdown', (e) => {
@@ -199,10 +189,7 @@ export function mountLoops(root, os, { base, showMs = 10000, empty = 'No videos 
     const was = touch;
     touch = null;
     touched();
-    if (!was.drag) {
-      if (!cancelled && !was.woke && was.far < 20) toggleCaption();
-      return;
-    }
+    if (!was.drag) return;
     const dx = offset;
     const [t0, x0] = was.trail[0];
     const dt = performance.now() - t0;

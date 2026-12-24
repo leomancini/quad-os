@@ -1,6 +1,6 @@
 // Sketch: finger drawing. Strokes are stored as vectors so undo and reload are exact.
 // Works with several fingers at once when the panel reports real touch points.
-const W = 720, H = 552;
+const W = 720, H = 616;   // the paper: the panel less the tool bar
 const COLORS = ['#f4f4f2', '#ff4a1c', '#ffd23f', '#19b394', '#6f7bff'];
 const SIZES = [6, 14, 28];
 
@@ -38,7 +38,8 @@ const ICONS = {
 export default {
   id: 'sketch',
   name: 'Sketch',
-  icon: '<path d="M22 66 C26 30 44 26 46 50 C48 74 64 72 62 48 C61 34 70 30 78 38" fill="none" stroke="#ff4a1c" stroke-width="9" stroke-linecap="round"/>',
+  icon: '<path d="M-6 74C8 18 40 14 46 50C52 86 74 82 72 52C71 38 76 30 84 28" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round"/><circle cx="84" cy="28" r="9" fill="#f4f4f2"/>',
+  color: '#ff8ac4',   // the app's own colour: its icon's, and --spot inside it
 
   // Home-screen tile: a small copy of the current drawing.
   tile(face, os) {

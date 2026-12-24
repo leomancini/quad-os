@@ -8,7 +8,9 @@ import { mountLoops } from '../lib/loops.js';
 export default {
   id: 'render',
   name: 'Render',
-  icon: '<g fill="none" stroke-width="7" stroke-linecap="round"><path d="M30 52 A18 18 0 0 1 48 70" stroke="#f4f4f2"/><path d="M30 37 A33 33 0 0 1 63 70" stroke="#ff4a1c"/><path d="M30 22 A48 48 0 0 1 78 70" stroke="#5a5a57"/></g><circle cx="30" cy="70" r="5" fill="#f4f4f2"/>',
+  icon: [0, 1, 2, 3].flatMap((y) => [0, 1, 2, 3].map((x) =>
+    `<circle cx="${17 + 22 * x}" cy="${17 + 22 * y}" r="${3 + 1.25 * (x + y)}" fill="${x + y > 3 ? 'currentColor' : '#f4f4f2'}"/>`)).join(''),
+  color: '#3fd0ff',   // the app's own colour: its icon's, and --spot inside it
 
   mount(root, os) {
     return mountLoops(root, os, {

@@ -21,8 +21,9 @@ function shuffled() {
 export default {
   id: 'slide',
   name: 'Slide',
-  icon: [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [0, 2], [1, 2]].map(([x, y], n) =>
-    `<rect x="${22 + 19.5 * x}" y="${22 + 19.5 * y}" width="17" height="17" fill="${n === 7 ? '#ff4a1c' : '#f4f4f2'}"/>`).join(''),
+  icon: [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [0, 2], [1, 2]].map(([x, y]) =>
+    `<rect x="${12 + 27 * x}" y="${12 + 27 * y}" width="22" height="22" fill="#f4f4f2"/>`).join('') + '<rect x="66" y="52" width="22" height="22" fill="currentColor"/>',
+  color: '#1fb89a',   // the app's own colour: its icon's, and --spot inside it
 
   mount(root, os) {
     let st = os.store.get('game', null);

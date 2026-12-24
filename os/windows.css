@@ -1,17 +1,16 @@
 /* ---------- app windows ---------- */
 /* A closed app's window rests, scaled down, exactly over its slot on the home screen
    (--rest and --rest-radius come from shell.js), where it is put away once it has landed. Open,
-   it fills the panel with the enclosure window's round corners (the window's radius plus
-   the hidden strip, so the two are concentric). Opening and closing glide between the
-   two, corners included. The window never fades: a copy of the app's icon covers it
-   (.app-icon), so at rest it is the icon, and the icon grows with the window and thins
-   out to show the app. Everything stays inside the window's shape the whole way. */
+   it fills the panel. Opening and closing glide between the two, and only the window's
+   size and place change on the way: that is all the Pi's GPU has to do, with nothing
+   redrawn. In particular its corners are not animated (they would be re-cut and repainted
+   every frame); they are set once, to what makes them the slot's when it is slot-sized,
+   and open they are out of sight behind the enclosure window's own corners (mask.css). The window never fades and nothing covers it: its slot shows a
+   picture of the app itself, so at rest the window and the slot look the same. Everything
+   stays inside the window's shape the whole way. */
 .app {
   position: absolute;
   inset: 0;
-  /* Safe area: the status bar floats over the top --bar of every app. An app's content
-     starts below it; only the app's background (or a picture) may run underneath. */
-  padding-top: var(--bar);
   background: var(--bg);
   overflow: hidden;
   z-index: 10;
@@ -19,40 +18,25 @@
   transform: var(--rest, scale(0));
   border-radius: var(--rest-radius, 0);
   pointer-events: none;
-  transition: transform .46s var(--glide), border-radius .46s var(--glide), opacity .18s, z-index 0s .46s;
+  /* It lands on its slot, and opens out, with a little spring. */
+  transition: transform .62s var(--spring), opacity .18s, z-index 0s .62s;
   will-change: transform;
 }
 .app.open {
   transform: none;
-  border-radius: calc(var(--corner) + var(--edge));
   pointer-events: auto;
   z-index: 12;
-  transition: transform .46s var(--glide), border-radius .46s var(--glide), opacity .18s, z-index 0s;
+  transition: transform .62s var(--spring), opacity .18s, z-index 0s;
 }
-/* The icon over the window: the same picture as the home-screen slot, drawn window-sized
-   so the window's own scaling makes it slot-sized at rest. */
-.app-icon {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  background: var(--fill);
-  pointer-events: none;
-  transition: opacity .1s linear;
-  will-change: opacity;
-}
-.app-icon svg { display: block; width: 100%; height: 100%; }
-.app.open .app-icon { opacity: 0; transition: opacity .07s linear; }
-.app.card .app-icon { opacity: 0; }
 /* Nothing animates while the page is loading (see startShell). */
-#screen.booting .app, #screen.booting .app-icon { transition: none; }
+#screen.booting .app { transition: none; }
 /* A closed app's window is put away; the home screen shows its icon. */
 .app.away { display: none; }
 /* The app's content is a layer of its own, so that while the window's corners animate the
    Pi's GPU only re-clips a finished picture instead of redrawing the app every frame. */
-.app-body { position: relative; width: 720px; height: 656px; overflow: hidden; will-change: transform; }
+.app-body { position: relative; width: 720px; height: 720px; overflow: hidden; will-change: transform; }
 
-/* Cards: while an app is swiped up, and in the app switcher, apps are cards in a row
-   beneath the status bar, which stays put. */
+/* Cards: while an app is swiped up, and in the app switcher, apps are cards in a row. */
 .app.card {
   opacity: 1;
   pointer-events: auto;

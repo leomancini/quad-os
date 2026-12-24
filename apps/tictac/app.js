@@ -3,7 +3,7 @@
 import { CREATURES, GHOST } from '../lib/creatures.js';
 
 const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
-const CROSS = '<path d="M24 24 L76 76 M76 24 L24 76" fill="none" stroke="#ff4a1c" stroke-width="13" stroke-linecap="square"/>';
+const CROSS = '<path d="M24 24 L76 76 M76 24 L24 76" fill="none" style="stroke:var(--spot)" stroke-width="13" stroke-linecap="square"/>';
 const winner = (b) => LINES.find(([x, y, z]) => b[x] && b[x] === b[y] && b[x] === b[z]) || null;
 const SAY = {
   you: ['Your turn.', 'Go on then.', 'Your move.'],
@@ -17,7 +17,8 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 export default {
   id: 'tictac',
   name: 'Tic Tac',
-  icon: '<path d="M40 20 V80 M60 20 V80 M20 40 H80 M20 60 H80" stroke="#5a5a57" stroke-width="4"/><path d="M24 24 L35 35 M35 24 L24 35" stroke="#ff4a1c" stroke-width="5"/><circle cx="50" cy="50" r="6" fill="none" stroke="#f4f4f2" stroke-width="4"/><path d="M65 65 L76 76 M76 65 L65 76" stroke="#ff4a1c" stroke-width="5"/>',
+  icon: '<path d="M50 0V100M0 50H100" stroke="#3a3a3a" stroke-width="4"/><path d="M16 16L36 36M36 16L16 36M64 64L84 84M84 64L64 84" stroke="currentColor" stroke-width="9" stroke-linecap="square"/><circle cx="74" cy="26" r="12" fill="none" stroke="#f4f4f2" stroke-width="8"/><circle cx="26" cy="74" r="12" fill="none" stroke="#f4f4f2" stroke-width="8"/>',
+  color: '#6f7dff',   // the app's own colour: its icon's, and --spot inside it
 
   mount(root, os) {
     const score = { you: 0, ghost: 0, draw: 0, ...os.store.get('score', {}) };

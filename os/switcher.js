@@ -1,5 +1,5 @@
 // The swipe-up gesture and the app switcher.
-import { $, SIZE, BAR, clamp } from './dom.js';
+import { $, SIZE, clamp } from './dom.js';
 import { apps, current, recent, fit, screen, mount, open, home, stow, unstow, setSwitcherCloser } from './shell.js';
 
 // Swipe up from the bottom edge of an app. The app follows the finger and shrinks to a
@@ -19,7 +19,8 @@ const CARD_SCALE = 0.6;    // card size in the switcher
 const CARD_GAP = 36;       // px between cards
 const SWITCH_NUDGE = 40;   // px of sideways drag in the switcher that moves on to the next card
 const SWITCH_GLIDE_MS = 220;   // how far ahead a flick in the switcher is carried, as time at its speed
-const CARD_LIFT = 144;     // px a card is raised so it sits mid-way between the status bar and the bottom
+const CARD_LIFT = 144;     // px a card is raised so it sits in the middle of the panel
+const CARD_TOP = 40;       // px a card being dragged stays clear of the top
 export function startSwitcher() {
   const pitch = (scale) => SIZE * scale + CARD_GAP;
   let g = null;         // the pointer being tracked
@@ -180,10 +181,10 @@ export function startSwitcher() {
       begin();
     }
     e.stopPropagation();   // past the slop the gesture belongs to the shell, not the app
-    // The card follows the finger and shrinks, and stops rising just under the status bar.
+    // The card follows the finger and shrinks, and stops rising just short of the top.
     const far = clamp(dy / 220);
     const scale = 1 - (1 - CARD_SCALE) * far;
-    layout(scale, Math.min(dy, SIZE * (1 - scale) - (BAR + 8) * far), dx * 0.5);
+    layout(scale, Math.min(dy, SIZE * (1 - scale) - CARD_TOP * far), dx * 0.5);
     // The other cards only come in when the finger pauses part way up; carrying on to
     // the top sends them away again.
     clearTimeout(pause);

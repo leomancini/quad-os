@@ -16,10 +16,15 @@ device remembers it.
 
 ## What's in it
 
-- **Home** — a three-by-three grid of app icons with names underneath; further apps are a
-  scroll down. Opening an app grows
-  its window out of the icon to full screen; closing shrinks it back. Apps keep running in
-  the background.
+- **Home** — made for the square: a page is a square grid of square tiles (two by two, or
+  three by three) that fills the window edge to edge, with corners concentric with the
+  enclosure's. There is no status bar; the time and date are a tile, which also shows a
+  running timer. Swipe sideways for the next page. Opening an app grows its window out of
+  its tile to full screen; closing shrinks it back. Apps keep running in the background.
+- **Folders** — a tile can hold several apps and shows them as its own page in miniature.
+  Tap it and it grows into that page; swipe up (it shrinks back as the finger goes), or tap
+  between the tiles, to shut it. The sample apps below are in *Samples*, Render and Studies
+  in *Custom*, and Settings in *System*.
 - **Pairs** — a memory game: find the eight pairs of creatures in as few moves as you can.
 - **Peek** — creatures pop out of nine holes; tap them before they hide. Thirty seconds a round.
 - **Tic Tac** — noughts and crosses against the ghost, who is good but not perfect.
@@ -87,12 +92,13 @@ The shell is plain ES modules in `os/`, with no build step:
 | --- | --- |
 | `boot.js` | entry point: loads the apps, starts everything |
 | `shell.js` | which apps exist, opening and closing them, where each rests on the home screen |
-| `bar.js` | status bar: date, chips, clock |
+| `clock.js` | the clock tile: time, date, app chips |
 | `switcher.js` | the swipe-up gesture and the app switcher |
 | `notify.js`, `store.js`, `dom.js` | notifications and beep, per-app storage, helpers |
 
 Each app is a folder, `apps/<id>/`, with `app.js` and `app.css`. To add one, make the folder
-and add its id to `apps/apps.js`:
+and add its id to `apps/apps.js`, either on the home screen itself or inside one of the
+folders listed there (`{ folder, name, apps }`):
 
 ```js
 // apps/hello/app.js
@@ -104,9 +110,9 @@ export default {
 ```
 
 `os` gives an app namespaced storage (`os.store`), notifications (`os.notify`) and a status
-chip in the bar (`os.chip`); see `os/shell.js`. An app's content starts below the status
-bar (the safe area); only its background or a picture should run underneath. Give the app
-its own colour there with `.app[data-app="<id>"] { background: … }` in its `app.css`. An app that
+chip on the clock tile (`os.chip`); see `os/shell.js`. An app has the whole 720 px square;
+keep text and controls clear of the 25 px corner cuts. `color` is the app's own colour: the
+accent in its icon (drawn with `currentColor`) and `--spot` inside its window. An app that
 fails to load is skipped and the rest of the OS still starts.
 
 ## Fonts

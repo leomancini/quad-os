@@ -25,7 +25,8 @@ export default {
   id: 'pairs',
   name: 'Pairs',
   // two of the same creature, side by side
-  icon: `<g transform="translate(8 27) scale(.42)">${CREATURES[0]}</g><g transform="translate(50 27) scale(.42)">${CREATURES[0]}</g>`,
+  icon: '<rect x="12" y="12" width="36" height="36" fill="currentColor"/><rect x="52" y="12" width="36" height="36" fill="#3a3a3a"/><rect x="12" y="52" width="36" height="36" fill="#3a3a3a"/><rect x="52" y="52" width="36" height="36" fill="currentColor"/><circle cx="30" cy="30" r="9"/><circle cx="70" cy="70" r="9"/>',
+  color: '#b07cff',   // the app's own colour: its icon's, and --spot inside it
 
   mount(root, os) {
     let st = os.store.get('game', null);

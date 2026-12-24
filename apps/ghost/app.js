@@ -15,7 +15,8 @@ const THINKING = ['Hmm…', 'Let me float on it…', 'Consulting the beyond…',
 export default {
   id: 'ghost',
   name: 'Ghost',
-  icon: `<g transform="translate(20 18) scale(.6)">${CREATURES[GHOST]}</g>`,
+  icon: `<g transform="translate(4 1) scale(.92)">${CREATURES[GHOST]}</g>`,
+  color: '#f4f4f2',   // the app's own colour: its icon's, and --spot inside it
 
   mount(root, os) {
     let busy = false, last = -1;

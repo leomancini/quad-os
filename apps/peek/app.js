@@ -9,7 +9,8 @@ export default {
   id: 'peek',
   name: 'Peek',
   // one eye looking over the edge of its hole
-  icon: `<g transform="translate(22 30) scale(.56)">${CREATURES[1]}</g><rect x="0" y="62" width="100" height="38" fill="#1a1a1a"/><rect x="18" y="62" width="64" height="6" fill="#f4f4f2"/>`,
+  icon: '<rect y="64" width="100" height="36" fill="#f4f4f2"/><ellipse cx="50" cy="66" rx="36" ry="9"/><path d="M24 66V46A26 26 0 0 1 76 46V66A26 6.5 0 0 1 24 66Z" fill="currentColor"/><circle cx="40" cy="42" r="7.5" fill="#fff"/><circle cx="60" cy="42" r="7.5" fill="#fff"/><circle cx="41.5" cy="43" r="3.6"/><circle cx="61.5" cy="43" r="3.6"/>',
+  color: '#ffd23f',   // the app's own colour: its icon's, and --spot inside it
 
   mount(root, os) {
     let best = os.store.get('best', 0);

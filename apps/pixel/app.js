@@ -1,5 +1,5 @@
 // Pixel: a 16x16 pixel-art editor. Drag to paint, with erase, flood fill and undo.
-const N = 16, CELL = 35, SIZE = N * CELL;
+const N = 16, CELL = 39, SIZE = N * CELL;   // a 624 px square: the panel less the tool bar
 const PAL = ['#f4f4f2', '#8a8a86', '#3a3a3a', '#000000', '#ff4a1c', '#ffd23f',
   '#8fd14f', '#19b394', '#2a6fdb', '#6f7bff', '#ff7ab8', '#7b4b2a'];
 const blank = () => new Array(N * N).fill(-1);
@@ -26,7 +26,9 @@ function paint(ctx, px, cell, grid) {
 export default {
   id: 'pixel',
   name: 'Pixel',
-  icon: '<rect x="23" y="23" width="18" height="18" fill="#ff4a1c"/><rect x="41" y="23" width="18" height="18" fill="#ffd23f"/><rect x="59" y="23" width="18" height="18" fill="#1fb89a"/><rect x="23" y="41" width="18" height="18" fill="#ffd23f"/><rect x="41" y="41" width="18" height="18" fill="#f4f4f2"/><rect x="59" y="41" width="18" height="18" fill="#6f7dff"/><rect x="23" y="59" width="18" height="18" fill="#1fb89a"/><rect x="41" y="59" width="18" height="18" fill="#6f7dff"/><rect x="59" y="59" width="18" height="18" fill="#ff8ac4"/>',
+  icon: ['#ff9838', '#ffd23f', '#1fb89a', '#ff8ac4', '#f4f4f2', '#6f7dff', '#b07cff', '#1fb89a', '#ffd23f'].map((fill, n) =>
+    `<rect x="${(n % 3) * 33.3}" y="${Math.floor(n / 3) * 33.3}" width="33.5" height="33.5" fill="${fill}"/>`).join(''),
+  color: '#ff9838',   // the app's own colour: its icon's, and --spot inside it
 
   // Home-screen tile: the artwork itself, one canvas pixel per cell.
   tile(face, os) {

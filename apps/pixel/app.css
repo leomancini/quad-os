@@ -1,23 +1,22 @@
-/* The canvas colour runs up under the status bar. */
 .app[data-app="pixel"] { background: #121212; }
 .px-tile { background: #121212; image-rendering: pixelated; object-fit: cover; }
 .px-canvas {
   position: absolute;
   left: 0;
   top: 0;
-  width: 560px;
-  height: 560px;
+  width: 624px;
+  height: 624px;
   background: #121212;
   touch-action: none;
 }
 .px-pal {
   position: absolute;
-  left: 560px;
+  left: 624px;
   top: 0;
-  width: 160px;
-  height: 560px;
+  width: 96px;
+  height: 624px;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   border-left: 2px solid var(--rule);
 }
 .px-pal button { background: var(--c); display: grid; place-items: center; }
@@ -26,7 +25,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 560px;
+  top: 624px;
   height: 96px;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
