@@ -293,7 +293,12 @@ export function mountLoops(root, os, { base, showMs = 10000, empty = 'No videos 
       open = false;
       waitCheck();
       slots[1].pause();
+      // The screensaver's fade to black goes at once, not over its usual time: the window is
+      // on its way to the home screen, and must not land there dimmed.
+      shade.style.transition = 'none';
       stopSaver();
+      void shade.offsetWidth;
+      shade.style.transition = '';
       clearTimeout(idleTimer);
       parkSoon(1500);   // after the shell has taken its picture of the last frame
     },

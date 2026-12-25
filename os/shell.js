@@ -512,6 +512,8 @@ export function startShell(entries = [...apps.keys()]) {
   const tiles = layout.map((entry) => (typeof entry === 'string' ? appTile(apps.get(entry).def) : clockTile()));
   paginate($('#tiles'), tiles);
   appGestures();
+  // With a keyboard plugged in, Esc closes the open app too.
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && current) { e.preventDefault(); home(); } });
 
   // Every app is mounted straight away, without animation: nothing should glide or change
   // shape while the page is loading. Once the fonts are in and layout is final, each has
