@@ -240,10 +240,10 @@ export default {
       up: rest,
       side: (p) => (controlsUp() ? (p.x < 145 ? -1 : p.x > 575 ? 1 : 0) : p.x < 180 ? -1 : p.x > 540 ? 1 : 0),
       can: () => !controlsUp(),   // the shade is for the full-screen picture only
-      go(dir) {
+      go(dir, instant) {
         if (settling) return;
         if (!controlsUp()) paintSide(dir);
-        slide(dir);
+        if (instant) finish(dir); else slide(dir);
       },
       tap() { if (!settling) setControls(!controlsUp()); },
       drag: {

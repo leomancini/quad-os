@@ -493,7 +493,7 @@ export default {
       capture: true,
       side: (p) => (onIndex() ? 0 : p.x < SIZE / 4 ? -1 : p.x > SIZE * 3 / 4 ? 1 : 0),
       can: () => cams[at]?.of > 1,
-      go(dir) { if (cams[at]?.of > 1) slide(dir); },
+      go(dir, instant) { if (cams[at]?.of > 1) (instant ? step : slide)(dir); },
       down(e, p) {
         land();   // a touch during a glide finishes it at once
         if (onIndex()) press(cellAt(p.x, p.y));

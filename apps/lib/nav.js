@@ -18,7 +18,8 @@
 //     swipe up, the moves stop reaching the app, but the release still does.
 //
 //   nav(host, os, {
-//     go(dir)          step: -1 back, 1 on (a side tap, or a flick)
+//     go(dir, instant) step: -1 back, 1 on (a side tap, or a flick). instant: with no glide
+//                      (Settings > Navigation is on tapping alone), for an app that makes its own
 //     can(dir)         optional. false: nothing that way, so no shade (go is still called for a
 //                      tap, and the app decides)
 //     side(p)          optional. Which side a point is on: -1, 1, or 0 for neither. The outer
@@ -141,7 +142,9 @@ function pages(page, go, can) {
     drag: {
       start() { land(); if (cur) clear(); x = 0; },
       move(dx) {
-        const want = dx < 0 ? 1 : -1;
+        // Which way is only known once the finger has moved off the spot it took hold at.
+        const want = dx < 0 ? 1 : dx > 0 ? -1 : cur;
+        if (!want) return;
         if (cur && cur !== want) undo();
         if (can?.(want) === false) { x = dx / 4; put(page, x, false); return; }   // nothing that way: it gives a little
         x = dx;
@@ -159,6 +162,18 @@ function pages(page, go, can) {
     },
   };
 }
+
+// How stepping is done is the device's own setting (Settings > Navigation), the same for every
+// app: by swiping, by tapping a side, or both. With tapping off there are no sides, so a tap
+// anywhere is the app's own; with swiping off rows do not follow the finger and flicks do nothing.
+const MODES = ['both', 'swipe', 'tap'];
+export const navMode = {
+  get() { const m = localStorage.getItem('quad.nav'); return MODES.includes(m) ? m : 'both'; },
+  set(m) { if (MODES.includes(m)) localStorage.setItem('quad.nav', m); },
+  next() { const m = MODES[(MODES.indexOf(navMode.get()) + 1) % MODES.length]; navMode.set(m); return m; },
+};
+const taps = () => navMode.get() !== 'swipe';
+const swipes = () => navMode.get() !== 'tap';
 
 // Only the shade, for an app that must read its own touches.
 //   const sides = tapSides(host);   sides.press(left, e) / sides.release() / sides.cancel()
@@ -208,10 +223,11 @@ export function nav(host, os, opts = {}) {
   const row = opts.slide ? pages(opts.slide, opts.go, can) : null;
   const drag = row ? row.drag : opts.drag;
   // With a row, a side tap glides to the next page too (unless there is nothing that way: the app decides).
-  const go = row ? (dir) => (can?.(dir) === false ? opts.go(dir) : row.step(dir)) : opts.go;
+  // Tapping alone (the setting) has no glide at all: the next is simply there, and go is told so.
+  const go = (dir) => (!swipes() ? opts.go(dir, true) : row && can?.(dir) !== false ? row.step(dir) : opts.go(dir, !!row));
   const sides = opts.sides === false ? null : tapSides(host, rgb, strength);
   const sideOf = !sides ? () => 0 : opts.side ?? ((p) => (p.x < SIZE / 4 ? -1 : p.x > SIZE * 3 / 4 ? 1 : 0));
-  const flicks = opts.swipe !== false && !drag && !!go;
+  const flicks = opts.swipe !== false && !drag && !!opts.go;
   const point = (e) => {
     const box = host.getBoundingClientRect();
     const k = SIZE / (box.width || SIZE);
@@ -229,7 +245,7 @@ export function nav(host, os, opts = {}) {
     if (capture || row) { try { host.setPointerCapture(e.pointerId); } catch { /* synthetic pointer */ } }
     const mine = t = { id: e.pointerId, p, quiet: how === 'quiet', far: 0, drag: false, from: 0, held: false, trail: [[performance.now(), p.x]] };
     if (t.quiet) return;
-    t.side = sideOf(p);
+    t.side = taps() ? sideOf(p) : 0;
     if (t.side && !p.low && can?.(t.side) !== false) sides.press(t.side < 0);
     if (hold && !p.low) t.timer = setTimeout(() => {
       if (t !== mine || mine.drag || mine.far > TAP_SLOP) return;
@@ -244,7 +260,7 @@ export function nav(host, os, opts = {}) {
     const p = point(e), dx = p.x - t.p.x, dy = p.y - t.p.y;
     if (t.far <= TAP_SLOP && Math.hypot(dx, dy) > TAP_SLOP) { clearTimeout(t.timer); sides?.cancel(); stray?.(); }
     t.far = Math.max(t.far, Math.hypot(dx, dy));
-    if (!drag || t.held) return;
+    if (!drag || t.held || !swipes()) return;
     if (!t.drag) {
       if (Math.abs(dx) < DRAG_START || Math.abs(dx) < Math.abs(dy) || drag.start?.() === false) return;
       t.drag = true;
@@ -283,11 +299,11 @@ export function nav(host, os, opts = {}) {
     if (far > TAP_SLOP) {
       sides?.cancel();
       // A flick. Not one that began in the bottom strip: that is the shell's.
-      if (flicks && !was.p.low && Math.abs(dx) > FLICK && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx > 0 ? -1 : 1);
+      if (flicks && swipes() && !was.p.low && Math.abs(dx) > FLICK && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx > 0 ? -1 : 1);
       return;
     }
     sides?.release();
-    if (was.side && go) go(was.side);
+    if (was.side && opts.go) go(was.side);
     else tap?.(p, e);
   }
   host.addEventListener('pointerup', (e) => lift(e, false));

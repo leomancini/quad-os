@@ -186,7 +186,7 @@ export function mountLoops(root, os, { base, showMs = 10000, empty = 'No videos 
     },
     up: touched,
     can: () => videos.length > 1,
-    go(dir) { if (videos.length > 1) slide(dir); },
+    go(dir, instant) { if (videos.length > 1) (instant ? step : slide)(dir); },
     drag: {
       start: () => videos.length > 1,
       move(dx) { touched(); offset = dx; place(false); },

@@ -285,7 +285,9 @@ export default {
     // The next entry (by = 1: a new random one once past the last seen) or the one before
     // (by = -1): one JSON request and its one image (already in hand if it was fetched
     // ahead), decoded before the swap.
-    async function advance(by = 1) {
+    // clear: the card showing goes at once (it is on a page of its own, sliding in: lib/nav.js),
+    // not left until the next is ready.
+    async function advance(by = 1, clear = false) {
       if (typeof by !== 'number') by = 1;   // called by the timer
       if (busy || !open) return;
       if (by < 0 && !seen.canBack) return;  // nothing before the first
@@ -293,6 +295,7 @@ export default {
       const mine = ++run;
       stop();
       root.classList.add('busy');
+      if (clear) cards[front].card.classList.remove('on');
       if (!showing()) setBlank('Finding one');
       ctl = new AbortController();
       const { signal } = ctl;
@@ -328,6 +331,7 @@ export default {
         else setBlank('Can\u2019t reach Pok\u00e9API.\nTap to try again.');
       } finally {
         clearTimeout(giveUp);
+        if (showing()) cards[front].card.classList.add('on');   // back, if it was cleared and nothing took its place
         if (mine === run) {
           busy = false;
           ctl = null;
@@ -343,7 +347,7 @@ export default {
       slide: page,
       can: (dir) => !!showing() && (dir > 0 || seen.canBack),
       tap() { if (!showing()) advance(1); },   // "Tap to try again"
-      go: (dir) => advance(dir < 0 && showing() ? -1 : 1),
+      go: (dir, instant) => advance(dir < 0 && showing() ? -1 : 1, !instant),
       hold: swapSet,
     });
     function swapSet() {
