@@ -53,7 +53,7 @@ function reading(data) {
   return { title: title.slice(0, 160), p, volume: Number(data.volume) || 0, at: Date.now() };
 }
 
-import { nav } from '../lib/nav.js';
+import { nav, trail } from '../lib/nav.js';
 
 export default {
   id: 'meter',
@@ -63,11 +63,13 @@ export default {
   mount(root, os) {
     root.innerHTML =
       `<div class="mt">
-         ${scale()}
-         <div class="mt-read"></div>
-         <div class="mt-needle"><i></i></div>
-         <div class="mt-hub"></div>
-         <div class="mt-title"><span></span></div>
+         <div class="mt-page">
+           ${scale()}
+           <div class="mt-read"></div>
+           <div class="mt-needle"><i></i></div>
+           <div class="mt-hub"></div>
+           <div class="mt-title"><span></span></div>
+         </div>
        </div>`;
     const el = root.firstElementChild;
     const $ = (s) => el.querySelector(s);
@@ -97,45 +99,27 @@ export default {
       }
     }
 
-    // The readings seen since the start, in order, and which of them is on show: a tap on
-    // the left half steps back through them, one on the right half steps on.
-    const past = now ? [now] : [];
-    let place = past.length - 1;
+    // The readings seen since the start, in order, with the way back through them, and the
+    // next one fetched ahead as soon as one is on show, so that a tap (or the minute's turn)
+    // has it in hand already (lib/nav.js).
+    const seen = trail({
+      async next(signal) {
+        const res = await fetch(URL_, { signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT)]), cache: 'no-store' });
+        return res.ok ? reading(await res.json()) : null;
+      },
+    });
+    if (now) seen.add(now);
     function put(r) {
       now = r;
       failed = false;
       os.store.set('reading', r);
       draw();
     }
-    function add(r) {
-      past.push(r);
-      if (past.length > 100) past.shift();
-      place = past.length - 1;
-      put(r);
-    }
     function rearm() {
       clearTimeout(next);
       next = setTimeout(go, EVERY, 1);
     }
-
-    // The next reading is fetched ahead, as soon as one is on show, so that a tap (or the
-    // minute's turn) has it in hand already. { ctl, ready, got }
-    let spare = null;
-    function fillSpare() {
-      if (spare || !os.isOpen()) return;
-      const ctl = new AbortController();
-      const item = spare = { ctl, got: undefined };
-      const giveUp = setTimeout(() => ctl.abort(), TIMEOUT);
-      item.ready = fetch(URL_, { signal: ctl.signal, cache: 'no-store' })
-        .then((res) => (res.ok ? res.json().then(reading) : null))
-        .catch(() => null)   // no network, or the proxy will not answer this page
-        .then((got) => {
-          clearTimeout(giveUp);
-          item.got = got;
-          if (!got && spare === item) spare = null;
-          return got;
-        });
-    }
+    const fillSpare = () => { if (os.isOpen()) seen.fill(); };
 
     let waiting = 0;   // the wait under way for a reading not yet in hand (0: none)
     function settle() {
@@ -145,26 +129,21 @@ export default {
     // One reading on (by = 1) or back (by = -1).
     async function go(by = 1) {
       if (!os.isOpen()) return;
-      if (by < 0) {
-        if (place < 1) return;
+      const known = seen.step(by);   // back, or on through ones already seen
+      if (known) {
         settle();
-        place--;
-        put(past[place]);
+        put(known);
         return rearm();
       }
-      if (place < past.length - 1) {   // on through ones already seen
-        settle();
-        place++;
-        put(past[place]);
-        return rearm();
-      }
-      if (spare?.got) {                // the one fetched ahead: at once
-        const got = spare.got;
-        spare = null;
-        settle();
-        add(got);
-        fillSpare();
-        return rearm();
+      if (by < 0) return;
+      if (seen.inHand) {               // the one fetched ahead: at once
+        const got = await seen.take();
+        if (got) {
+          settle();
+          put(seen.add(got));
+          fillSpare();
+          return rearm();
+        }
       }
       if (waiting) return;             // already waiting for it
       // Not in hand yet: the needle falls back to nothing and the words say so.
@@ -175,17 +154,14 @@ export default {
       title.textContent = 'Loading';
       title.dataset.long = '';
       const began = performance.now();
-      fillSpare();
-      const item = spare;
-      const got = item ? await item.ready : null;
+      const got = await seen.take();
       // A quick answer waits until the old number has faded out and the needle has fallen:
       // changed half way through, they flicker.
       const early = SETTLE - (performance.now() - began);
       if (early > 0) await new Promise((done) => setTimeout(done, early));
       if (waiting !== mine) return;    // closed, or stepped back, meanwhile
-      if (spare === item) spare = null;
       settle();
-      if (got) add(got);
+      if (got) put(seen.add(got));
       else { failed = true; draw(); }
       fillSpare();
       rearm();
@@ -202,11 +178,12 @@ export default {
     nav(el, os, {
       rgb: '255, 255, 255',
       strength: 0.14,
-      can: (dir) => dir > 0 || place > 0,
+      slide: el.firstElementChild,   // the page that slides
+      can: (dir) => dir > 0 || seen.canBack,
       go(dir) {
         if (performance.now() - asked < AGAIN) return;
         asked = performance.now();
-        go(dir < 0 && place > 0 ? -1 : 1);
+        return go(dir);
       },
     });
 
@@ -222,7 +199,7 @@ export default {
           const res = await fetch(URL_, { signal: AbortSignal.timeout(TIMEOUT), cache: 'no-store' });
           const got = res.ok ? reading(await res.json()) : null;
           if (!got || now || os.isOpen()) continue;
-          add(got);
+          put(seen.add(got));
           os.picture?.();
         } catch { /* not reachable yet */ }
       }
@@ -240,7 +217,7 @@ export default {
         clearTimeout(next);
         clearTimeout(shake);
         settle();
-        if (spare && !spare.got) { spare.ctl.abort(); spare = null; }   // one already in hand is kept
+        seen.drop();   // one already in hand is kept
         if (now) draw();   // not left saying Loading
         tremble.style.transform = '';
       },

@@ -15,7 +15,7 @@ export default {
 
   mount(root, os) {
     const base = new URL('./', import.meta.url);
-    root.innerHTML = '<div class="sl"><img class="sl-seal" alt=""><img class="sl-seal" alt=""></div>';
+    root.innerHTML = '<div class="sl"><div class="sl-page"><img class="sl-seal" alt=""><img class="sl-seal" alt=""></div></div>';
     const el = root.firstChild;
     const imgs = [...el.querySelectorAll('img')];
     let states = [];
@@ -50,37 +50,44 @@ export default {
       if (!os.isOpen()) os.picture?.();   // the tile shows the seal that is up
     }
 
-    // The seals seen and the way back through them; past the last, a different one, any of
-    // the others, at random, and fetched ahead of the tap (lib/nav.js).
+    // The seals seen and the way back through them; past either end, a different one, any of
+    // the others, at random. The next is fetched ahead of the tap (lib/nav.js).
     const seen = trail({
-      pick(now) {
+      async next() {
         if (states.length < 2) return null;
-        let next;
-        do next = states[Math.floor(Math.random() * states.length)].code; while (next === now);
-        return next;
-      },
-      load(c) {
+        let c;
+        do c = states[Math.floor(Math.random() * states.length)].code; while (c === seen.now);
         const img = new Image();
         img.src = new URL(fileOf(c), base).href;
-        return img.decode();
+        await img.decode().catch(() => {});
+        return c;
       },
     });
-    // A tap on the left half or a swipe to the right goes back, the other way goes on.
+    // A tap on the left quarter or a swipe to the right goes back, the other way goes on.
     nav(el, os, {
       rgb: '255, 255, 255',
       strength: 0.14,
+      slide: el.firstChild,   // the page that slides
       async go(dir) {
         if (busy || states.length < 2) return;
-        await show(seen.step(dir));
-        seen.prepare();
+        busy = true;
+        imgs[top].style.opacity = 0;   // the page coming in is empty until its seal is in hand
+        let c = seen.step(dir);
+        if (c == null) {
+          c = await seen.take();
+          if (c != null) { if (dir < 0) seen.prepend(c); else seen.add(c); }
+        }
+        if (c == null) { imgs[top].style.opacity = 1; busy = false; return; }
+        await show(c);
+        seen.fill();
       },
     });
 
     fetch(new URL('index.json', base)).then((r) => r.json()).then((index) => {
       states = index.states ?? [];
       if (!fileOf(code)) code = states[0]?.code;
-      seen.start(code);
-      show(code);
+      seen.add(code);
+      show(code).then(() => seen.fill());
     }).catch(() => {});
 
     return {};

@@ -88,3 +88,6 @@
 .mt-title span[data-long="1"] { font: 30px/34px var(--pixel); }
 .mt-title span[data-long="2"] { font: 20px/24px var(--pixel); }
 
+
+/* The page that slides when stepping to another (lib/nav.js). */
+.mt-page { position: absolute; inset: 0; background: #000; }

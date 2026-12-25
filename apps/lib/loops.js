@@ -7,7 +7,6 @@
 // right or left half for the next or the one before. Left alone
 // for thirty seconds it is a screensaver again. Nothing is drawn over the video.
 const SIZE = 720;
-const SLIDE_MS = 280;
 const SAVER_FADE_MS = 800;     // screensaver: how long it takes to fade to black and back
 const IDLE_MS = 30000;         // untouched this long, the screensaver takes over again
 
@@ -18,7 +17,7 @@ document.head.append(sheet);
 
 // base: URL of the folder of videos (ending in "/"). showMs: how long the screensaver stays
 // on each video. empty: what to say when there are none. Returns the app's { show, hide }.
-import { nav } from './nav.js';
+import { nav, PITCH, SLIDE_MS, SLIDE_EASE, slideDim } from './nav.js';
 
 export function mountLoops(root, os, { base, showMs = 10000, empty = 'No videos yet.' }) {
   const app = root.closest('.app');
@@ -53,8 +52,10 @@ export function mountLoops(root, os, { base, showMs = 10000, empty = 'No videos 
 
   function place(glide) {
     slots.forEach((el, k) => {
-      el.style.transition = glide ? `transform ${SLIDE_MS}ms cubic-bezier(.22, 1, .36, 1)` : 'none';
-      el.style.transform = `translateX(${(k - 1) * SIZE + offset}px)`;
+      const x = (k - 1) * PITCH + offset;
+      el.style.transition = glide ? `transform ${SLIDE_MS}ms ${SLIDE_EASE}, opacity ${SLIDE_MS}ms linear` : 'none';
+      el.style.transform = `translateX(${x}px)`;
+      el.style.opacity = x ? slideDim(x) : '';   // dark at the sides, full in the middle
     });
   }
 
@@ -112,7 +113,7 @@ export function mountLoops(root, os, { base, showMs = 10000, empty = 'No videos 
 
   // Glide to the next video (dir 1), the one before (-1), or back where it was (0).
   function slide(dir) {
-    offset = -dir * SIZE;
+    offset = -dir * PITCH;
     place(true);
     if (dir) sliding = { dir, timer: setTimeout(land, SLIDE_MS + 20) };
   }

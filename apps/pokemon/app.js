@@ -182,7 +182,7 @@ async function picture(blob) {
   return img;
 }
 
-import { nav } from '../lib/nav.js';
+import { nav, trail } from '../lib/nav.js';
 
 export default {
   id: 'pokemon',
@@ -198,7 +198,10 @@ export default {
     const track = el('div', 'pk-bar');   // a rounded track at the very bottom...
     const bar = el('i');                 // ...filled over the 30 s an entry is held
     track.append(bar);
-    root.append(cards[0].card, cards[1].card, track, note, blank);
+    // The page that slides when stepping (lib/nav.js): the two cards and the bar.
+    const page = el('div', 'pk-page');
+    page.append(cards[0].card, cards[1].card, track);
+    root.append(page, note, blank);
     // Which ones are drawn from: the original 151, or all of them. A long press swaps.
     let set = os.store.get('set', 'all') === 'first' ? 'first' : 'all';
     const anyId = () => 1 + Math.floor(Math.random() * (set === 'first' ? FIRST : COUNT));
@@ -256,11 +259,6 @@ export default {
       return res;
     }
 
-    // The entries seen, in order, and which of them is showing: a tap on the left goes back
-    // through them, a tap on the right comes forward again and then on to new ones.
-    const seen = [];
-    let place = -1;
-
     // One entry and its picture, fetched: { entry, src, blob }.
     async function fetchOne(id, signal) {
       const entry = slim(await (await get(API + id, signal)).json());
@@ -269,27 +267,20 @@ export default {
       return { entry, src, blob };
     }
 
-    // The next two new ones are fetched ahead while one is showing, so going on is at once.
-    // Only while the app is open; what was not finished when it closes is dropped.
-    const AHEAD = 2;
-    let ahead = [];          // [{ id, ready: a promise of fetchOne's answer, or of null if it failed }]
-    let aheadCtl = null;
-    function fillAhead() {
-      if (!open) return;
-      aheadCtl ||= new AbortController();
-      while (ahead.length < AHEAD) {
+    // The entries seen, in order (their ids), with the way back through them; and the next
+    // two new ones, fetched ahead while one is showing so that going on is at once
+    // (lib/nav.js). Only while the app is open; what was not finished when it closes is dropped.
+    const seen = trail({
+      ahead: 2,
+      max: 200,
+      async next(signal) {
         let id;
-        do { id = anyId(); } while (id === showing()?.id || ahead.some((a) => a.id === id));
-        const item = { id, done: false, ready: null };
-        item.ready = fetchOne(id, aheadCtl.signal).then((got) => { item.done = true; return got; }, () => null);
-        ahead.push(item);
-      }
-    }
-    function dropAhead() {
-      aheadCtl?.abort();
-      aheadCtl = null;
-      ahead = ahead.filter((a) => a.done);   // keep what is already in hand
-    }
+        do { id = anyId(); } while (id === showing()?.id || seen.ready.some((item) => item.id === id));
+        return { id, got: await fetchOne(id, signal) };
+      },
+    });
+    const fillAhead = () => { if (open) seen.fill(); };
+    const dropAhead = () => seen.drop();   // what is already in hand is kept
 
     // The next entry (by = 1: a new random one once past the last seen) or the one before
     // (by = -1): one JSON request and its one image (already in hand if it was fetched
@@ -297,7 +288,7 @@ export default {
     async function advance(by = 1) {
       if (typeof by !== 'number') by = 1;   // called by the timer
       if (busy || !open) return;
-      if (by < 0 && place < 1) return;      // nothing before the first
+      if (by < 0 && !seen.canBack) return;  // nothing before the first
       busy = true;
       const mine = ++run;
       stop();
@@ -307,25 +298,25 @@ export default {
       const { signal } = ctl;
       const giveUp = setTimeout(() => ctl?.abort(), TIMEOUT);
       try {
-        let id = seen[place + by];
-        const fresh = id == null;
+        // One already seen is fetched again by its id (its picture was let go); a new one
+        // is the one fetched ahead, or still on its way, or fetched now.
+        const known = seen.step(by);
+        const fresh = !known;
         let got = null;
-        if (fresh && ahead.length) {
-          // one fetched ahead (or still on its way: wait for it, but no longer than a request may take)
-          const item = ahead.shift();
-          got = await Promise.race([item.ready, new Promise((done) => signal.addEventListener('abort', () => done(null)))]);
-          if (got) id = item.id;
-        }
-        if (!got) {
-          if (fresh) do { id = anyId(); } while (id === showing()?.id);
-          got = await fetchOne(id, signal);
+        if (known) {
+          seen.step(-by);   // not there yet: only once it is on show (below)
+          got = await fetchOne(known.id, signal);
+        } else {
+          const item = await seen.take(signal);
+          if (!item) throw new Error('no entry');
+          got = item.got;
         }
         const { entry, src, blob } = got;
         const img = blob ? await picture(blob) : null;
         if (mine !== run || !open) { if (img) URL.revokeObjectURL(img.src); return; }
         swap(entry, img, !entry.art);
-        if (fresh) { seen.length = place + 1; seen.push(id); if (seen.length > 200) seen.shift(); place = seen.length - 1; }
-        else place += by;
+        if (fresh) seen.add({ id: entry.id });
+        else seen.step(by);
         shownAt = Date.now();
         os.store.set('entry', { ...entry, at: shownAt });
         if (blob) keepImage(src, blob);
@@ -349,7 +340,9 @@ export default {
     // ---- one finger (lib/nav.js): a tap on either half or a sideways swipe steps (to the
     // right is back, as if pulling the last one into view); a long press swaps the set ----
     const touches = nav(root, os, {
-      can: (dir) => !!showing() && (dir > 0 || place > 0),
+      slide: page,
+      can: (dir) => !!showing() && (dir > 0 || seen.canBack),
+      tap() { if (!showing()) advance(1); },   // "Tap to try again"
       go: (dir) => advance(dir < 0 && showing() ? -1 : 1),
       hold: swapSet,
     });
@@ -361,10 +354,8 @@ export default {
       clearTimeout(badgeOff);
       badgeOff = setTimeout(() => badge.classList.remove('on'), 1400);
       // What was fetched ahead and what lay ahead in the history belong to the other set.
-      aheadCtl?.abort();
-      aheadCtl = null;
-      ahead = [];
-      seen.length = Math.max(0, place + 1);
+      seen.drop(true);
+      seen.cut();
       advance(1);
     }
 
@@ -381,8 +372,7 @@ export default {
           const img = blob ? await picture(blob) : null;
           if (showing() || open) { if (img) URL.revokeObjectURL(img.src); return; }
           swap(entry, img, !entry.art);
-          seen.push(id);
-          place = seen.length - 1;
+          seen.add({ id });
           shownAt = Date.now();
           os.store.set('entry', { ...entry, at: shownAt });
           if (blob) keepImage(src, blob);
@@ -399,8 +389,7 @@ export default {
       shownAt = kept.at || 0;
       fill(cards[0], kept);
       cards[0].card.classList.add('on');
-      seen.push(kept.id);
-      place = 0;
+      seen.add({ id: kept.id });
     } else {
       setBlank('Pok\u00e9mon');
       // Nothing kept (a first start, or the first after a reboot): fetch one now, closed, so
@@ -419,8 +408,7 @@ export default {
         if (open || cards[front] !== cards[0] || cards[0].entry !== kept) return;
         cards[0].entry = null;
         cards[0].card.classList.remove('on');
-        seen.length = 0;
-        place = -1;
+        seen.clear();
         setBlank('Pok\u00e9mon');
         return firstOne();
       }

@@ -11,3 +11,6 @@
   pointer-events: none;
 }
 .sl-seal:not([src]) { visibility: hidden; }
+
+/* The page that slides when stepping to another (lib/nav.js). */
+.sl-page { position: absolute; inset: 0; background: #000; }

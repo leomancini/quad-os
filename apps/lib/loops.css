@@ -2,7 +2,8 @@
 /* The video takes the whole panel. */
 .app.lp-app { background: #000; padding-top: 0; }
 .app.lp-app .app-body { height: 720px; touch-action: none; }
-/* Three videos in a row, a panel apart; loops.js slides them with the finger. */
+/* Three videos in a row, a panel and a gap apart (lib/nav.js); loops.js slides them with the
+   finger. Their corners are the window's own, so they show only while the row is moving. */
 .lp-track { position: absolute; inset: 0; overflow: hidden; }
 .lp-video {
   position: absolute;
@@ -12,6 +13,7 @@
   height: 720px;
   object-fit: cover;
   background: #000;
+  border-radius: calc(var(--corner) + var(--edge));
   will-change: transform;
   pointer-events: none;
 }

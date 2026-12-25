@@ -1,6 +1,6 @@
 // Cameras: Live World Cameras (live-world-cameras.leo.gd) for the square. One camera fills
-// the panel, with nothing written over it; drag sideways for the next one, tap for the grid
-// of views.
+// the panel, with nothing written over it; drag sideways (or tap a side) for the next one,
+// hold for the grid of views.
 //
 // Where the pictures come from (the same places the site gets them; there is no server of
 // its own in between, and nothing needs a key):
@@ -19,11 +19,10 @@
 // loaded, polled or played while the app is closed.
 import SNAPSHOT from './list.js';
 import { ORDER, NAMES, EMOJI, zoneOf } from './places.js';
-import { nav } from '../lib/nav.js';
+import { nav, PITCH, SLIDE_MS, SLIDE_EASE, slideDim } from '../lib/nav.js';
 import { emojiEl } from '../lib/emoji.js?3';   // ?2: past copies of the old file that browsers kept
 
 const SIZE = 720;
-const SLIDE_MS = 280;
 const SETTLE_MS = 700;       // a camera is looked at this long before anything live is asked of it
 const STILL_MS = 2000;       // NYC DOT stills change about every 2 s (the site polls at 2 s too)
 const POSTER_MS = 300000;    // YouTube serves a stream's still with max-age=300
@@ -158,8 +157,10 @@ export default {
 
     function place(glide) {
       cards.forEach((c, k) => {
-        c.el.style.transition = glide ? `transform ${SLIDE_MS}ms cubic-bezier(.22, 1, .36, 1)` : 'none';
-        c.el.style.transform = `translate3d(${(k - 1) * SIZE + offset}px, 0, 0)`;
+        const x = (k - 1) * PITCH + offset;
+        c.el.style.transition = glide ? `transform ${SLIDE_MS}ms ${SLIDE_EASE}, opacity ${SLIDE_MS}ms linear` : 'none';
+        c.el.style.transform = `translate3d(${x}px, 0, 0)`;
+        c.el.style.opacity = x ? slideDim(x) : '';   // dark at the sides, full in the middle
       });
     }
 
@@ -408,7 +409,7 @@ export default {
     // ---- moving along the row ----
     // Glide to the next camera (dir 1), the one before (-1), or back where it was (0).
     function slide(dir) {
-      offset = -dir * SIZE;
+      offset = -dir * PITCH;
       place(true);
       if (dir) sliding = { dir, timer: setTimeout(land, SLIDE_MS + 20) };
     }
@@ -439,7 +440,7 @@ export default {
 
     // ---- the list of views ----
     // A tap brings up every view as a grid over the whole square; a tap on one goes there.
-    let lines = os.store.get('lines', true) !== false;   // the scan lines, which a long press turns off and on
+    let lines = os.store.get('lines', true) !== false;   // the scan lines, which a tap on the middle turns off and on
     root.classList.toggle('cm-plain', !lines);
     let cols = 4;
     let resting = false;   // opened on the grid, with nothing started behind it
@@ -481,13 +482,18 @@ export default {
     }
 
     // ---- the finger ----
-    // The finger (lib/nav.js). The row follows a sideways drag; a tap brings up the grid of
-    // views (and on the grid, picks one); held still on a camera, the scan lines go off, or
-    // come back.
+    // The finger (lib/nav.js). The row follows a sideways drag, and a tap on the left or
+    // right quarter steps the same way; held still on a camera, the grid of views comes back
+    // (a tap on the grid picks one). A tap on the middle of a camera turns the scan lines
+    // off, or on again.
     const onIndex = () => index.classList.contains('on');
     nav(root, os, {
-      sides: false,
+      rgb: '255, 255, 255',
+      strength: 0.14,
       capture: true,
+      side: (p) => (onIndex() ? 0 : p.x < SIZE / 4 ? -1 : p.x > SIZE * 3 / 4 ? 1 : 0),
+      can: () => cams[at]?.of > 1,
+      go(dir) { if (cams[at]?.of > 1) slide(dir); },
       down(e, p) {
         land();   // a touch during a glide finishes it at once
         if (onIndex()) press(cellAt(p.x, p.y));
@@ -496,13 +502,14 @@ export default {
       up: () => press(-1),
       tap(p) {
         if (!cams.length) return;
-        if (onIndex()) tapIndex(p.x, p.y); else showIndex(true, true);
-      },
-      hold() {
-        if (onIndex()) return false;
+        if (onIndex()) return tapIndex(p.x, p.y);
         lines = !lines;
         os.store.set('lines', lines);
         root.classList.toggle('cm-plain', !lines);
+      },
+      hold() {
+        if (onIndex() || !cams.length) return false;
+        showIndex(true, true);
       },
       drag: {
         start: () => !onIndex() && cams[at]?.of > 1,

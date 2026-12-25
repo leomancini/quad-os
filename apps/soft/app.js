@@ -1,6 +1,6 @@
 // Soft: the Soft board's sixteen visualizations (github: soft-electronics-002), with its
 // controller app's controls, made for the square. One pattern at a time, filling the square; a sideways swipe slides to the next or the one before, as in the
-// controller app's carousel, round and round, and so does a tap on its left or right third.
+// controller app's carousel, round and round, and so does a tap on its left or right quarter.
 // A tap on the middle brings up the controls
 // under it: the row of cards steps back to square previews, the live one in the middle with
 // its neighbours showing at either side, still swiped the same way, over the name and the
@@ -228,8 +228,8 @@ export default {
       dirty = true;
       kick();
     }
-    // The finger (lib/nav.js). Full screen, a tap on the left or right third steps to the
-    // pattern that way and the middle third brings up the controls; with the controls up, a
+    // The finger (lib/nav.js). Full screen, a tap on the left or right quarter steps to the
+    // pattern that way and the middle half brings up the controls; with the controls up, a
     // tap on the card showing at either side slides to it and one on the middle card puts
     // them away. A sideways drag takes the row with it either way.
     const touches = nav(el, os, {
@@ -238,7 +238,7 @@ export default {
         press = { dir: 0 };
       },
       up: rest,
-      side: (p) => (controlsUp() ? (p.x < 145 ? -1 : p.x > 575 ? 1 : 0) : p.x < 240 ? -1 : p.x > 480 ? 1 : 0),
+      side: (p) => (controlsUp() ? (p.x < 145 ? -1 : p.x > 575 ? 1 : 0) : p.x < 180 ? -1 : p.x > 540 ? 1 : 0),
       can: () => !controlsUp(),   // the shade is for the full-screen picture only
       go(dir) {
         if (settling) return;

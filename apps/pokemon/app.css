@@ -195,3 +195,6 @@
 }
 .pk-set.on { opacity: 1; transition-duration: .08s; }
 .shot .pk-set { display: none; }
+
+/* The page that slides when stepping to another (lib/nav.js). */
+.pk-page { position: absolute; inset: 0; background: #000; }
