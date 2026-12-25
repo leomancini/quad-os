@@ -51,4 +51,6 @@ html.simulator .st-acts { grid-template-columns: 1fr; }
   text-transform: uppercase;
   text-align: center;
 }
+.st-reset { grid-column: 1 / -1; }   /* across the top of the two */
+.st-reset.sure { background: var(--text); color: #000; }
 .st-btn:active { background: #4a4a4a; }

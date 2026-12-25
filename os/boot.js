@@ -2,6 +2,7 @@
 import { apps, register, open, home, startShell } from './shell.js';
 import { startClock } from './clock.js';
 import { startPower } from './power.js';
+import { forget } from './store.js';
 import layout from '../apps/apps.js';
 
 const appIds = [...new Set(layout.flatMap((entry) => (typeof entry === 'string' ? [entry] : [])))];
@@ -33,9 +34,7 @@ try {
   // plain web host, with no backlight, no rotation and no emoji pictures to ask after.
   if (!boot) globalThis.QuadNoPanel = true;
   if (boot && boot !== localStorage.getItem('quad.boot')) {
-    Object.keys(localStorage)
-      .filter((k) => k.startsWith('quad:') || k.startsWith('quad.shot.'))
-      .forEach((k) => localStorage.removeItem(k));
+    forget();
     localStorage.setItem('quad.boot', boot);
   }
 } catch { /* no answer: carry on with what is kept */ }

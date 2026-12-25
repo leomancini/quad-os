@@ -24,16 +24,20 @@ ssh "$HOST" '
   if [ -d ~/Desktop ]; then
     cp ~/quad-os/deploy/quad-os.desktop ~/Desktop/quad-os.desktop
     chmod +x ~/Desktop/quad-os.desktop
-    mkdir -p ~/.config/libfm
     # quick_exec: run it without asking what to do with it; single_click: one tap opens it.
-    touch ~/.config/libfm/libfm.conf
-    grep -q "^\\[config\\]" ~/.config/libfm/libfm.conf || printf "[config]\\n" >> ~/.config/libfm/libfm.conf
-    for key in quick_exec single_click; do
-      if grep -q "^$key=" ~/.config/libfm/libfm.conf; then
-        sed -i "s/^$key=.*/$key=1/" ~/.config/libfm/libfm.conf
-      else
-        sed -i "s/^\\[config\\]/[config]\\n$key=1/" ~/.config/libfm/libfm.conf
-      fi
+    # Both files: the desktop (pcmanfm) reads its own after libfm's, and the system's copy of
+    # that says single_click=0, so without a copy of ours a tap only selects the icon.
+    for conf in ~/.config/libfm/libfm.conf ~/.config/pcmanfm/default/pcmanfm.conf; do
+      mkdir -p "$(dirname "$conf")"
+      touch "$conf"
+      grep -q "^\\[config\\]" "$conf" || printf "[config]\\n" >> "$conf"
+      for key in quick_exec single_click; do
+        if grep -q "^$key=" "$conf"; then
+          sed -i "s/^$key=.*/$key=1/" "$conf"
+        else
+          sed -i "s/^\\[config\\]/[config]\\n$key=1/" "$conf"
+        fi
+      done
     done
   fi
   # If the panel is showing Quad OS, start its browser again so it runs the new code.

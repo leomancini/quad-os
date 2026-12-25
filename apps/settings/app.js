@@ -1,8 +1,9 @@
 // Settings: square the picture up with the enclosure, turn it a quarter at a time, choose how
 // apps are stepped through (swiping, tapping a side, or both: lib/nav.js), have Cameras draw
-// its scan lines or not, quit to the Pi's desktop, and turn the screen off.
+// its scan lines or not, start every app afresh (Reset: the same as after a restart of the
+// Pi), quit to the Pi's desktop, and turn the screen off.
 import { navMode } from '../lib/nav.js';
-import { store } from '../../os/store.js';
+import { store, forget } from '../../os/store.js';
 
 const cameras = store('cameras');   // the Cameras app's own keys: it reads `lines` when it opens
 
@@ -33,6 +34,7 @@ export default {
            <output class="st-mode st-scan"></output>
          </button>
          <div class="st-acts">
+           <button class="st-btn st-reset">Reset</button>
            <button class="st-btn st-quit">Quit Quad OS</button>
            <button class="st-btn st-off">Turn off screen</button>
          </div>
@@ -63,7 +65,23 @@ export default {
     // Closes the browser, leaving the Pi's desktop; the Quad OS icon there starts it again.
     root.querySelector('.st-quit').addEventListener('click', () => { fetch('/kiosk/quit', { method: 'POST' }).catch(() => {}); });
     root.querySelector('.st-off').addEventListener('click', () => os.sleep());
+    // Reset: every app forgets what it kept and the OS loads again, as after a restart of the
+    // Pi. It asks once (a second tap within a few seconds), since there is no way back.
+    const reset = root.querySelector('.st-reset');
+    let sure = 0;
+    const unsure = () => { clearTimeout(sure); sure = 0; reset.textContent = 'Reset'; reset.classList.remove('sure'); };
+    reset.addEventListener('click', () => {
+      if (!sure) {
+        reset.textContent = 'Tap again to reset';
+        reset.classList.add('sure');
+        sure = setTimeout(unsure, 4000);
+        return;
+      }
+      forget();
+      location.hash = '';   // not straight back into an app a link opened
+      location.reload();
+    });
     show();
-    return { show };
+    return { show, hide: unsure };
   },
 };
