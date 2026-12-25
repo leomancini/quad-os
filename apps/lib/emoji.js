@@ -12,14 +12,22 @@ const BASE = new URL('./emoji/img/', import.meta.url);
 export const emojiKey = (s) => [...s].map((c) => c.codePointAt(0)).filter((cp) => cp !== 0xFE0F).map((cp) => cp.toString(16)).join('-');
 export const emojiUrl = (s) => new URL(`${emojiKey(s)}.webp`, BASE).href;
 
-// Once one picture has failed to load there are none here: text from then on.
-let pictures = true;
+// Whether there are pictures here is found out once, before any app is made, by asking for
+// one. (Not left to each picture failing: the home screen's copy of an app is made of copies
+// of its elements, and a copied <img> that fails later has nobody to turn it into text.)
+let pictures = await new Promise((done) => {
+  const probe = new Image();
+  probe.onload = () => done(true);
+  probe.onerror = () => done(false);
+  setTimeout(() => done(false), 4000);
+  probe.src = emojiUrl('😀');
+});
 const text = (s) => Object.assign(document.createElement('span'), { className: 'emoji', textContent: s });
 export function emojiEl(s, alt = '') {
   if (!pictures) return text(s);
   const img = new Image();
   img.alt = alt;
-  img.onerror = () => { pictures = false; img.replaceWith(text(s)); };
+  img.onerror = () => img.replaceWith(text(s));   // this one emoji has no picture
   img.src = emojiUrl(s);
   return img;
 }

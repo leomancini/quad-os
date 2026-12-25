@@ -5,7 +5,7 @@
 // flip, 700 ms to look at a miss, 400 ms before a pair fades) are the original's. The
 // frame around it is apps/lib/puzzles.js.
 import { mountPuzzle, taps } from '../lib/puzzles.js';
-import { emojiEl } from '../lib/emoji.js?2';   // ?2: past copies of the old file that browsers kept
+import { emojiEl } from '../lib/emoji.js?3';   // ?2: past copies of the old file that browsers kept
 
 
 const EMOJI_SETS = [

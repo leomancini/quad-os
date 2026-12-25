@@ -19,7 +19,7 @@
 // loaded, polled or played while the app is closed.
 import SNAPSHOT from './list.js';
 import { ORDER, NAMES, EMOJI, zoneOf } from './places.js';
-import { emojiEl } from '../lib/emoji.js?2';   // ?2: past copies of the old file that browsers kept
+import { emojiEl } from '../lib/emoji.js?3';   // ?2: past copies of the old file that browsers kept
 
 const SIZE = 720;
 const SLIDE_MS = 280;
