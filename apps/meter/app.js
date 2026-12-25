@@ -126,21 +126,22 @@ export default {
       waiting = 0;
       el.classList.remove('mt-busy');
     }
-    // One reading on (by = 1) or back (by = -1).
+    // One reading on (by = 1) or back (by = -1): through the ones seen, and past either end of
+    // them to a new one.
     async function go(by = 1) {
       if (!os.isOpen()) return;
-      const known = seen.step(by);   // back, or on through ones already seen
+      const known = seen.step(by);   // back, or on, through ones already seen
+      const keep = (r) => (by < 0 ? seen.prepend(r) : seen.add(r));
       if (known) {
         settle();
         put(known);
         return rearm();
       }
-      if (by < 0) return;
-      if (seen.inHand) {               // the one fetched ahead: at once
+      if (seen.spare) {                // the one fetched ahead: at once
         const got = await seen.take();
         if (got) {
           settle();
-          put(seen.add(got));
+          put(keep(got));
           fillSpare();
           return rearm();
         }
@@ -161,7 +162,7 @@ export default {
       if (early > 0) await new Promise((done) => setTimeout(done, early));
       if (waiting !== mine) return;    // closed, or stepped back, meanwhile
       settle();
-      if (got) put(seen.add(got));
+      if (got) put(keep(got));
       else { failed = true; draw(); }
       fillSpare();
       rearm();
@@ -174,12 +175,11 @@ export default {
     }
 
     // A tap on the right half (or a swipe to the left) goes on to another reading, the other
-    // way back to the last (lib/nav.js; no shade on the left when there is nothing to go back to).
+    // way back to the last, or past the first to another new one (lib/nav.js).
     nav(el, os, {
       rgb: '255, 255, 255',
       strength: 0.14,
       slide: el.firstElementChild,   // the page that slides
-      can: (dir) => dir > 0 || seen.canBack,
       go(dir) {
         if (performance.now() - asked < AGAIN) return;
         asked = performance.now();

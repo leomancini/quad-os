@@ -146,7 +146,9 @@ function pages(page, go, can) {
         const want = dx < 0 ? 1 : dx > 0 ? -1 : cur;
         if (!want) return;
         if (cur && cur !== want) undo();
-        if (can?.(want) === false) { x = dx / 4; put(page, x, false); return; }   // nothing that way: it gives a little
+        // Nothing that way: it gives a little. (Asked only before the row is made: once the page
+        // coming in has been filled, the app is already there, and may well say there is no further.)
+        if (!cur && can?.(want) === false) { x = dx / 4; put(page, x, false); return; }
         x = dx;
         if (!cur) begin(want, x);
         put(ghost, x, false);
@@ -323,10 +325,12 @@ export function nav(host, os, opts = {}) {
 //   });
 //   seen.fill()            fetch ahead now, up to `ahead` (an app does this while it is open)
 //   seen.inHand            going on would be at once: there is one after this, or one ready
+//   seen.spare             a new one is ready (whichever end it is wanted at)
 //   await seen.take(sig)   the next new one: the one fetched ahead, or fetched now. null if it
 //                          failed or `sig` aborted. It is not yet in the history:
 //   seen.add(item)         put it after the last and make it the one on show
-//   seen.prepend(item)     put it before the first, likewise
+//   seen.prepend(item)     put it before the first, likewise: going back from the first is a
+//                          new one too, so every app goes on for ever both ways
 //   seen.step(dir)         move to the one before (-1) or after (1) in the history: the item,
 //                          or undefined if there is none that way (nothing moves)
 //   seen.now, seen.canBack, seen.ready (the items in hand ahead)
@@ -357,6 +361,7 @@ export function trail({ next, ahead: want = 1, max = 100 }) {
     get now() { return past[place]; },
     get canBack() { return place > 0; },
     get inHand() { return place < past.length - 1 || !!queue[0]?.done; },
+    get spare() { return !!queue[0]?.done; },
     get ready() { return queue.filter((q) => q.done).map((q) => q.item); },
     async take(signal) {
       let item = null;

@@ -290,7 +290,6 @@ export default {
     async function advance(by = 1, clear = false) {
       if (typeof by !== 'number') by = 1;   // called by the timer
       if (busy || !open) return;
-      if (by < 0 && !seen.canBack) return;  // nothing before the first
       busy = true;
       const mine = ++run;
       stop();
@@ -318,7 +317,8 @@ export default {
         const img = blob ? await picture(blob) : null;
         if (mine !== run || !open) { if (img) URL.revokeObjectURL(img.src); return; }
         swap(entry, img, !entry.art);
-        if (fresh) seen.add({ id: entry.id });
+        if (fresh && by < 0) seen.prepend({ id: entry.id });   // back from the first: a new one there too
+        else if (fresh) seen.add({ id: entry.id });
         else seen.step(by);
         shownAt = Date.now();
         os.store.set('entry', { ...entry, at: shownAt });
@@ -345,7 +345,7 @@ export default {
     // right is back, as if pulling the last one into view); a long press swaps the set ----
     const touches = nav(root, os, {
       slide: page,
-      can: (dir) => !!showing() && (dir > 0 || seen.canBack),
+      can: () => !!showing(),
       tap() { if (!showing()) advance(1); },   // "Tap to try again"
       go: (dir, instant) => advance(dir < 0 && showing() ? -1 : 1, !instant),
       hold: swapSet,
