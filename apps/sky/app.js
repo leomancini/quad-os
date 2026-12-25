@@ -19,13 +19,11 @@
 const API = 'https://nyc-sky-colors.fcc.lol/api';
 const DIRS = ['west', 'north-west', 'north-east', 'east'];
 const SLOT = 7.5;              // px for a quarter of an hour: 96 of them across the panel
-const STRIP_TOP = 656;         // the day strip is the bottom 64 px
+const STRIP_TOP = 588;         // the day strip is 108 px tall (two thirds of a colour's width), 24 px above the bottom edge
 const QUARTER = 15 * 60 * 1000;
 const KEEP_DAYS = 3;           // days kept in os.store
 const DATES_FRESH = 12 * 3600 * 1000;
 const FIRST_DAY = '2025-09-29';
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 
 const nyDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' });
 const today = () => nyDay.format(new Date());
@@ -62,15 +60,15 @@ function lightness(colors) {
 
 function clock(t) {
   const h = Number(t.slice(0, 2));
-  return [`${h % 12 || 12}:${t.slice(3)}`, h < 12 ? 'AM' : 'PM'];
+  // always five characters, so the line does not shift as the hour gains a digit
+  return [`${h % 12 || 12}:${t.slice(3)}`.padStart(5, '\u2007'), h < 12 ? 'AM' : 'PM'];
 }
+// A day as "December 23, 2026". It is at the left of its row and the time at the right, so
+// its changing length moves nothing else.
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 function dayName(d) {
-  const now = today();
-  if (d === now) return 'TODAY';
-  if (d === shift(now, -1)) return 'YESTERDAY';
   const [y, m, day] = d.split('-').map(Number);
-  const name = `${WEEKDAYS[new Date(Date.UTC(y, m - 1, day)).getUTCDay()]} ${day} ${MONTHS[m - 1]}`;
-  return y === Number(now.slice(0, 4)) ? name : `${name} ${y}`;
+  return `${MONTH_NAMES[m - 1].toUpperCase()} ${day}, ${y}`;
 }
 
 export default {
@@ -83,14 +81,13 @@ export default {
     // Everything written on the sky is there twice, once in black and once in white; which
     // one shows depends on how light the sky is, and the change is a cross-fade.
     const words =
-      `<div class="sky-dirs">${DIRS.map((d) => `<span>${d.toUpperCase()}</span>`).join('')}</div>
+      `<div class="sky-dirs">${['W', 'NW', 'NE', 'E'].map((d) => `<span>${d}</span>`).join('')}</div>
        <div class="sky-mid">
          <div class="sky-time"><b data-k="time"></b><small data-k="half"></small></div>
          <div class="sky-day" data-k="day"></div>
          <div class="sky-note" data-k="note"></div>
        </div>
-       <div class="sky-hex">${DIRS.map((_, i) => `<span data-k="hex${i}"></span>`).join('')}</div>
-       <div class="sky-mark"></div>`;
+       <div class="sky-hex">${DIRS.map((_, i) => `<span data-k="hex${i}"></span>`).join('')}</div>`;
     root.innerHTML =
       `<div class="sky">
          <div class="sky-bands sky-back">${band}</div>
@@ -205,7 +202,7 @@ export default {
       say('time', time);
       say('half', half);
       say('day', dayName(s.d));
-      say('note', live ? (offline ? 'NEW YORK \u00b7 OFFLINE, LAST SEEN' : 'NEW YORK \u00b7 NOW') : 'TAP FOR NOW');
+      say('note', live && offline ? 'OFFLINE' : '');
       s.c.forEach((c, i) => say(`hex${i}`, c.toUpperCase()));
       drawStrip();
     }

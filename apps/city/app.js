@@ -5,21 +5,27 @@
 // player: it reads story/c<N>.json and pix/<id>.webp (tools/build-assets.mjs makes both
 // from the original's levels/ folder) and needs no network and no key.
 //
-// What is different from the phone version: there is no cursor and no Go button. The three
-// options are three buttons beside the picture and a tap takes one. BACK undoes a step,
-// NEW starts again as somebody else, and the place you were is kept between runs.
+// As on the phone, a white card under the picture holds the scene and what to do; but one
+// thing at a time, in big letters. The arrows either side of the card step through them
+// (round and round; they are dim when there is only one) and a tap on the card takes the
+// one showing. The place you were is kept between runs.
 
 const PIX = new URL('./pix/', import.meta.url);
 const STORY = new URL('./story/', import.meta.url);
 
-// The card holds four lines of 37 letters; an option button four lines of 13.
-const SCENE_COLS = 37, SCENE_LINES = 4, OPT_COLS = 13, OPT_LINES = 4;
+// The card holds five lines of 25 letters: four of scene and, set apart at the bottom, the
+// option. At this width every level has a wording that fits whatever fills its slots (one
+// in ten, the five-line ones, are passed over), no ride or welcome line is longer, and the
+// longest option is 23 letters.
+const SCENE_COLS = 25, SCENE_LINES = 4, OPT_COLS = 23;
+const TAP_SLOP = 14;        // px a finger may travel and still be a tap (the shell's swipe takes over past it)
+const PRESS_MIN_MS = 120;   // a key stays down at least this long, so a quick tap shows
 const TYPE_MS = 28;         // a letter
 const TICK_MS = 230;        // a character of a ride's countdown
 const FADE_STEPS = 8, FADE_STEP_MS = 45, FADE_NOISE = 0.55;
 const GLOW_PERIOD = 1800, GLOW_STEP_MS = 60;
 const CELLS = 128;          // the dither's grid: 4 px cells over the 512 px picture
-const KEEP_PICTURES = 10, KEEP_HISTORY = 60;
+const KEEP_PICTURES = 10;
 
 const BAYER = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22,
   3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21];
@@ -52,32 +58,43 @@ export default {
         <canvas class="pc-pic" width="512" height="512"></canvas>
         <canvas class="pc-fade" width="${CELLS}" height="${CELLS}"></canvas>
       </div>
-      <div class="pc-side">
-        <button class="pc-opt wait" type="button"></button>
-        <button class="pc-opt wait" type="button"></button>
-        <button class="pc-opt wait" type="button"></button>
-        <div class="pc-row">
-          <button class="pc-back none" type="button">Back</button>
-          <button class="pc-new" type="button">New</button>
-        </div>
-      </div>
-      <div class="pc-card"><p class="pc-scene"></p></div>`;
+      <button class="pc-key pc-prev" type="button" aria-label="Previous option">
+        <svg width="21" height="39" viewBox="0 0 7 13" aria-hidden="true">
+          <rect x="0" y="6" width="1" height="1"/><rect x="1" y="5" width="1" height="3"/><rect x="2" y="4" width="1" height="5"/>
+          <rect x="3" y="3" width="1" height="7"/><rect x="4" y="2" width="1" height="9"/><rect x="5" y="1" width="1" height="11"/>
+          <rect x="6" y="0" width="1" height="13"/>
+        </svg>
+      </button>
+      <button class="pc-key pc-next" type="button" aria-label="Next option">
+        <svg width="21" height="39" viewBox="0 0 7 13" aria-hidden="true">
+          <rect x="0" y="0" width="1" height="13"/><rect x="1" y="1" width="1" height="11"/><rect x="2" y="2" width="1" height="9"/>
+          <rect x="3" y="3" width="1" height="7"/><rect x="4" y="4" width="1" height="5"/><rect x="5" y="5" width="1" height="3"/>
+          <rect x="6" y="6" width="1" height="1"/>
+        </svg>
+      </button>
+      <div class="pc-card">
+        <p class="pc-scene"></p>
+        <div class="pc-option empty"><span class="pc-label"></span></div>
+      </div>`;
     const pic = root.querySelector('.pc-pic').getContext('2d', { alpha: false });
     const fade = root.querySelector('.pc-fade').getContext('2d');
     const sceneEl = root.querySelector('.pc-scene');
-    const optEls = [...root.querySelectorAll('.pc-opt')];
-    const backEl = root.querySelector('.pc-back');
-    const newEl = root.querySelector('.pc-new');
+    const cardEl = root.querySelector('.pc-card');
+    const optionEl = root.querySelector('.pc-option');
+    const labelEl = root.querySelector('.pc-label');
+    const prevEl = root.querySelector('.pc-prev');
+    const nextEl = root.querySelector('.pc-next');
     pic.fillStyle = '#0d1330';
     pic.fillRect(0, 0, 512, 512);
 
     // ---- where the player is (kept between runs) ----
     // id: the level; n: how many levels into this story; slots: this story's quest, friend
-    // and tune; hist: the levels before this one; v: which wording was shown; greet: it was
-    // the welcome; text: what the card and buttons said, so the app can be drawn at boot
-    // without reading the story; seen: the level has been presented once.
+    // and tune; v: which wording was shown; greet: it was the welcome; text: what the card
+    // said, so the app can be drawn at boot without reading the story; seen: the level has
+    // been presented once.
     let state = os.store.get('state', null);
     if (!state || typeof state.id !== 'string' || !/^c\d+-d\d+((-[0-2]){0,2}|-t\d+)$/.test(state.id)) state = null;
+    if (state) delete state.hist;   // from when there was a BACK button
     const save = () => os.store.set('state', state);
 
     let index = null;         // story/index.json
@@ -87,6 +104,8 @@ export default {
     let gen = 0;              // goes up whenever what is on screen is abandoned
     let shown = null;         // id of the picture on the canvas
     let actions = [];
+    let labels = [];          // what the options say
+    let selected = 0;         // the one showing
     let sinceSlot = 9;
 
     // ---- timers: every one is tracked, and hide() clears them all ----
@@ -198,7 +217,7 @@ export default {
     }
 
     // ---- text: every letter is in the page from the start, only hidden, so lines never
-    // re-wrap; then the scene and each option type themselves out ----
+    // re-wrap; then the scene and the first option (a letter at a time) type themselves out ----
     let typing = 0;
     let untyped = [];
     function finishTyping() {
@@ -208,7 +227,6 @@ export default {
       untyped = [];
       // A ride's countdown keeps its own time (the letters marked "tick").
       for (const el of root.querySelectorAll('.h:not(.tick)')) el.classList.remove('h');
-      for (const el of optEls) if (el.firstChild) el.classList.remove('wait');
       return true;
     }
     function typeInto(el, text) {
@@ -221,10 +239,6 @@ export default {
       el.replaceChildren(...letters);
       untyped.push(...letters);
     }
-    function reveal(el) {
-      if (el.tagName === 'BUTTON') el.classList.remove('wait');
-      else el.classList.remove('h');
-    }
     function setScene(text, typed, loading = false) {
       finishTyping();
       sceneEl.classList.toggle('blink', loading);
@@ -232,41 +246,44 @@ export default {
       typeInto(sceneEl, text);
       typing = setInterval(() => {
         // Spaces take no time of their own.
-        do { const next = untyped.shift(); if (next) reveal(next); } while (untyped[0]?.textContent === ' ');
+        do { untyped.shift()?.classList.remove('h'); } while (untyped[0]?.textContent === ' ');
         if (!untyped.length) finishTyping();
       }, TYPE_MS);
     }
-    function showOptions(items) {
-      actions = items.map((item) => item.action);
-      optEls.forEach((el, i) => {
-        const item = items[i];
-        el.classList.remove('chosen', 'pressed');
-        el.classList.toggle('off', !item && items.length > 0);
-        el.classList.toggle('wait', !item || !!typing);
-        if (!item) el.textContent = '';
-        else if (typing) { untyped.push(el); typeInto(el, item.label); }
-        else el.textContent = item.label;
-      });
+    // Show option i (of however many: it wraps), as plain text.
+    function select(i) {
+      if (!labels.length) return;
+      selected = (i + labels.length) % labels.length;
+      labelEl.textContent = labels[selected];
     }
-    // The card and buttons as plain text, nothing typing: what a closed app shows.
+    // The card's option line, on its first option; `items` null: just these labels,
+    // nothing to take.
+    function listOptions(list, items) {
+      labels = list;
+      actions = items ? items.map((item) => item.action) : [];
+      selected = 0;
+      optionEl.classList.toggle('empty', !list.length);
+      optionEl.classList.toggle('h', !!list.length && !!typing);
+      if (!list.length) labelEl.textContent = '';
+      else if (typing) { untyped.push(optionEl); typeInto(labelEl, list[0]); }
+      else labelEl.textContent = list[0];
+      // The arrows are dim with nothing to step to.
+      prevEl.classList.toggle('none', list.length < 2);
+      nextEl.classList.toggle('none', list.length < 2);
+    }
+    const showOptions = (items) => listOptions(items.map((item) => item.label), items);
+    // The card as plain text, nothing typing: what a closed app shows.
     function still() {
       finishTyping();
       setScene(state?.text?.scene || '', false);
-      const labels = state?.text?.options || [];
-      actions = [];
-      optEls.forEach((el, i) => {
-        el.classList.remove('chosen', 'pressed', 'off');
-        el.classList.toggle('wait', labels[i] == null);
-        el.textContent = labels[i] ?? '';
-      });
-      backEl.classList.toggle('none', !state?.hist?.length);
+      listOptions(state?.text?.options || [], null);
     }
 
     // ---- wording ----
     const fill = (text) => String(text).replace(/\{(\w+)\}/g, (all, name) => state.slots?.[name] ?? all);
     const hasSlot = (text) => /\{\w+\}/.test(text);
     // Each level has its own wording and up to three more written for the same picture.
-    // Pick one that fits the card and the buttons, mentioning a slot only every few levels;
+    // Pick one that fits the card, mentioning a slot only every few levels;
     // `v` asks for the one shown before.
     function wording(data, v) {
       const all = [data, ...(data.variants || [])].map((w) => ({
@@ -275,12 +292,17 @@ export default {
         beats: w.beats || data.beats,
         rideOn: w.ride_on || data.after?.[1]?.beat,
       }));
-      let pick = all[v];
+      // A ride with nothing to choose shows its scene with the countdown on the end.
+      const lines = (text) => linesOf(fill(text), SCENE_COLS);
+      const fits = (list) => list.filter((w) => lines(data.arrive ? `${w.scene} Arriving at ${data.arrive} in 3... 2... 1...` : w.scene) <= SCENE_LINES
+        && w.options.every((o) => fill(o).length <= OPT_COLS)
+        && (w.beats || []).every((beat) => lines(beat) <= SCENE_LINES)
+        && (!w.rideOn || lines(w.rideOn) <= SCENE_LINES));
+      // (A wording remembered from a card of another size may not fit this one.)
+      let pick = all[v] && fits([all[v]])[0];
       if (!pick) {
         const quiet = all.filter((w) => !hasSlot(w.scene));
         const wanted = sinceSlot < 3 && quiet.length ? quiet : all;
-        const fits = (list) => list.filter((w) => linesOf(fill(w.scene), SCENE_COLS) <= SCENE_LINES
-          && w.options.every((o) => linesOf(fill(o), OPT_COLS) <= OPT_LINES));
         pick = any([fits(wanted), fits(all), wanted].find((list) => list.length));
         sinceSlot = hasSlot(pick.scene) ? 0 : sinceSlot + 1;
       }
@@ -311,7 +333,7 @@ export default {
         letter.classList.remove('h');
       }
       await sleep(TICK_MS * 3);
-      if (g === gen) go(data.next[0], { ride: true });
+      if (g === gen) go(data.next[0]);
     }
     // Put the level's text up and wire its options. `typed`: type it out (a fresh arrival)
     // or just show it (coming back to the app).
@@ -325,7 +347,6 @@ export default {
       state.seen = true;
       state.text = { scene: data.arrive ? `${scene} Arriving at ${data.arrive}...` : scene, options: data.arrive ? [] : words.options };
       save();
-      backEl.classList.toggle('none', !state.hist.length);
       const nextIds = data.next.map((to) => viaRide(id, to));
       prefetch(nextIds);
       if (data.arrive) { countDown(data, words.scene, g); return; }
@@ -351,19 +372,14 @@ export default {
     }
 
     // Leave this level for another: the picture dithers to black, the next one dithers in,
-    // then its text types. how.back: undoing a step; how.fresh: a new story; how.ride: off a
-    // ride that had no choices (which is not a step to come back to).
-    async function go(id, how = {}) {
+    // then its text types.
+    async function go(id) {
       if (busy || !open) return;
       busy = true;
       const g = ++gen;
       finishTyping();
       setScene('', false);
-      actions = [];
-      for (const el of optEls) {
-        el.classList.remove('off');
-        if (!el.classList.contains('chosen')) { el.classList.add('wait'); el.textContent = ''; }
-      }
+      showOptions([]);
       let got = null, failed = null;
       const want = Promise.all([levelData(id), picture(id)]).then((r) => { got = r; }, (err) => { failed = err; });
       try {
@@ -372,7 +388,7 @@ export default {
         if (!got && !failed) {
           // Stay black, and let the loading glow play across it.
           setGlow(true);
-          setScene(`Level ${(how.fresh ? 0 : state.n) + (how.back ? 0 : 1)} loading`, false, true);
+          setScene(`Level ${state.n + 1} loading`, false, true);
           await want;
           if (g !== gen) return;
           setGlow(false);
@@ -381,18 +397,8 @@ export default {
         if (failed) throw failed;
         const [data, bitmap] = got;
         draw(id, bitmap);
-        const from = state.id, wasRide = how.ride;
-        const hist = state.hist;
-        if (how.back) hist.pop();
-        else if (!wasRide) { hist.push(from); if (hist.length > KEEP_HISTORY) hist.shift(); }
-        state = {
-          id, hist,
-          n: how.fresh ? 1 : Math.max(1, state.n + (how.back ? -1 : 1)),
-          slots: how.fresh ? newSlots() : state.slots,
-          greet: !!how.fresh, seen: false, v: null, text: { scene: '', options: [] },
-        };
+        state = { id, n: state.n + 1, slots: state.slots, greet: false, seen: false, v: null, text: { scene: '', options: [] } };
         save();
-        for (const el of optEls) { el.classList.remove('chosen'); el.classList.add('wait'); el.textContent = ''; }
         await ditherTo(false, g);
         if (g !== gen) return;
         busy = false;
@@ -402,51 +408,57 @@ export default {
         setGlow(false);
         busy = false;
         setScene('Something went wrong: ' + (err?.message || 'no file'), false);
-        showOptions([{ label: 'Try again', action: () => go(id, how) }]);
+        showOptions([{ label: 'Try again', action: () => go(id) }]);
       }
     }
 
+    // A new story: somebody, somewhere, looking for something.
     const newSlots = () => Object.fromEntries(Object.entries(index?.slots || {}).map(([name, list]) => [name, any(list)]));
-    // Somewhere else, as somebody else: never the character just played.
-    function newStart() {
-      const starts = index.starts;
-      const others = starts.filter((id) => characterOf(id) !== characterOf(state?.id || ''));
-      return any(others.length ? others : starts);
-    }
 
     // ---- touch ----
-    // A touch while the text is still typing shows the rest at once, and is not a choice.
+    // A touch while the text is still typing shows the rest at once, and is nothing more.
+    // Otherwise the arrows step to the option before and the one after, and a tap on the
+    // card or the picture takes the one showing. All three reach into the strip where a swipe up closes
+    // the app, so they go by where the finger came down and lifted, not by a click: a
+    // swipe that starts on one does nothing here.
     let swallow = false;
+    let touch = null;         // { el, x, y }: a finger down on an arrow or the card
+    let pressTimer = 0, pressedAt = 0;
     root.addEventListener('pointerdown', (e) => {
       swallow = finishTyping();
-      const button = e.target.closest?.('button');
-      if (button && !swallow && !button.classList.contains('wait')) button.classList.add('pressed');
+      touch = null;
+      if (swallow) return;
+      // the picture counts as the card: a tap on either takes the option showing
+      const key = e.target.closest?.('.pc-key');
+      const el = key || (!busy && actions.length && e.target.closest?.('.pc-card, .pc-frame') && cardEl);
+      // A key with nothing to step to takes no notice of a finger.
+      if (!el || key?.classList.contains('none')) return;
+      clearTimeout(pressTimer);
+      release();
+      pressedAt = performance.now();
+      el.classList.add('pressed');
+      touch = { el, x: e.clientX, y: e.clientY };
     });
-    const release = () => { for (const el of root.querySelectorAll('button.pressed')) el.classList.remove('pressed'); };
-    root.addEventListener('pointerup', release);
-    root.addEventListener('pointercancel', release);
-    root.addEventListener('pointerleave', release);
-    optEls.forEach((el, i) => el.addEventListener('click', () => {
-      if (swallow || busy || !open || !actions[i] || el.classList.contains('wait')) return;
-      const act = actions[i];
-      el.classList.add('chosen');
-      act();
-      // A choice that only changed the text (a ride's beat) leaves no key held down.
-      if (!busy) el.classList.remove('chosen');
-    }));
-    backEl.addEventListener('click', () => {
-      if (swallow || busy || !open || !state?.hist.length) return;
-      go(state.hist[state.hist.length - 1], { back: true });
+    function release() { for (const el of root.querySelectorAll('.pressed')) el.classList.remove('pressed'); }
+    const lift = () => {
+      clearTimeout(pressTimer);
+      pressTimer = setTimeout(release, Math.max(0, PRESS_MIN_MS - (performance.now() - pressedAt)));
+    };
+    root.addEventListener('pointerup', (e) => {
+      lift();
+      const t = touch;
+      touch = null;
+      if (!t || Math.hypot(e.clientX - t.x, e.clientY - t.y) > TAP_SLOP) return;
+      if (t.el === prevEl) select(selected - 1);
+      else if (t.el === nextEl) select(selected + 1);
+      else if (!busy && open && actions[selected]) actions[selected]();
     });
-    newEl.addEventListener('click', () => {
-      if (swallow || busy || !open || !index) return;
-      go(newStart(), { fresh: true });
-    });
+    root.addEventListener('pointercancel', () => { touch = null; lift(); });
+    root.addEventListener('pointerleave', lift);
 
     // ---- start-up: one small file and one picture, then nothing until the app is opened ----
     const ready = loadIndex().then(() => {
-      if (!state) state = { id: newStart(), n: 1, hist: [], slots: newSlots(), greet: true, seen: false, v: null, text: { scene: 'Welcome to Pixel City!', options: [] } };
-      if (!Array.isArray(state.hist)) state.hist = [];
+      if (!state) state = { id: any(index.starts), n: 1, slots: newSlots(), greet: true, seen: false, v: null, text: { scene: 'Welcome to Pixel City!', options: [] } };
       still();
       return picture(state.id).then((bitmap) => {
         if (shown === state.id || busy) return;
@@ -490,6 +502,9 @@ export default {
         for (const t of timers) clearTimeout(t);
         timers.clear();
         clearInterval(glowTimer);
+        clearTimeout(pressTimer);
+        release();
+        touch = null;
         glowTimer = 0;
         glowing = false;
         covered = 0;

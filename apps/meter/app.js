@@ -16,10 +16,11 @@
 // not let a page from this origin read it directly.
 const URL_ = '/proxy/meter/random';
 const EVERY = 60000;     // ms between readings while open (the original's own timer, unused there, was 30 s)
-const AGAIN = 1500;      // ms a tap must wait after the last one
+const AGAIN = 200;       // ms a tap must wait after the last one (only to drop a double report of one touch)
 const TIMEOUT = 9000;    // ms before a request is given up on
-const PIVOT = { x: 360, y: 422 };
-const R = 330;           // the dial: a half circle over the pivot
+const PIVOT = { x: 360, y: 536 };
+const R = 296;           // the dial: a half circle over the pivot
+const ROOM = 180;        // px of height the question may take (four lines at the largest size)
 
 // The needle's turn from straight up: 0% lies flat to the left, 100% flat to the right.
 const angle = (p) => p * 180 - 90;
@@ -36,7 +37,7 @@ function scale() {
     const [ax, ay] = at(R, i * 9), [bx, by] = at(R - 24, i * 9);
     ticks += `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}"/>`;
   }
-  const label = (deg, text, anchor) => { const [x, y] = at(R - 52, deg); return `<text x="${x}" y="${y}" text-anchor="${anchor}">${text}</text>`; };
+  const label = (deg, text, anchor) => { const [x, y] = at(R - 50, deg); return `<text x="${x}" y="${y}" text-anchor="${anchor}">${text}</text>`; };
   return `<svg class="mt-scale" viewBox="0 0 720 720" width="720" height="720" aria-hidden="true">
     <path d="M${PIVOT.x - R} ${PIVOT.y} A${R} ${R} 0 0 1 ${PIVOT.x + R} ${PIVOT.y}"/>${ticks}
     ${label(4, '0%', 'start')}${label(90, '50%', 'middle')}${label(176, '100%', 'end')}</svg>`;
@@ -63,12 +64,12 @@ export default {
          <div class="mt-read"></div>
          <div class="mt-needle"><i></i></div>
          <div class="mt-hub"></div>
-         <div class="mt-title"></div>
+         <div class="mt-title"><span></span></div>
        </div>`;
     const el = root.firstElementChild;
     const $ = (s) => el.querySelector(s);
     const needle = $('.mt-needle'), tremble = $('.mt-needle i');
-    const num = $('.mt-read'), title = $('.mt-title');
+    const num = $('.mt-read'), title = $('.mt-title span');
 
     let now = os.store.get('reading', null);   // the reading on show
     let failed = false;                        // the last attempt to take one did not work
@@ -80,21 +81,30 @@ export default {
       if (!now) {
         needle.style.transform = `rotate(${angle(0)}deg)`;
         num.textContent = '';
-        title.textContent = failed ? 'Failed to load data' : 'Loading...';
+        title.textContent = failed ? 'Failed to load data' : 'Loading';
         return;
       }
       needle.style.transform = `rotate(${angle(now.p).toFixed(2)}deg)`;
-      num.textContent = `${(now.p * 100).toFixed(1)}%`;
+      // one decimal, unless it is a nought
+      num.textContent = `${(now.p * 100).toFixed(1).replace(/\.0$/, '')}%`;
       title.textContent = now.title;
-      title.dataset.long = now.title.length > 90 ? 1 : '';
+      // The largest of the three sizes at which the question fits above the bottom edge.
+      for (const size of ['', 1, 2]) {
+        title.dataset.long = size;
+        if (title.offsetHeight <= ROOM) break;
+      }
     }
 
-    async function take() {
-      if (busy || !os.isOpen()) return;
+    async function take(again) {
+      if (!os.isOpen()) return;
+      if (busy) { if (again !== true) return; busy.abort(); busy = null; }   // a tap: drop the one under way, ask afresh
       const ctl = busy = new AbortController();
       const giveUp = setTimeout(() => ctl.abort(), TIMEOUT);
+      // Waiting: the needle falls back to nothing and the words say so.
       el.classList.add('mt-busy');
-      title.textContent = 'Loading...';
+      needle.style.transform = `rotate(${angle(0)}deg)`;
+      title.textContent = 'Loading';
+      title.dataset.long = '';
       let got = null;
       try {
         const res = await fetch(URL_, { signal: ctl.signal, cache: 'no-store' });
@@ -126,7 +136,7 @@ export default {
       down = null;
       if (!tap || performance.now() - asked < AGAIN) return;
       asked = performance.now();
-      take();
+      take(true);
     });
 
     draw();

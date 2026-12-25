@@ -1139,7 +1139,7 @@ function drawRoom(ctx,room){
   if(MIR){g.translate(RW,0);g.scale(-1,1)}
   g.drawImage(room.cb,0,0,RW,RH);
   for(const a of room.agents)if(a.behind)drawAgent(a);
-  if(b.mid)g.drawImage(room.cm,0,0,RW,RH);
+  if(b.mid&&room.cm)g.drawImage(room.cm,0,0,RW,RH);   /* a room just let to someone new may wait a frame for its picture */
   for(const a of room.agents)if(!a.behind)drawAgent(a);
   R(0,0,RW,1.5,'rgba(0,0,0,.22)');R(0,1.5,RW,1,'rgba(0,0,0,.1)');R(0,0,1,RH,'rgba(0,0,0,.16)');R(RW-.5,0,.5,RH,'rgba(0,0,0,.12)');
   const tn=(vs&&vs.tint)||b.tint;

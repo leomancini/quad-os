@@ -1,5 +1,15 @@
-/* Pixel City 3 on the square: the picture at its own 512 px, one screen pixel per picture
-   pixel, with the three choices beside it as buttons and the text card underneath.
+/* Pixel City 3 on the square. Everything sits --gap (12 px) inside the visible window (the
+   panel less --edge all round), so the outer corners stay concentric with it; between the
+   picture, the card and the keys the gap is 17 px: the same as from the panel's own edge
+   to them (the hidden --edge and the --gap together).
+   Down:   17 px, picture 448, 17, the row 221, 17 px.
+   Across: the row: key 75, 17, card 502, 17, key 75; the picture is over the card and
+   exactly as wide.
+   The picture is the 512 px art at 1:1, never scaled: a 502 x 448 window on it, 5 px off
+   each side, 45 off the sky and 19 off the ground (where the people are). The card needs
+   its 502 (25 letters and room round them) and its 221, which is what is left for the
+   picture: a square one as wide as the card would leave the text no room.
+   Corners are --tile, concentric with the enclosure's where they meet it.
    The pixel font is drawn on a 10-per-em grid: only 20 px and 30 px are pixel-exact. */
 @font-face {
   font-family: "Analog Mono Plus";
@@ -26,104 +36,112 @@
 /* ---- the picture ---- */
 .city .pc-frame {
   position: absolute;
-  left: 10px;
-  top: 10px;
-  width: 512px;
-  height: 512px;
-  border-radius: 20px;
+  left: 109px;
+  top: calc(var(--edge) + var(--gap));
+  width: 502px;
+  height: 448px;
+  border-radius: var(--tile);
   overflow: hidden;
   background: #000;
 }
+/* The picture one screen pixel to a picture pixel; the dither's 128 cells four to a cell. */
 .city .pc-frame canvas {
   position: absolute;
-  inset: 0;
+  left: -5px;
+  top: -45px;
   width: 512px;
   height: 512px;
   display: block;
   image-rendering: pixelated;
 }
-
-/* ---- the choices ---- */
-.city .pc-side {
+/* As on the site: no black edge, only a 3 px white line overlay-blended into the picture. */
+.city .pc-frame::after {
+  content: "";
   position: absolute;
-  left: 530px;
-  top: 10px;
-  width: 180px;
-  height: 512px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  inset: 0;
+  border: 3px solid #fff;
+  border-radius: var(--tile);
+  mix-blend-mode: overlay;
+  pointer-events: none;
 }
-.city button {
+
+/* ---- the keys: either side of the card and as tall, flat; the glyph is 21 x 39 (the
+   font's 3 px pixels), which centres on whole pixels in a 75 x 221 key ---- */
+.city .pc-key {
+  position: absolute;
+  top: 482px;
+  bottom: calc(var(--edge) + var(--gap));
+  left: calc(var(--edge) + var(--gap));
+  width: 75px;
   appearance: none;
   border: 0;
-  margin: 0 0 6px;
-  padding: 0 12px;
-  font: inherit;
-  font-size: 20px;
-  line-height: 27px;
-  text-transform: uppercase;
-  text-align: left;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   color: #fff;
-  background: #3d3d3d;
-  border-radius: 12px;
-  box-shadow: 0 6px 0 #1c1c1c;   /* a hard ledge, not a blur */
+  background: #222;
+  border-radius: var(--tile);
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
   outline: none;
-  overflow: hidden;
 }
-.city button.pressed { transform: translateY(4px); box-shadow: 0 2px 0 #1c1c1c; }
-.city .pc-opt { flex: 1 1 0; min-height: 0; overflow-wrap: break-word; }
-/* Not typed yet, or between two levels: an empty key. */
-.city .pc-opt.wait { background: #1d1d1d; box-shadow: 0 6px 0 #111; color: transparent; }
-.city .pc-opt.off { visibility: hidden; }
-.city .pc-opt.chosen { background: #fff; color: #000; box-shadow: 0 2px 0 #777; transform: translateY(4px); }
-.city .h { visibility: hidden; }
+.city .pc-next { left: auto; right: calc(var(--edge) + var(--gap)); }
+.city .pc-key svg { display: block; fill: currentColor; shape-rendering: crispEdges; pointer-events: none; }
+/* Nothing to step to just now: a dim glyph. A finger on it: a darker key, and it does not move. */
+.city .pc-key.none { color: #4a4a4a; }
+.city .pc-key.pressed { background: #131313; }
+.city .pc-key.pressed:not(.none) { color: #b4b4b4; }
 
-.city .pc-row { flex: none; display: flex; gap: 8px; }
-.city .pc-row button {
-  flex: 1 1 0;
-  height: 58px;
-  padding: 0;
-  text-align: center;
-  background: #262626;
-  box-shadow: 0 6px 0 #141414;
-  color: #b4b4b4;
-}
-.city .pc-row button.pressed { box-shadow: 0 2px 0 #141414; }
-.city .pc-row button.none { color: #4a4a4a; }
-
-/* ---- the text card ---- */
+/* ---- the card: the scene at the top, the thing to do at the bottom ---- */
 .city .pc-card {
   position: absolute;
-  left: 10px;
-  top: 530px;
-  width: 700px;
-  height: 180px;
+  left: 109px;
+  width: 502px;
+  top: 482px;
+  height: 221px;
+  box-sizing: border-box;
+  /* 450 px across: 25 letters of 18 px. Four lines of 32 px, 18 px clear, and the option.
+     The padding is set by the ink: capitals start 27 px under the card's top and the
+     option's baseline is 27 px over its bottom; a full line's ink is 27 px from the left
+     edge and 28 px from the right (a letter's 3 px of spacing is on its right, and the
+     room left over is odd). */
+  padding: 21px 25px 22px 27px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   background: #fff;
-  border-radius: 20px;
+  border-radius: var(--tile);
+  overflow: hidden;
+  font-size: 30px;
+  line-height: 32px;
 }
+/* As on the site: a 3 px white band, then a 2 px black line. */
 .city .pc-card::before {
   content: "";
   position: absolute;
   inset: 3px;
   border: 2px solid #000;
-  border-radius: 17px;
+  border-radius: calc(var(--tile) - 3px);
   pointer-events: none;
 }
-/* 37 letters a line (18 px each), four lines. */
+.city .h, .city .pc-option.empty { visibility: hidden; }
 .city .pc-scene {
-  position: absolute;
-  left: 17px;
-  top: 14px;
-  width: 668px;
   margin: 0;
-  font-size: 30px;
-  line-height: 38px;
-  text-align: left;
   overflow-wrap: break-word;
 }
+.city .pc-option {
+  height: 32px;
+  white-space: nowrap;
+}
+/* The thing to do is in negative: a black block only as wide as its own letters, its left
+   edge in line with the scene's letters, and 6 px of black either side of the ink (3 px on
+   the right, after the last letter's own 3 px of spacing). The longest is 23 letters, well inside the card. */
+.city .pc-label { display: inline-block; height: 32px; padding: 0 3px 0 6px; background: #000; color: #fff; }
+.city .pc-label:empty { display: none; }
+/* A finger on the card or the picture: the block goes grey. */
+.city .pc-card.pressed .pc-label { background: #5a5a5a; }
 /* Loading: one dot, two, three, repeat (steps: nothing is animated in between). */
 .city .pc-scene.blink::after {
   content: "...";

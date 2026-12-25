@@ -1,5 +1,5 @@
 /* Pokémon: one entry on the square. Artwork large in the middle, number and types across
-   the top, the name as big as it will go, three facts on a ruled line at the foot.
+   the top, the name and three facts at the foot, the hold's progress along the very bottom.
    Two cards are stacked and swapped at once; only one scaleX ever animates. */
 .pk {
   position: relative;
@@ -36,11 +36,14 @@
 }
 .pk-pixel { image-rendering: pixelated; }
 
+/* Everything hangs from one left edge, 34 px in. Large letters carry more empty space at
+   their left than small ones, so the number and the name are pulled back by theirs to look
+   in line with the small labels below (measured, not guessed: see the offsets). */
 .pk-no {
   position: absolute;
-  left: 34px;
-  top: 24px;
-  font: 600 46px/1 var(--display);
+  left: 32px;
+  top: 26px;
+  font: 600 42px/1 var(--display);
   letter-spacing: .02em;
   font-variant-numeric: tabular-nums;
 }
@@ -49,14 +52,15 @@
 .pk-types {
   position: absolute;
   right: 34px;
-  top: 28px;
+  top: 31px;
   display: flex;
   gap: 8px;
 }
 .pk-type {
-  height: 38px;
+  height: 36px;
   padding: 0 13px;
-  font: 600 24px/38px var(--display);
+  border-radius: 8px;
+  font: 600 22px/36px var(--display);
   letter-spacing: .07em;
   text-transform: uppercase;
   color: #111;
@@ -64,10 +68,10 @@
 
 .pk-name {
   position: absolute;
-  left: 34px;
+  left: 33px;
   right: 34px;
-  bottom: 112px;
-  font: 600 112px/.86 var(--display);
+  bottom: 168px;
+  font: 600 60px/.86 var(--display);
   letter-spacing: .01em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -77,24 +81,22 @@
   position: absolute;
   left: 34px;
   right: 34px;
-  bottom: 30px;
-  height: 70px;
-  padding-top: 12px;
-  border-top: 2px solid var(--rule);
+  bottom: 76px;
+  height: 64px;
   display: flex;
   gap: 30px;
 }
 .pk-fact { flex: none; min-width: 0; }
 .pk-a { flex: 1; }
 .pk-label {
-  font: 600 17px/1 var(--display);
+  font: 600 19px/1 var(--display);
   letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--dim);
-  height: 22px;
+  height: 28px;
 }
 .pk-value {
-  font: 600 26px/30px "Barlow Semi Condensed", "Arial Narrow", sans-serif;
+  font: 600 30px/34px "Barlow Semi Condensed", "Arial Narrow", sans-serif;
   letter-spacing: .02em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -103,16 +105,23 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* The 30 s an entry is held, drawn along the rule. */
+/* The 30 s an entry is held: a rounded track at the very bottom, and its filling. */
 .pk-bar {
   position: absolute;
   left: 34px;
   right: 34px;
-  bottom: 98px;
-  height: 2px;
+  bottom: 34px;   /* as far from the window's bottom as from its sides */
+  height: 8px;
+  border-radius: 4px;
+  background: var(--rule);
+  overflow: hidden;
+}
+.pk-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
   background: var(--text);
-  transform: scaleX(0);
-  transform-origin: 0 50%;
+  transform: translateX(-100%);
   will-change: transform;
 }
 .pk.empty .pk-bar { opacity: 0; }
@@ -121,7 +130,7 @@
 .pk-note {
   position: absolute;
   right: 34px;
-  bottom: 64px;
+  bottom: 112px;
   height: 22px;
   font: 600 17px/1 var(--display);
   letter-spacing: .12em;

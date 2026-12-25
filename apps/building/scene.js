@@ -438,11 +438,10 @@ export function frame(ctx,dt,crop){
       for(const c of cars)drawCarLights(c);
     }
   }
-  /* selection: dim everything but the selected unit, then mark its corners with brackets */
+  /* selection: dim everything but the selected unit */
   if(S.sel){
     const r=S.sel,d='rgba(3,4,10,.55)',sx=r.x-4,sy=r.y-4,w=RW+8,hh=RH+8,i=1.5,ya=sy+i,yz=Math.max(sy+hh-i,Y0);
     R(0,Y0,W,Math.max(0,ya-Y0),d);R(0,yz,W,Math.max(0,Y0+VH-yz),d);R(0,ya,sx+i,hh-2*i,d);R(sx+w-i,ya,W-sx-w+i,hh-2*i,d);
-    for(const[cx,qx]of[[sx-1,1],[sx+w+1,-1]])for(const[cy,qy]of[[sy-1,1],[sy+hh+1,-1]]){R(qx>0?cx:cx-9,qy>0?cy:cy-2.5,9,2.5,'#fff');R(qx>0?cx:cx-2.5,qy>0?cy:cy-9,2.5,9,'#fff')}
   }
   /* weather in front: each kind is one path, filled once */
   const rn=env.rain*drops.length|0;
@@ -472,7 +471,7 @@ export const cam=()=>camT;
 export const camTo=v=>{camT=camB=clamp(v,0,maxCam())};
 /* bring a unit into view; at once if now */
 export function reveal(r,now){camT=clamp(H-VH-(r.y-(VH-RH)/2),0,maxCam());if(now){camB=camT;Y0=Math.round((H-VH-camB)*2)/2}}
-/* is all of a unit, and the brackets round it, in the view as it will be once the camera has settled */
+/* is all of a unit, and the wall round it, in the view as it will be once the camera has settled */
 export const inView=r=>{const y=restY();return r.y-8>=y&&r.y+RH+8<=y+VH};
 /* the view's top once the camera has settled, in units */
 export const restY=()=>Math.round((H-VH-camT)*2)/2;

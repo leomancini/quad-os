@@ -8,8 +8,15 @@
 }
 
 /* The sky. Two copies: a change is the front one fading in over the back one. */
-.sky-bands { position: absolute; inset: 0 0 66px 0; display: flex; }
-.sky-bands i { flex: 1; background: #0b0b0d; }
+.sky-bands {
+  --in: calc(var(--edge) + var(--gap));   /* set in from the enclosure's window by the gap */
+  position: absolute;
+  inset: var(--in) var(--in) 248px var(--in);
+  display: flex;
+  gap: var(--gap);
+}
+/* Each colour is a rounded rectangle, its corners concentric with the window's. */
+.sky-bands i { flex: 1; background: #0b0b0d; border-radius: var(--tile); }
 .sky-front { will-change: opacity; }
 
 /* The day either side of the moment showing: 97 quarter-hours by four directions, drawn
@@ -17,9 +24,12 @@
 .sky-strip {
   position: absolute;
   left: -3.75px;
-  bottom: 0;
+  bottom: 24px;
   width: 727.5px;
-  height: 64px;
+  height: 108px;   /* two thirds of the width of one colour above */
+  /* fades away to the left and to the right */
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 22%, #000 78%, transparent 100%);
   image-rendering: pixelated;
 }
 
@@ -28,8 +38,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  transition: opacity .35s linear;
-  will-change: opacity;
+  transition: opacity .35s linear;   /* no will-change: a layer of their own softens the words */
 }
 .sky-dark { color: #000; opacity: 0; }
 .sky-light { color: #fff; opacity: 1; }
@@ -38,59 +47,58 @@
 
 .sky-dirs, .sky-hex {
   position: absolute;
-  left: 0;
-  width: 720px;
+  left: calc(var(--edge) + var(--gap));
+  right: calc(var(--edge) + var(--gap));
   display: flex;
+  gap: var(--gap);
   font: 600 21px/1 "Barlow Semi Condensed", sans-serif;
   letter-spacing: .09em;
 }
 .sky-dirs span, .sky-hex span { flex: 1; text-align: center; }
-.sky-dirs { top: 34px; opacity: .7; }
-.sky-hex { bottom: 92px; font-size: 24px; letter-spacing: .05em; font-variant-numeric: tabular-nums; }
+.sky-dirs { top: 44px; font-size: 32px; letter-spacing: 3px; color: color-mix(in srgb, currentColor 70%, transparent); }
+.sky-hex { bottom: 274px; color: color-mix(in srgb, currentColor 70%, transparent); font-size: 24px; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
 
+/* The time and the day on one line, in a fixed-width face so it sits still as they change.
+   They have a black band of their own between the sky and the strip, so no words lie across
+   the colours' edges: always white, whichever ink the sky's own words are in. */
 .sky-mid {
   position: absolute;
   left: 0;
   right: 0;
-  top: 296px;
-  text-align: center;
+  bottom: 132px;
+  height: 116px;
+  box-sizing: border-box;
+  padding-top: 2px;   /* the capitals' middle, not the line's, is what sits half way */
+  padding: 0 calc(var(--edge) + var(--gap) + 8px);
+  display: flex;
+  align-items: center;
+  color: #fff;
+  white-space: pre;
 }
-.sky-time {
-  font: 600 56px/.9 var(--display);
-  letter-spacing: .02em;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+.sky-time, .sky-day {
+  display: block;
+  font: 700 30px/1 "DejaVu Sans Mono", Menlo, monospace;
 }
-.sky-time b { font-weight: 600; }
-.sky-time small { font-size: 28px; letter-spacing: .04em; margin-left: 6px; }
-.sky-day {
-  margin-top: 14px;
-  font: 600 24px/1 var(--display);
-  letter-spacing: .08em;
-}
+.sky-time b { font-weight: inherit; }
+.sky-time small { font-size: inherit; margin-left: .6ch; }
+.sky-day { order: 1; }
+.sky-time { order: 3; }
 .sky-note {
-  margin-top: 16px;
+  order: 2;
+  margin: 0 auto;
   font: 600 21px/1 "Barlow Semi Condensed", sans-serif;
   letter-spacing: .12em;
   opacity: .7;
 }
 
-/* The moment showing, fixed in the middle: a notch in the sky just above the strip (in the words' colour), and a
-   bar through the strip, which has its own lights and darks: white, edged in black. */
-.sky-mark {
-  position: absolute;
-  left: 358px;
-  bottom: 66px;
-  width: 4px;
-  height: 16px;
-  background: currentColor;
-}
+/* The moment showing, fixed in the middle: a bar over the strip only. The strip has its
+   own lights and darks, so the bar is white, edged in black. */
 .sky-cur {
   position: absolute;
   left: 357px;
-  bottom: 0;
+  bottom: 24px;
   width: 6px;
-  height: 64px;
+  height: 108px;   /* two thirds of the width of one colour above */
   background: #fff;
   border: solid #000;
   border-width: 0 2px;

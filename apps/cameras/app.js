@@ -18,7 +18,8 @@
 // So at most one stream is ever decoding, neighbours are stills, and nothing at all is
 // loaded, polled or played while the app is closed.
 import SNAPSHOT from './list.js';
-import { ORDER, NAMES, zoneOf } from './places.js';
+import { ORDER, NAMES, EMOJI, zoneOf } from './places.js';
+import { emojiUrl } from '../lib/emoji.js';
 
 const SIZE = 720;
 const SLIDE_MS = 280;
@@ -26,6 +27,8 @@ const SETTLE_MS = 700;       // a camera is looked at this long before anything 
 const STILL_MS = 2000;       // NYC DOT stills change about every 2 s (the site polls at 2 s too)
 const POSTER_MS = 300000;    // YouTube serves a stream's still with max-age=300
 const RETRY_MS = 20000;      // a camera that did not answer is asked again after this
+const PLAYER_CHROME_MS = 9000;   // how long after it starts playing a YouTube player still shows its own controls
+const HOLD_MS = 600;          // a finger held still this long is a long press
 const START_MS = 25000;      // a player that has not started by now is given up on, for a while
 const REST_MS = 60000;       // ...this long
 const RENEW_MS = 3 * 3600e3; // a player left running is started afresh this often
@@ -113,6 +116,7 @@ export default {
          <div class="cm-live"></div>
          <div class="cm-scan"></div>
          <div class="cm-note"><b></b><span></span></div>
+         <div class="cm-load"><b></b><i></i></div>
        </div>`;
     root.innerHTML = `${card()}${card()}${card()}<div class="cm-index"></div>`;
     const index = root.querySelector('.cm-index');
@@ -144,7 +148,13 @@ export default {
     let session = null;    // what is live in the middle card: { card, cam, media, timer }
     let settleTimer = 0, listStop = null;
 
-    const wrap = (i) => (i % cams.length + cams.length) % cams.length;
+    // Round and round within the view being looked at: after its last camera comes its first.
+    const wrap = (i) => {
+      const c = cams[at];
+      if (!c) return 0;
+      const first = at - c.n;
+      return first + (((i - first) % c.of) + c.of) % c.of;
+    };
 
     function place(glide) {
       cards.forEach((c, k) => {
@@ -160,8 +170,13 @@ export default {
       note.lastChild.textContent = text;
       note.classList.toggle('on', !!title);
     }
-    // What a camera is doing (live, still, offline) is no longer written on the picture.
-    function state() {}
+    // Until a camera is live its name and a spinner sit over its still. They go when it is
+    // (lit), and also when it has settled for a still or cannot be reached: nothing more is
+    // coming then. A card told nothing ('') is waiting again.
+    function state(c, text = '') {
+      c.$('load').classList.toggle('on', !text);
+      c.el.classList.toggle('waiting', !text);
+    }
 
     // ---- pictures ----
     // Show a picture on a card: fetched and decoded out of sight, then swapped with the one
@@ -205,6 +220,10 @@ export default {
       c.frame.classList.remove('on');
       say(c);
       state(c);
+      c.$('load').firstChild.textContent = cam.label;
+      // A YouTube camera's still is fetched as before (it is what is shown if the stream
+      // never comes) but kept out of sight while the stream is awaited: cameras.css.
+      c.el.classList.toggle('yt', TYPES[cam.type].kind === 'youtube');
     }
     function refill() {
       fill(cards[1], at);
@@ -330,6 +349,10 @@ export default {
       f.src = `https://www.youtube-nocookie.com/embed/${s.cam.source}?${q}`;
       s.media = f;
       s.card.live.append(f);
+      // The player is on show from the start, under the card's black cover (the spinner and
+      // name): it loads and plays as a visible player does, and the cover comes off once its
+      // own controls have gone.
+      s.card.live.classList.add('on');
       s.timer = setTimeout(() => failed(s, youtube, REST_MS), START_MS);
     }
     function heard(e) {
@@ -345,12 +368,12 @@ export default {
         clearTimeout(s.timer);
         // Left on one camera for days, the player is replaced now and then rather than trusted.
         s.renew = setTimeout(() => { if (session === s) attend(); }, RENEW_MS);
-        // A beat for the first frames to arrive, then the video fades in over the still.
+        // The player opens with its own title, pause button and "more videos" over the
+        // picture, and takes them away a few seconds on. The spinner stays up until then.
         s.timer = setTimeout(() => {
           if (session !== s) return;
-          s.card.live.classList.add('on');
           state(s.card, film ? 'Film' : 'Live', true);
-        }, 500);
+        }, PLAYER_CHROME_MS);
       }
       if (playing !== 0) return;
       // An old film starts over where the site starts it; a live stream that ends has gone
@@ -407,7 +430,7 @@ export default {
     }
     function jump(i) {
       stopLive();
-      at = wrap(i);
+      at = Math.max(0, Math.min(cams.length - 1, i));
       offset = 0;
       place(false);
       refill();
@@ -416,24 +439,47 @@ export default {
 
     // ---- the list of views ----
     // A tap brings up every view as a grid over the whole square; a tap on one goes there.
+    let lines = os.store.get('lines', true) !== false;   // the scan lines, which a long press turns off and on
+    root.classList.toggle('cm-plain', !lines);
     let cols = 4;
+    let resting = false;   // opened on the grid, with nothing started behind it
     function drawIndex() {
       cols = Math.max(2, Math.ceil(Math.sqrt(heads.length)));
       index.style.setProperty('--cols', cols);
       index.style.setProperty('--rows', Math.ceil(heads.length / cols));
+      // A view is its emoji (a picture: apps/lib/emoji.js), or its name where it has none.
       index.innerHTML = heads.map((h) => `<div class="cm-cell" data-view="${h.id}"><b></b></div>`).join('');
-      [...index.children].forEach((el, i) => { el.lastChild.textContent = heads[i].name; });
+      [...index.children].forEach((el, i) => {
+        const h = heads[i];
+        if (!EMOJI[h.id]) { el.firstChild.textContent = h.name; return; }
+        const img = new Image();
+        img.alt = h.name;
+        img.onerror = () => { el.lastChild.textContent = h.name; img.remove(); };
+        img.src = emojiUrl(EMOJI[h.id]);
+        el.prepend(img);
+      });
     }
     function showIndex(on) {
       if (on) for (const el of index.children) el.classList.toggle('on', el.dataset.view === cams[at].view);
       index.classList.toggle('on', on);
     }
-    function tapIndex(x, y) {
+    const cellAt = (x, y) => {
       const rows = Math.ceil(heads.length / cols);
-      const k = Math.floor(y / (SIZE / rows)) * cols + Math.floor(x / (SIZE / cols));
-      const head = heads[k];
+      return Math.floor(y / (SIZE / rows)) * cols + Math.floor(x / (SIZE / cols));
+    };
+    // The view under a finger on the grid takes the selected look while it is pressed.
+    function press(k) {
+      for (const el of index.children) el.classList.remove('press');
+      index.classList.toggle('pressing', k >= 0 && !!index.children[k]);
+      index.children[k]?.classList.add('press');
+    }
+    function tapIndex(x, y) {
+      const head = heads[cellAt(x, y)];
       showIndex(false);
+      const rested = resting;
+      resting = false;
       if (head && head.id !== cams[at].view) jump(head.first);
+      else if (rested) arrive();   // the view it was left on: start it now
     }
 
     // ---- the finger ----
@@ -451,13 +497,23 @@ export default {
       try { root.setPointerCapture(e.pointerId); } catch { /* synthetic pointer */ }
       const p = point(e);
       touch = { id: e.pointerId, x: p.x, y: p.y, drag: false, far: 0, trail: [[performance.now(), p.x]] };
+      if (index.classList.contains('on')) press(cellAt(p.x, p.y));
+      // Held still on a camera: the scan lines go off, or come back.
+      else touch.hold = setTimeout(() => {
+        if (!touch || touch.drag || touch.far > 14) return;
+        touch.held = true;
+        lines = !lines;
+        os.store.set('lines', lines);
+        root.classList.toggle('cm-plain', !lines);
+      }, HOLD_MS);
     });
     root.addEventListener('pointermove', (e) => {
       if (!touch || e.pointerId !== touch.id) return;
       const p = point(e), dx = p.x - touch.x, dy = p.y - touch.y;
       touch.far = Math.max(touch.far, Math.hypot(dx, dy));
+      if (touch.far > 14) press(-1);   // no longer a tap
       if (!touch.drag) {
-        if (index.classList.contains('on') || cams.length < 2 || Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy)) return;
+        if (index.classList.contains('on') || !(cams[at]?.of > 1) || Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy)) return;
         touch.drag = true;
         touch.from = dx;   // it moves from where the finger is now, so it does not jump to catch up
       }
@@ -470,8 +526,10 @@ export default {
       if (!touch || e.pointerId !== touch.id) return;
       const was = touch, p = point(e);
       touch = null;
+      clearTimeout(was.hold);
+      press(-1);
       if (!was.drag) {
-        if (cancelled || was.far > 14 || !cams.length) return;
+        if (cancelled || was.held || was.far > 14 || !cams.length) return;
         if (index.classList.contains('on')) tapIndex(p.x, p.y); else showIndex(true);
         return;
       }
@@ -527,12 +585,13 @@ export default {
       refill();
     }
 
-    const online = () => { if (open) arrive(); };
+    const online = () => { if (open && !resting) arrive(); };
     const gone = () => { if (!open) return; stopLive(); const c = cards[1]; if (c.hasPic) state(c, 'Offline'); else offline(c); };
 
     // The first frame, drawn with the app closed: the captions on black. No picture is
     // fetched until the app is opened.
     drawIndex();
+    showIndex(true);
     place(false);
     if (cams.length) refill();
 
@@ -543,7 +602,9 @@ export default {
         addEventListener('message', heard);
         addEventListener('online', online);
         addEventListener('offline', gone);
-        arrive();
+        // It opens on the grid, and no camera is asked for anything until one is chosen.
+        resting = true;
+        showIndex(true);
         freshen();
       },
       hide() {
@@ -554,7 +615,7 @@ export default {
         removeEventListener('message', heard);
         removeEventListener('online', online);
         removeEventListener('offline', gone);
-        showIndex(false);
+        showIndex(true);   // closed on the grid, so its picture on the home screen is the grid
         // A picture still on its way is let go of rather than swapped in while closed.
         for (const c of cards) c.turn++;
       },

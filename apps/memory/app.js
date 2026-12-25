@@ -4,6 +4,7 @@
 // flip, 700 ms to look at a miss, 400 ms before a pair fades) are the original's. The
 // frame around it is apps/lib/puzzles.js.
 import { mountPuzzle, taps, GRID } from '../lib/puzzles.js';
+import { emojiUrl } from '../lib/emoji.js';
 
 const TOTAL = GRID * GRID;
 const PAIRS = TOTAL / 2;
@@ -19,43 +20,6 @@ const EMOJI_SETS = [
   ['🍕', '🍔', '🌮', '🍣', '🍩', '🧁', '🍦', '🥐'],
 ];
 
-// The original's cards are emoji, which need an emoji font. A device without one draws
-// every emoji as the same empty box, and the game cannot be played; there the cards carry
-// eight plain shapes in the game's red instead.
-const SHAPES = [
-  '<circle cx="24" cy="24" r="17"/>',
-  '<rect x="8" y="8" width="32" height="32" rx="5"/>',
-  '<path d="M24 6 43 40H5Z"/>',
-  '<path d="M24 4 44 24 24 44 4 24Z"/>',
-  '<path d="M24 4l5.9 12.6 13.6 1.7-10 9.5 2.6 13.6L24 34.7 11.9 41.4l2.6-13.6-10-9.5 13.6-1.7Z"/>',
-  '<path d="M24 42C9 31 5 24 5 17a9.5 9.5 0 0 1 19-3 9.5 9.5 0 0 1 19 3c0 7-4 14-19 25Z"/>',
-  '<path d="M17 5h14v12h12v14H31v12H17V31H5V17h12Z"/>',
-  '<path fill-rule="evenodd" d="M24 5a19 19 0 1 0 0 38 19 19 0 0 0 0-38Zm0 11a8 8 0 1 1 0 16 8 8 0 0 1 0-16Z"/>',
-];
-let emojiOk = null;
-function hasEmoji() {
-  if (emojiOk != null) return emojiOk;
-  try {
-    const ink = (ch) => {
-      const c = document.createElement('canvas');
-      c.width = c.height = 24;
-      const g = c.getContext('2d', { willReadFrequently: true });
-      g.font = '18px sans-serif';
-      g.textBaseline = 'top';
-      g.fillText(ch, 2, 2);
-      return g.getImageData(0, 0, 24, 24).data;
-    };
-    const a = ink('🐶'), b = ink('🍕');
-    let any = false, differ = false;
-    for (let i = 3; i < a.length; i += 4) {
-      if (a[i]) any = true;
-      if (a[i] !== b[i] || a[i - 1] !== b[i - 1] || a[i - 2] !== b[i - 2] || a[i - 3] !== b[i - 3]) differ = true;
-    }
-    emojiOk = any && differ;
-  } catch { emojiOk = true; }
-  return emojiOk;
-}
-
 function shuffle(array) {
   for (let i = array.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -69,7 +33,6 @@ function game(board, api) {
   board.innerHTML = '<button class="mm-card"><span class="mm-inner"><span class="mm-front"></span><span class="mm-back"></span></span></button>'.repeat(TOTAL);
   const els = [...board.children];
   els.forEach((el, i) => { el.dataset.i = i; });
-  const emoji = hasEmoji();
 
   let set = 0, cards = [], flipped = [], matched = new Set();
   let moves = 0, firstMoveMade = false, locked = false, solved = false;
@@ -81,8 +44,10 @@ function game(board, api) {
     els.forEach((el, i) => {
       el.className = 'mm-card' + (matched.has(i) ? ' flipped matched' : '');
       const back = el.querySelector('.mm-back');
-      if (emoji) back.textContent = EMOJI_SETS[set][cards[i]];
-      else back.innerHTML = `<svg viewBox="0 0 48 48" width="96" height="96" fill="currentColor">${SHAPES[cards[i]]}</svg>`;
+      // The emoji is a picture (apps/lib/emoji.js): the panel's computer has no emoji font.
+      const url = emojiUrl(EMOJI_SETS[set][cards[i]]);
+      const img = back.firstChild || back.appendChild(new Image());
+      if (img.src !== url) img.src = url;
     });
   }
 
@@ -167,7 +132,7 @@ function game(board, api) {
 export default {
   id: 'memory',
   name: 'Memory Cards',
-  color: '#d32f2f',   // the game's red (the shapes on the cards where there is no emoji font)
+  color: '#d32f2f',   // the game's red
   mount(root, os) {
     return mountPuzzle(root, os, { id: 'memory', name: 'Memory Cards', desc: 'Find matching pairs', game });
   },

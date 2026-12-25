@@ -20,6 +20,14 @@ export const NAMES = {
   US_AIR_SEA: 'US Air & Sea',
 };
 
+// A view's emoji on the grid.
+export const EMOJI = {
+  WORLD_AIRPORTS: '✈️', WORLD_CITIES: '🏙️', WORLD_RELIGIOUS_SITES: '🛕', WORLD_ANIMALS: '🦁',
+  WORLD_LANDMARKS: '🗼', WORLD_BEACHES: '🏖️', US_CITIES: '🌇', US_RAILWAYS: '🚂',
+  US_AIR_SEA: '🚢', NYC_TRAFFIC_VIDEOS: '🚕', NYC_TRAFFIC_IMAGES: '🚦', NYC_STREETS: '🗽',
+  NYC_OLD_STREETS: '🎞️', JAPAN: '🇯🇵', THAILAND: '🇹🇭', UNDERWATER: '🐠',
+};
+
 export const VIEW_ZONES = {
   JAPAN: 'Asia/Tokyo',
   THAILAND: 'Asia/Bangkok',

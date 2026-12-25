@@ -32,7 +32,7 @@
   color: var(--pz-red);
   font: 86px/1 "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", sans-serif;
 }
-.mm-back svg { display: block; }
+.mm-back img { display: block; width: 104px; height: 104px; }
 .mm-card.matched { pointer-events: none; }
 .mm-card.matched .mm-front { visibility: hidden; }
 .mm-card.matched .mm-inner { opacity: 0; }

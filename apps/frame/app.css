@@ -22,7 +22,8 @@
 }
 .fr-px.is-out { opacity: 0; }
 
-/* The dark lines between the LEDs: 2 px on every pixel boundary. Never repainted. */
+/* Each pixel is a round dot, as on the frame's own site: a black sheet over the picture with
+   a round hole on every pixel (7 px radius in a 22 px cell). Never repainted. */
 .fr-grid {
   position: absolute;
   left: 8px;
@@ -30,9 +31,7 @@
   width: 704px;
   height: 704px;
   pointer-events: none;
-  background:
-    linear-gradient(#000 2px, transparent 2px) 0 -1px / 22px 22px,
-    linear-gradient(90deg, #000 2px, transparent 2px) -1px 0 / 22px 22px;
+  background: radial-gradient(circle at 50% 50%, transparent 6.5px, #000 7.5px) 0 0 / 22px 22px;
 }
 
 /* The plate: which frame this is and how it is doing. It sits on the pixel grid

@@ -84,18 +84,18 @@ export default {
    ]
   },
   "NYC_STREETS": {
-   "sha": "9f77c3885191084b21bae6b46b899fe702fea02a",
+   "sha": "6d285a13a63db875497a8928c2c26d9a8f48b64e",
    "name": "NYC Streets",
    "cameras": [
     {
      "type": "YouTubeLiveVideo",
      "source": "VXo0VqVcbK4",
-     "label": "Times Square B"
+     "label": "Times Square A"
     },
     {
      "type": "YouTubeLiveVideo",
      "source": "pv-2pVViNwc",
-     "label": "Times Square C"
+     "label": "Times Square B"
     },
     {
      "type": "YouTubeLiveVideo",

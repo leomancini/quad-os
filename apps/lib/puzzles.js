@@ -61,18 +61,13 @@ export function mountPuzzle(root, os, { id, name, desc, game }) {
     `<div class="pz pz-${id}">
        <div class="pz-board"></div>
        <div class="pz-win">
-         <div class="pz-card">
-           <h2>Solved!</h2>
-           <p class="pz-win-time"></p>
-           <p class="pz-win-moves"></p>
-           <p class="pz-win-best"></p>
-           <button class="pz-again">Play again</button>
-         </div>
+         <h2>Solved</h2>
+         <p class="pz-win-stats"></p>
        </div>
      </div>`;
   const $ = (q) => root.querySelector(q);
   const frame = $('.pz'), board = $('.pz-board');
-  frame.style.setProperty('--pz-tile', tile('#ffffff'));
+  frame.style.setProperty('--pz-tile', tile('#242426'));
   const win = $('.pz-win');
 
   let open = false;
@@ -136,9 +131,8 @@ export function mountPuzzle(root, os, { id, name, desc, game }) {
       const better = !was || n < was.moves || (n === was.moves && ms < was.ms);
       if (better) { best = { moves: n, ms }; os.store.set('best', best); }
       keep();
-      $('.pz-win-time').textContent = `Time: ${clock(ms)}`;
-      $('.pz-win-moves').textContent = `Moves: ${n}`;
-      $('.pz-win-best').textContent = better ? 'New best' : `Best: ${was.moves} ${was.moves === 1 ? 'move' : 'moves'} · ${clock(was.ms)}`;
+      // Just the word and one line; a tap anywhere deals the next game.
+      $('.pz-win-stats').textContent = `${n} ${n === 1 ? 'move' : 'moves'} \u00b7 ${clock(ms)}`;
       win.classList.add('on');
     },
   });
@@ -166,7 +160,7 @@ export function mountPuzzle(root, os, { id, name, desc, game }) {
     play.fresh();
   }
 
-  taps(win, '.pz-again', fresh, os);
+  taps(win, '.pz-win', fresh, os);
 
   return {
     show() { open = true; run(); },

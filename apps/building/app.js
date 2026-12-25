@@ -3,7 +3,7 @@
 // hours, a sky, weather and a street. The original is one page for a desk: the picture on the left,
 // an instrument panel on the right, a mouse. Here the picture is the whole square (three windows
 // wide, four floors high, the original's twelve units restacked), and one finger does the rest:
-//   tap a window        the view closes in on that unit, with what is going on in it underneath
+//   tap a window        the view closes in on that unit, with who is in and what they are doing underneath
 //   tap anywhere else   the picture steps back to half size and the instrument panel comes up
 //   drag up and down    a taller building scrolls
 // Left alone it tours its own units, as the original's kiosk mode does.
@@ -19,9 +19,7 @@ import {W,VH,FSTY,layout,settle,step,frame,cam,camTo,maxCam,reveal,restY,inView,
 
 const ZOOM=3,UX=48,UY=48;      /* looking into a unit: three times the size, its window at (48,48) on the panel */
 const TOUR_IDLE=40000,TOUR_STAY=10000;
-const PHASE=[[5,'night'],[7,'dawn'],[11.5,'morning'],[13.5,'midday'],[17.5,'afternoon'],[19.8,'dusk'],[23,'evening'],[24.1,'night']];
 const t12=m=>{const h=m/60|0;return (h%12||12)+':'+String(m%60).padStart(2,'0')+(h<12?' AM':' PM')};
-const two=n=>String(n).padStart(2,'0');
 /* the original's pixel arrow */
 const ARROW='<svg viewBox="0 0 9 7" width="18" height="14" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 0h1v1H3zM2 1h1v1H2zM1 2h1v1H1zM0 3h9v1H0zM1 4h1v1H1zM2 5h1v1H2zM3 6h1v1H3z"/></svg>';
 
@@ -33,19 +31,17 @@ export default {
   mount(root,os){
     root.innerHTML=`<div class="bs is-building">
       <div class="bs-stage"><canvas class="bs-cv" width="${W*2}" height="${VH*2}"></canvas></div>
-      <div class="bs-hint"><b>Tap a window to look inside</b><span>Tap anywhere else for the controls</span></div>
+      <p class="bs-hint" data-f="hint"></p>
       <section class="bs-unit">
-        <p class="bs-label"><span data-f="key"></span><i></i><b data-f="time"></b></p>
         <b class="bs-name" data-f="name"></b>
-        <div class="bs-cols">
-          <dl class="bs-rows"><dt>Type</dt><dd data-f="kind"></dd><dt>Style</dt><dd data-f="style"></dd><dt>Status</dt><dd data-f="open"></dd><dt>Hours</dt><dd data-f="hours"></dd></dl>
-          <dl class="bs-rows"><dt>People</dt><dd data-f="pop"></dd><dt>Activity</dt><dd data-f="act"></dd><dt>Lights</dt><dd data-f="lit"></dd></dl>
-        </div>
-        <div class="bs-bar"><button data-b="back">${ARROW}Back</button><button data-b="tenant">Tenant</button><button data-b="version"></button><button data-b="light"></button></div>
+        <p class="bs-dim" data-f="kind"></p>
+        <p class="bs-fact" data-f="open"></p>
+        <p class="bs-fact" data-f="pop"></p>
+        <div class="bs-bar"><button data-b="back">${ARROW}Back</button><button data-b="tenant">Tenant</button><button data-b="version">Version</button><button data-b="light"></button></div>
       </section>
       <section class="bs-desk">
-        <div class="bs-side bs-left"><p class="bs-dim">Time</p><b class="bs-clock" data-f="clock"></b><p data-f="day"></p><p class="bs-dim" data-f="phase"></p></div>
-        <dl class="bs-side bs-right bs-rows"><dt>Pop</dt><dd data-f="tpop"></dd><dt>Lit</dt><dd data-f="tlit"></dd><dt>Floors</dt><dd data-f="tfloors"></dd><dt>Units</dt><dd data-f="tunits"></dd></dl>
+        <b class="bs-side bs-left bs-clock" data-f="clock"></b>
+        <p class="bs-side bs-right"><b data-f="tpop"></b><b data-f="tlit"></b></p>
         <div class="bs-panel" data-on="time">
           <div class="bs-tab" data-tab="time">
             <div class="bs-sl bs-t24" data-s="time"><i></i></div>
@@ -62,11 +58,7 @@ export default {
           <div class="bs-bar" data-g="tabs"></div>
         </div>
       </section>
-      <section class="bs-pick">
-        <p class="bs-label"><span>Tenant</span><i></i><b data-f="pkey"></b></p>
-        <div class="bs-grid bs-four" data-g="biz"></div>
-        <p class="bs-dim bs-foot">Tap the selected tenant again for its next version</p>
-      </section>
+      <section class="bs-pick"><div class="bs-four" data-g="biz"></div></section>
     </div>`;
     const wrap=root.firstChild,q=s=>wrap.querySelector(s),F={};
     for(const el of wrap.querySelectorAll('[data-f]'))F[el.dataset.f]=el;
@@ -145,7 +137,9 @@ export default {
     seg('tour',[[false,'Off'],[true,'On']],()=>S.tour,v=>S.tour=v);
     seg('style',Object.keys(FSTY).map(k=>[k,FSTY[k].name]),()=>S.style,v=>{S.style=v;layout()});
     seg('tabs',[['back',ARROW+'Back'],['time','Time'],['weather','Weather'],['building','Building'],['style','Style']],()=>q('.bs-panel').dataset.on,v=>{if(v==='back')toBuilding();else q('.bs-panel').dataset.on=v});
-    seg('biz',TYPES.map(k=>[k,BIZ[k].name]),()=>S.sel&&S.sel.type,v=>{const r=S.sel;if(!r)return;if(r.type===v)setVar(r,(r.v+1)%NV);else{setType(r,v);setVar(r,Math.random()*NV|0)}picking=false;look()});
+    seg('biz',TYPES.map(k=>[k,BIZ[k].name]),()=>S.sel&&S.sel.type,v=>{const r=S.sel;if(r&&r.type!==v){setType(r,v);setVar(r,Math.random()*NV|0)}picking=false;look()});
+    /* the way out without choosing: bottom left, where Back is in the other views */
+    {const g=q('[data-g="biz"]'),b=document.createElement('button');b.innerHTML=ARROW+'Back';tap(b,()=>{picking=false;look()});g.insertBefore(b,g.children[(Math.ceil((TYPES.length+1)/4)-1)*4]||null)}
     const B=n=>q(`[data-b="${n}"]`);
     tap(B('back'),toBuilding);
     tap(B('tenant'),()=>{if(S.sel){picking=true;look();repaint()}});
@@ -153,24 +147,24 @@ export default {
     tap(B('light'),()=>{const r=S.sel;if(r){r.mode={auto:'on',on:'off',off:'auto'}[r.mode];repaint();save()}});
     tap(B('shuffle'),()=>{rooms.forEach(r=>{setType(r,pick(TYPES.filter(t=>t!=='vacant'||Math.random()<.3)));setVar(r,Math.random()*NV|0)});repaint();save()});
     tap(B('reset'),()=>{rooms.forEach(r=>{r.mode='auto';setType(r,homeType(r.f,r.c));setVar(r,0)});repaint();save()});
-    paints.push(()=>{const r=S.sel;if(!r)return;B('version').textContent='Version '+(r.v+1)+'/'+NV;B('light').textContent='Light '+r.mode;
-      put('key','Unit '+r.key);put('pkey','Unit '+r.key);{const n=rname(r);put('name',n);F.name.classList.toggle('is-long',n.length>27)}put('kind',r.biz.name);put('style',r.v?vname(r):'Standard')});
-    paints.push(()=>{const z=size();put('floors',two(z.rows));put('tfloors',two(z.rows));put('tunits',two(z.rows*z.cols))});
+    paints.push(()=>{const r=S.sel;if(!r)return;B('light').textContent='Light '+r.mode;
+      const n=rname(r);put('name',n);F.name.classList.toggle('is-long',n.length>27);put('kind',r.biz.name+(r.v?' / '+vname(r):''))});
+    paints.push(()=>put('floors',String(size().rows)));
 
     /* ---------- readouts ---------- */
-    const openOf=r=>{const b=r.biz;return b.open?(inSpan(hour(),b.open[0],b.open[1])?'Open':'Closed'):r.type==='vacant'?'Unlet':'Private'};
+    /* a business says when it next opens or shuts; a home or an office has no hours to give */
+    const hm=v=>t12(Math.round((((v%24)+24)%24)*60)%1440);
+    const openOf=r=>{const o=r.biz.open;return o?(inSpan(hour(),o[0],o[1])?'Open until '+hm(o[1]):'Closed until '+hm(o[0])):''};
     const actOf=r=>{const c={},sp=isSpin(r);for(const a of r.agents){const p=a.state==='at'?a.spot.pose:'walk',v=sp&&RIDES[p]?'Cycling':VERB[p]||'Standing';c[v]=(c[v]||0)+1}
-      const ks=Object.keys(c),still=ks.filter(k=>k!=='Walking');return r.agents.length?(still.length?still:ks).sort((a,b)=>c[b]-c[a]||(a<b?-1:1))[0]:'Empty'};
+      const ks=Object.keys(c),still=ks.filter(k=>k!=='Walking');return (still.length?still:ks).sort((a,b)=>c[b]-c[a]||(a<b?-1:1))[0]};
     function status(){
-      const m=S.t|0,r=S.sel,clock=t12(m),ph=PHASE.find(p=>m/60<p[0])[1],day=S.weekend?'Weekend':'Weekday';
+      const r=S.sel;
       if(view==='desk'){
-        put('clock',clock);put('day',day);put('phase',ph);timeShow();
-        put('tpop',two(rooms.reduce((a,x)=>a+x.agents.length,0)));put('tlit',two(rooms.filter(x=>x.lit).length)+'/'+two(rooms.length));
+        put('clock',t12(S.t|0));timeShow();
+        put('tpop',rooms.reduce((a,x)=>a+x.agents.length,0)+' people');put('tlit',rooms.filter(x=>x.lit).length+' of '+rooms.length+' lit');
       }else if(r){
-        const b=r.biz,hm=v=>t12(Math.round((((v%24)+24)%24)*60)%1440);
-        put('time',clock+' / '+day+' '+ph);
-        put('open',openOf(r));put('hours',b.open?hm(b.open[0])+' - '+hm(b.open[1]):'-');
-        put('pop',two(r.agents.length));put('act',actOf(r));put('lit',(r.lit?'On':'Off')+(r.mode==='auto'?' / auto':''));
+        const n=r.agents.length;
+        put('open',openOf(r));put('pop',n?n+(n>1?' people / ':' person / ')+actOf(r):'Nobody in');
       }
     }
 
@@ -227,7 +221,8 @@ export default {
       show(){
         idle=last=performance.now();tourNext=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
         clearTimeout(hintT);
-        if(!(seen.unit&&seen.desk)){hinting=true;look();hintT=setTimeout(()=>{hinting=false;look()},7000)}
+        /* one thing at a time, and only until it has been done once */
+        if(!(seen.unit&&seen.desk)){put('hint',seen.unit?'Tap the sky or street for the controls':'Tap a window to look inside');hinting=true;look();hintT=setTimeout(()=>{hinting=false;look()},7000)}
       },
       hide(){
         cancelAnimationFrame(raf);raf=0;clearTimeout(hintT);hinting=false;

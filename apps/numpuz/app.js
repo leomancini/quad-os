@@ -42,7 +42,7 @@ function generateSolvableBoard() {
 
 function game(el, api) {
   el.classList.add('np-board');
-  el.style.setProperty('--np-raised', tile('#dcdcdc'));
+  el.style.setProperty('--np-raised', tile('#3c3c40'));
   let html = '';
   for (let v = 1; v < COUNT; v++) html += `<div class="np-tile" data-v="${v}"><div class="np-face"><i></i><b>${v}</b><b class="np-ok">${v}</b></div></div>`;
   el.innerHTML = html;

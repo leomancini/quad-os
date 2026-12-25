@@ -1,17 +1,17 @@
-/* The frame of the three Puzzles games (puzzles.js): the board is the whole screen. The
-   games' own colours. Tiles are plain rounded squares; the corner ones sit 7 px inside the
+/* The frame of the three Puzzles games (puzzles.js): the board is the whole screen. Dark,
+   with the games' own red. Tiles are plain rounded squares; the corner ones sit 7 px inside the
    enclosure's window, so 18 px keeps them concentric with its 25. */
 .pz {
   --pz-red: #d32f2f;
-  --pz-green: #2e7d32;
-  --pz-raised: #dcdcdc;
-  --pz-dark: #1a1a1a;
-  --pz-muted: #5a5a5a;
-  --pz-tile: #fff;
+  --pz-green: #43a047;
+  --pz-raised: #3c3c40;
+  --pz-dark: #f2f2f2;   /* the words on a tile (the name is from the light original) */
+  --pz-muted: #a0a0a6;
+  --pz-tile: #242426;
   --pz-round: 18px;
   position: absolute;
   inset: 0;
-  background: #e8e8e8;
+  background: #000;
   color: var(--text);
   touch-action: none;
 }
@@ -21,44 +21,21 @@
   touch-action: none;
 }
 
-/* ---- solved ---- */
+/* ---- solved: the board dims, the word and one line over it; a tap deals again ---- */
 .pz-win {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  background: rgba(0, 0, 0, .7);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: rgba(0, 0, 0, .82);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity .35s ease, visibility 0s .35s;
+  transition: opacity .3s ease, visibility 0s .3s;
 }
-.pz-win.on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .35s ease; }
-.pz-card {
-  width: 420px;
-  padding: 48px 48px 44px;
-  border-radius: 25px;
-  background: #fff;
-  color: var(--pz-muted);
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  transform: scale(.9);
-  transition: transform .35s ease;
-}
-.pz-win.on .pz-card { transform: none; }
-.pz-card h2 { margin: 0 0 4px; font: 600 60px/1 var(--display); color: var(--pz-green); }
-.pz-card p { margin: 0; font-size: 30px; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.pz-card .pz-win-best { font-size: 26px; font-weight: 600; color: var(--pz-red); }
-.pz-again {
-  margin-top: 14px;
-  height: 84px;
-  border-radius: 12px;
-  background: var(--pz-red);
-  color: #fff;
-  font-size: 30px;
-  font-weight: 600;
-  transition: transform .2s ease;
-}
-.pz-again.pz-press { transform: scale(.96); }
+.pz-win.on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .3s ease; }
+.pz-win h2 { margin: 0; font: 600 96px/1 var(--display); letter-spacing: .02em; text-transform: uppercase; color: #fff; }
+.pz-win p { margin: 0; font: 600 30px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--pz-muted); font-variant-numeric: tabular-nums; }

@@ -40,8 +40,45 @@
 .cm-scan {
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, .14) 2px 4px);
+  /* Lines that lift and lines that deepen, turn about, blended as an overlay: each dark
+     line is paid back by the light one beside it, so the picture is no darker overall. */
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, .3) 0 3px, rgba(0, 0, 0, .15) 3px 6px);
+  mix-blend-mode: overlay;
 }
+.cm-plain .cm-scan { display: none; }
+
+/* Waiting for the stream: the camera's name and a spinner, over its still. */
+.cm-load {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .4s linear, visibility 0s .4s;   /* the cover comes off as a fade */
+  flex-direction: column-reverse;   /* the spinner above the name */
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: 0 48px;
+  background: rgba(0, 0, 0, .45);
+  text-align: center;
+}
+.cm-load.on { visibility: visible; opacity: 1; transition: none; }
+/* A YouTube camera shows nothing but this until its stream plays: no still first. */
+.cm-card.yt.waiting .cm-pic { visibility: hidden; }
+.cm-card.yt.waiting .cm-load { background: #000; }   /* and hides the player while it settles */
+.cm-load b { font: 600 56px/1 var(--display); letter-spacing: .02em; text-transform: uppercase; }
+.cm-load i {
+  width: 44px;
+  height: 44px;
+  box-sizing: border-box;
+  border: 5px solid rgba(255, 255, 255, .25);
+  border-top-color: #fff;
+  border-radius: 50%;
+}
+.cm-load.on i { animation: cm-spin .8s linear infinite; }
+@keyframes cm-spin { to { transform: rotate(360deg); } }
+.shot .cm-load i { animation: none; }
 
 /* Every view, as a grid over the whole square. */
 .cm-index {
@@ -57,11 +94,28 @@
   display: grid;
   place-items: center;
   padding: 8px;
-  border-right: 2px solid var(--rule);
-  border-bottom: 2px solid var(--rule);
   min-width: 0;
   text-align: center;
 }
-.cm-cell:nth-child(4n) { border-right: 0; }
 .cm-cell b { font: 600 29px/1.05 var(--display); letter-spacing: .02em; text-transform: uppercase; }
+.cm-cell img { width: 104px; height: 104px; display: block; }
+.cm-cell b:empty { display: none; }
+/* The view being looked at: lit behind. */
+.cm-cell { position: relative; }
+.cm-cell img, .cm-cell b { position: relative; }
+.cm-cell.on::before, .cm-cell.press::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 136px;
+  height: 136px;
+  margin: -68px 0 0 -68px;
+  background: #26262a;
+  /* Concentric with the enclosure's corner: in a corner cell the box sits 22 px in from
+     the panel's edge, 17 from the visible one, so its radius is the window's 25 less 17. */
+  border-radius: calc(var(--corner) - 22px + var(--edge));
+}
 .cm-cell.on b { color: var(--spot); }
+/* While one is pressed, only it is lit. */
+.cm-index.pressing .cm-cell.on:not(.press)::before { display: none; }

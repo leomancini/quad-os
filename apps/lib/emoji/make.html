@@ -1,0 +1,81 @@
+<!doctype html><meta charset="utf-8">
+<!-- Draws every emoji this computer's emoji font has (run on a Mac: Apple Color Emoji), each
+     centred on a transparent 160 px square (the size of the font's largest bitmaps). make.sh
+     opens this headless, a batch at a time (#from,count; #list for the list alone), and
+     writes img/<code points>.webp. There is no list of emoji to read on the computer, so the
+     list is built here: every candidate is tested against the browser's own Unicode data
+     (\p{RGI_Emoji}), then against the font (a sequence the font lacks is drawn as its parts,
+     wider than one glyph, and is left out). -->
+<body><pre id="out"></pre><script>
+const RGI = /^\p{RGI_Emoji}$/v, ZWJ = '\u200D', VS = '\uFE0F';
+const TONES = ['', '\u{1F3FB}', '\u{1F3FC}', '\u{1F3FD}', '\u{1F3FE}', '\u{1F3FF}'];
+const found = new Set();
+const tryIt = (s) => { if (RGI.test(s)) { found.add(s); return true; } return false; };
+
+// single code points, with the picture selector where they need it, and their skin tones
+const singles = [], bases = [];
+for (let cp = 0x23; cp <= 0x1FFFF; cp++) {
+  if (cp >= 0xD800 && cp <= 0xDFFF) continue;
+  const c = String.fromCodePoint(cp);
+  if (!/\p{Emoji}/u.test(c)) continue;
+  const s = tryIt(c) ? c : tryIt(c + VS) ? c + VS : null;
+  if (!s) continue;
+  singles.push(s);
+  if (/\p{Emoji_Modifier_Base}/u.test(c)) { bases.push(c); for (const t of TONES.slice(1)) tryIt(c + t); }
+}
+// keycaps, flags, the three flags written with tags
+for (const k of '0123456789#*') tryIt(k + VS + '\u20E3');
+for (let a = 0; a < 26; a++) for (let b = 0; b < 26; b++) tryIt(String.fromCodePoint(0x1F1E6 + a, 0x1F1E6 + b));
+for (const t of ['gbeng', 'gbsct', 'gbwls']) tryIt('\u{1F3F4}' + [...t].map((ch) => String.fromCodePoint(0xE0000 + ch.charCodeAt(0))).join('') + '\u{E007F}');
+// joined pairs: anything (in any skin tone) joined to anything
+const lefts = [...singles];
+for (const b of bases) for (const t of TONES.slice(1)) lefts.push(b + t);
+const pairs = [];
+for (const a of lefts) for (const b of singles) if (tryIt(a + ZWJ + b)) pairs.push(a + ZWJ + b);
+// ...and those joined on to a direction, a third thing, or a tone on the right
+const tails = ['\u27A1' + VS, '\u2640' + VS, '\u2642' + VS];
+for (const p of pairs) for (const t of tails) if (tryIt(p + ZWJ + t)) tryIt(p + ZWJ + t + ZWJ + '\u27A1' + VS);
+// couples, kisses, holding hands, in every pair of tones
+const people = ['\u{1F468}', '\u{1F469}', '\u{1F9D1}'];
+for (const a of people) for (const b of people) for (const ta of TONES) for (const tb of TONES) {
+  tryIt(a + ta + ZWJ + '\u2764' + VS + ZWJ + b + tb);
+  tryIt(a + ta + ZWJ + '\u2764' + VS + ZWJ + '\u{1F48B}' + ZWJ + b + tb);
+  tryIt(a + ta + ZWJ + '\u{1F91D}' + ZWJ + b + tb);
+  tryIt('\u{1FAF1}' + ta + ZWJ + '\u{1FAF2}' + tb);
+}
+// families
+const grown = ['\u{1F468}', '\u{1F469}', '\u{1F9D1}'], young = ['\u{1F466}', '\u{1F467}', '\u{1F9D2}'];
+for (const a of grown) for (const b of ['', ...grown]) for (const c of young) for (const d of ['', ...young]) {
+  tryIt([a, b, c, d].filter(Boolean).join(ZWJ));
+}
+
+const key = (s) => [...s].map((ch) => ch.codePointAt(0)).filter((cp) => cp !== 0xFE0F).map((cp) => cp.toString(16)).join('-');
+const SIZE = 160, FONT = 132;
+const c = document.createElement('canvas');
+c.width = c.height = SIZE;
+const g = c.getContext('2d', { willReadFrequently: true });
+g.font = `${FONT}px "Apple Color Emoji"`;
+g.textAlign = 'center';
+g.textBaseline = 'middle';
+// one glyph is an em wide; a sequence the font does not have comes out as two or more
+const all = [...found].filter((s) => g.measureText(s).width < FONT * 1.2);
+
+const [from, count] = location.hash.slice(1).split(',').map(Number);
+const out = {};
+if (location.hash === '#list') out.list = all.map((s) => [key(s), s]);
+else for (const s of all.slice(from, from + count)) {
+  g.clearRect(0, 0, SIZE, SIZE);
+  g.fillText(s, SIZE / 2, SIZE / 2);
+  // centre what was drawn: a glyph does not sit in the middle of its own box
+  const px = g.getImageData(0, 0, SIZE, SIZE).data;
+  let x0 = SIZE, y0 = SIZE, x1 = -1, y1 = -1;
+  for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
+    if (px[(y * SIZE + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  if (x1 < 0) continue;
+  g.clearRect(0, 0, SIZE, SIZE);
+  g.fillText(s, SIZE / 2 + Math.round(SIZE / 2 - (x0 + x1 + 1) / 2), SIZE / 2 + Math.round(SIZE / 2 - (y0 + y1 + 1) / 2));
+  out[key(s)] = c.toDataURL('image/png');
+}
+document.getElementById('out').textContent = JSON.stringify(out);
+</script>

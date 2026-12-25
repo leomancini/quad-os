@@ -36,7 +36,7 @@ function generatePuzzle() {
 function game(board, api) {
   board.classList.add('lt-board');
   board.style.setProperty('--lt-lit', tile('#d32f2f'));
-  board.style.setProperty('--lt-done', tile('#2e7d32'));
+  board.style.setProperty('--lt-done', tile('#43a047'));
   // A light is a white tile with a red one over it, faded in and out (only opacity moves),
   // and a green one for the flourish at the end.
   board.innerHTML = '<button class="lt-cell"><i class="lt-lit"></i><i class="lt-done"></i></button>'.repeat(TOTAL);

@@ -32,7 +32,7 @@
   display: grid;
   grid-template-columns: repeat(var(--n, 3), 1fr);
   grid-template-rows: repeat(var(--n, 3), 1fr);
-  gap: var(--gap);
+  gap: 22px;   /* between tiles: wider than their inset from the window, which stays --gap so the corners stay concentric */
   padding: calc(var(--edge) + var(--gap));
 }
 /* A tile is a square slot, filled by a picture of its app, or the clock. Sizes inside a slot are in cqw (hundredths of the slot's width), so a tile looks

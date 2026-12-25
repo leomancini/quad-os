@@ -100,8 +100,8 @@ function fill(c, e) {
 // Measured on a canvas, not in the page: a closed app's window is not laid out.
 function size(c) {
   if (!c.entry) return;
-  c.name.style.fontSize = `${fit(c.entry.name.toUpperCase(), NAME_FONT, 648, 112, 0.01)}px`;
-  c.abilities.style.fontSize = `${Math.max(17, fit(c.abilities.textContent.toUpperCase(), FACT_FONT, 400, 26, 0.02))}px`;
+  c.name.style.fontSize = `${fit(c.entry.name.toUpperCase(), NAME_FONT, 648, 60, 0.01)}px`;
+  c.abilities.style.fontSize = `${Math.max(17, fit(c.abilities.textContent.toUpperCase(), FACT_FONT, 400, 30, 0.02))}px`;
 }
 function setArt(c, img, pixel) {
   if (!img) { c.art.replaceChildren(); return; }
@@ -147,8 +147,10 @@ export default {
     let front = 0;                       // which card is showing
     const note = el('div', 'pk-note');   // a calm line when the network is not there
     const blank = el('div', 'pk-blank'); // shown only when there is nothing at all to show
-    const bar = el('div', 'pk-bar');     // fills over the 30 s an entry is held
-    root.append(cards[0].card, cards[1].card, bar, note, blank);
+    const track = el('div', 'pk-bar');   // a rounded track at the very bottom...
+    const bar = el('i');                 // ...filled over the 30 s an entry is held
+    track.append(bar);
+    root.append(cards[0].card, cards[1].card, track, note, blank);
 
     let open = false;
     let busy = false;
@@ -166,7 +168,7 @@ export default {
     function schedule(ms) {
       clearTimeout(timer);
       progress?.cancel();
-      progress = bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: HOLD, fill: 'forwards' });
+      progress = bar.animate([{ transform: 'translateX(-100%)' }, { transform: 'translateX(0)' }], { duration: HOLD, fill: 'forwards' });
       progress.currentTime = Math.max(0, HOLD - ms);
       timer = setTimeout(advance, ms);
     }
@@ -200,9 +202,17 @@ export default {
       return res;
     }
 
-    // One new random entry: one JSON request, then its one image, decoded before the swap.
-    async function advance() {
+    // The entries seen, in order, and which of them is showing: a tap on the left goes back
+    // through them, a tap on the right comes forward again and then on to new ones.
+    const seen = [];
+    let place = -1;
+
+    // The next entry (by = 1: a new random one once past the last seen) or the one before
+    // (by = -1): one JSON request, then its one image, decoded before the swap.
+    async function advance(by = 1) {
+      if (typeof by !== 'number') by = 1;   // called by the timer
       if (busy || !open) return;
+      if (by < 0 && place < 1) return;      // nothing before the first
       busy = true;
       const mine = ++run;
       stop();
@@ -212,8 +222,9 @@ export default {
       const { signal } = ctl;
       const giveUp = setTimeout(() => ctl?.abort(), TIMEOUT);
       try {
-        let id;
-        do { id = 1 + Math.floor(Math.random() * COUNT); } while (id === showing()?.id);
+        let id = seen[place + by];
+        const fresh = id == null;
+        if (fresh) do { id = 1 + Math.floor(Math.random() * COUNT); } while (id === showing()?.id);
         const entry = slim(await (await get(API + id, signal)).json());
         const src = entry.art || entry.sprite;
         let img = null;
@@ -224,6 +235,8 @@ export default {
         }
         if (mine !== run || !open) { if (img) URL.revokeObjectURL(img.src); return; }
         swap(entry, img, !entry.art);
+        if (fresh) { seen.length = place + 1; seen.push(id); if (seen.length > 200) seen.shift(); place = seen.length - 1; }
+        else place += by;
         shownAt = Date.now();
         os.store.set('entry', { ...entry, at: shownAt });
         if (blob) keepImage(src, blob);
@@ -244,7 +257,7 @@ export default {
       }
     }
 
-    // ---- one finger: a tap anywhere, or a sideways swipe, asks for another ----
+    // ---- one finger: a tap on either half, or a sideways swipe ----
     let down = null;
     root.addEventListener('pointerdown', (e) => {
       if (!e.isPrimary) return;
@@ -258,7 +271,12 @@ export default {
       down = null;
       const tap = Math.abs(dx) < 14 && Math.abs(dy) < 14;
       const swipe = Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5;
-      if (tap || swipe) advance();
+      // A tap on the left half goes back, on the right half goes on; a swipe likewise
+      // (to the right is back, as if pulling the last one into view).
+      const box = root.getBoundingClientRect();
+      const left = (e.clientX - box.left) < box.width / 2;
+      if (tap) advance(left && showing() ? -1 : 1);
+      else if (swipe) advance(dx > 0 ? -1 : 1);
     });
     root.addEventListener('pointercancel', () => { down = null; });
 
@@ -269,6 +287,8 @@ export default {
       shownAt = kept.at || 0;
       fill(cards[0], kept);
       cards[0].card.classList.add('on');
+      seen.push(kept.id);
+      place = 0;
     } else {
       setBlank('Pok\u00e9mon');
     }
