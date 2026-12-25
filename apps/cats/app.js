@@ -1,6 +1,8 @@
 // Cats: something small that moves, for a cat to watch and paw at. One thing to a page, each
 // moving the way the real one does: a koi that glides and turns, a ladybird and a mouse that
-// run and stop, a laser dot that darts, and a Mac pointer that someone seems to be moving.
+// run and then creep, a laser dot that darts, and a Mac pointer that someone seems to be moving.
+// Nothing ever stops dead (a still picture is nothing to a cat): between its runs a thing
+// slows right down and keeps going.
 // Swipe sideways for the next one. A paw that lands near the thing sends it off in a hurry.
 //
 // A paw is not a finger: it would step through the pages on every swat at a side, so here a
@@ -38,8 +40,9 @@ function steer(a, dt, turn) {
 }
 const walker = () => ({ x: rand(200, 520), y: rand(200, 520), heading: rand(0, TAU), speed: 0, phase: 0, to: somewhere(), wait: 0, rush: 0 });
 
-// Something that runs and stops (a ladybird, a mouse): `run` px/s for a while towards
-// somewhere, then still for a while, sometimes turning on the spot.
+// Something that runs and then creeps (a ladybird, a mouse): `run` px/s for a while towards
+// somewhere, then a slow crawl towards a spot nearby for a while. It never stands still.
+const CREEP = 0.09;   // of its running speed
 function runAndStop(a, dt, { run, turn, runFor, stopFor, off }) {
   a.rush = Math.max(0, a.rush - dt);
   a.wait -= dt;
@@ -50,11 +53,15 @@ function runAndStop(a, dt, { run, turn, runFor, stopFor, off }) {
     if (far(a, a.to) < 40 || (a.wait <= 0 && !a.rush)) {
       a.going = false;
       a.wait = rand(...stopFor);
-      // Having left the panel, it comes back in from wherever it is.
+      // Having left the panel, it is out of sight a little longer, then comes back in.
       if (a.x < 0 || a.x > SIZE || a.y < 0 || a.y > SIZE) a.wait = rand(0.6, 2.2);
+      // Where it crawls to meanwhile: a little way off, and inside the panel.
+      a.to = { x: clamp(a.x + rand(-130, 130), 60, SIZE - 60), y: clamp(a.y + rand(-130, 130), 60, SIZE - 60) };
     }
   } else {
-    a.speed = 0;
+    a.speed += (run * CREEP - a.speed) * Math.min(1, dt * 9);   // quick to slow, as it was quick to go
+    steer(a, dt, turn * 0.35);
+    if (far(a, a.to) < 30) a.to = { x: clamp(a.x + rand(-130, 130), 60, SIZE - 60), y: clamp(a.y + rand(-130, 130), 60, SIZE - 60) };
     if (a.wait <= 0) { a.going = true; a.to = somewhere(off); a.wait = rand(...runFor); }
   }
 }
@@ -180,12 +187,15 @@ const SCENES = [
   },
   {
     name: 'Laser',
-    make: () => ({ x: 360, y: 360, to: { x: 360, y: 360 }, wait: 0.5, phase: 0, trail: [] }),
-    // It darts to a spot, trembles there a moment as a held pointer does, and darts again.
+    make: () => ({ x: 360, y: 360, to: { x: 360, y: 360 }, wait: 0.5, phase: 0, drift: 0, trail: [] }),
+    // It darts to a spot, trembles and slides slowly on from there as a held pointer does,
+    // and darts again.
     step(a, dt) {
       a.phase += dt;
       a.wait -= dt;
-      if (a.wait <= 0) { a.to = somewhere(0.08); a.wait = rand(0.25, 1.5); }
+      if (a.wait <= 0) { a.to = somewhere(0.08); a.wait = rand(0.25, 1.5); a.drift = rand(0, TAU); }
+      a.to.x += Math.cos(a.drift) * 34 * dt;
+      a.to.y += Math.sin(a.drift) * 34 * dt;
       const k = Math.min(1, dt * 14);
       a.x += (a.to.x + Math.sin(a.phase * 23) * 3 - a.x) * k;
       a.y += (a.to.y + Math.cos(a.phase * 19) * 3 - a.y) * k;
@@ -211,19 +221,28 @@ const SCENES = [
   },
   {
     name: 'Pointer',
-    make: () => ({ x: 300, y: 300, from: { x: 300, y: 300 }, to: { x: 300, y: 300 }, t: 1, dur: 1, wait: 0.6 }),
+    make: () => ({ x: 300, y: 300, from: { x: 300, y: 300 }, to: { x: 300, y: 300 }, t: 1, dur: 1, wait: 0.6, drift: 0 }),
     // Moved as a hand moves a mouse: off the mark slowly, quick in the middle, slowing into
-    // place; then a pause, and now and then only a small move nearby.
+    // place; then it only edges along for a while (a hand resting on the mouse), and now and
+    // then makes just a small move nearby.
     step(a, dt) {
       if (a.t < 1) {
         a.t = Math.min(1, a.t + dt / a.dur);
         const k = a.t * a.t * a.t * (a.t * (6 * a.t - 15) + 10);
         a.x = a.from.x + (a.to.x - a.from.x) * k;
         a.y = a.from.y + (a.to.y - a.from.y) * k;
+        if (a.t === 1) a.drift = rand(0, TAU);
         return;
       }
       a.wait -= dt;
-      if (a.wait > 0) return;
+      if (a.wait > 0) {
+        // At an edge it turns back in, so it is never held still against one.
+        const x = a.x + Math.cos(a.drift) * 22 * dt, y = a.y + Math.sin(a.drift) * 22 * dt;
+        if (x < 20 || x > SIZE - 60) a.drift = Math.PI - a.drift;
+        else if (y < 20 || y > SIZE - 80) a.drift = -a.drift;
+        else { a.x = x; a.y = y; }
+        return;
+      }
       const near = Math.random() < 0.3;
       const to = near ? { x: clamp(a.x + rand(-90, 90), 20, SIZE - 60), y: clamp(a.y + rand(-90, 90), 20, SIZE - 80) }
         : { x: rand(30, SIZE - 80), y: rand(30, SIZE - 100) };
