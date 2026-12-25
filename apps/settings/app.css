@@ -45,11 +45,10 @@ html.simulator .st-acts { grid-template-columns: 1fr; }
 .st-btn {
   height: 96px;
   border-radius: var(--tile);
-  background: var(--text);
-  color: #000;
+  background: var(--rule);   /* dark grey, white type */
   font: 600 28px/1 var(--display);
   letter-spacing: .03em;
   text-transform: uppercase;
   text-align: center;
 }
-.st-btn:active { background: var(--dim); }
+.st-btn:active { background: #4a4a4a; }
