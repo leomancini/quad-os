@@ -19,6 +19,7 @@
 // loaded, polled or played while the app is closed.
 import SNAPSHOT from './list.js';
 import { ORDER, NAMES, EMOJI, zoneOf } from './places.js';
+import { nav } from '../lib/nav.js';
 import { emojiEl } from '../lib/emoji.js?3';   // ?2: past copies of the old file that browsers kept
 
 const SIZE = 720;
@@ -28,7 +29,6 @@ const STILL_MS = 2000;       // NYC DOT stills change about every 2 s (the site 
 const POSTER_MS = 300000;    // YouTube serves a stream's still with max-age=300
 const RETRY_MS = 20000;      // a camera that did not answer is asked again after this
 const PLAYER_CHROME_MS = 9000;   // how long after it starts playing a YouTube player still shows its own controls
-const HOLD_MS = 600;          // a finger held still this long is a long press
 const START_MS = 25000;      // a player that has not started by now is given up on, for a while
 const REST_MS = 60000;       // ...this long
 const RENEW_MS = 3 * 3600e3; // a player left running is started afresh this often
@@ -481,68 +481,35 @@ export default {
     }
 
     // ---- the finger ----
-    // The row follows a sideways drag; let go past a fifth of the way, or with a flick, and
-    // it carries on to the next camera.
-    let touch = null;
-    const point = (e) => {
-      const box = root.getBoundingClientRect();
-      const k = SIZE / (box.width || SIZE);
-      return { x: (e.clientX - box.left) * k, y: (e.clientY - box.top) * k };
-    };
-    root.addEventListener('pointerdown', (e) => {
-      if (!e.isPrimary || touch) return;
-      land();   // a touch during a glide finishes it at once
-      try { root.setPointerCapture(e.pointerId); } catch { /* synthetic pointer */ }
-      const p = point(e);
-      touch = { id: e.pointerId, x: p.x, y: p.y, drag: false, far: 0, trail: [[performance.now(), p.x]] };
-      if (index.classList.contains('on')) press(cellAt(p.x, p.y));
-      // Held still on a camera: the scan lines go off, or come back.
-      else touch.hold = setTimeout(() => {
-        if (!touch || touch.drag || touch.far > 14) return;
-        touch.held = true;
+    // The finger (lib/nav.js). The row follows a sideways drag; a tap brings up the grid of
+    // views (and on the grid, picks one); held still on a camera, the scan lines go off, or
+    // come back.
+    const onIndex = () => index.classList.contains('on');
+    nav(root, os, {
+      sides: false,
+      capture: true,
+      down(e, p) {
+        land();   // a touch during a glide finishes it at once
+        if (onIndex()) press(cellAt(p.x, p.y));
+      },
+      stray: () => press(-1),   // no longer a tap
+      up: () => press(-1),
+      tap(p) {
+        if (!cams.length) return;
+        if (onIndex()) tapIndex(p.x, p.y); else showIndex(true, true);
+      },
+      hold() {
+        if (onIndex()) return false;
         lines = !lines;
         os.store.set('lines', lines);
         root.classList.toggle('cm-plain', !lines);
-      }, HOLD_MS);
+      },
+      drag: {
+        start: () => !onIndex() && cams[at]?.of > 1,
+        move(dx) { offset = dx; place(false); },
+        end: (dir) => slide(dir),
+      },
     });
-    root.addEventListener('pointermove', (e) => {
-      if (!touch || e.pointerId !== touch.id) return;
-      const p = point(e), dx = p.x - touch.x, dy = p.y - touch.y;
-      touch.far = Math.max(touch.far, Math.hypot(dx, dy));
-      if (touch.far > 14) press(-1);   // no longer a tap
-      if (!touch.drag) {
-        if (index.classList.contains('on') || !(cams[at]?.of > 1) || Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy)) return;
-        touch.drag = true;
-        touch.from = dx;   // it moves from where the finger is now, so it does not jump to catch up
-      }
-      touch.trail.push([performance.now(), p.x]);
-      if (touch.trail.length > 6) touch.trail.shift();
-      offset = Math.max(-SIZE, Math.min(SIZE, dx - touch.from));
-      place(false);
-    });
-    function release(e, cancelled) {
-      if (!touch || e.pointerId !== touch.id) return;
-      const was = touch, p = point(e);
-      touch = null;
-      clearTimeout(was.hold);
-      press(-1);
-      if (!was.drag) {
-        if (cancelled || was.held || was.far > 14 || !cams.length) return;
-        if (index.classList.contains('on')) tapIndex(p.x, p.y); else showIndex(true, true);
-        return;
-      }
-      const [t0, x0] = was.trail[0];
-      const dt = performance.now() - t0;
-      const speed = dt > 0 ? (p.x - x0) / dt : 0;   // px per ms, rightward
-      let dir = 0;
-      if (!cancelled) {
-        if (Math.abs(offset) > SIZE / 5) dir = offset < 0 ? 1 : -1;
-        else if (Math.abs(speed) > 0.3 && Math.abs(offset) > 24 && Math.sign(speed) === Math.sign(offset)) dir = offset < 0 ? 1 : -1;
-      }
-      slide(dir);
-    }
-    root.addEventListener('pointerup', (e) => release(e, false));
-    root.addEventListener('pointercancel', (e) => release(e, true));
 
     // ---- keeping the list current ----
     // GitHub lists the config files with an id for each one's contents; only files whose id

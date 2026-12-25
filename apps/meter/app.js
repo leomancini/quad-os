@@ -53,7 +53,7 @@ function reading(data) {
   return { title: title.slice(0, 160), p, volume: Number(data.volume) || 0, at: Date.now() };
 }
 
-import { sideNav } from '../lib/sides.js';
+import { nav } from '../lib/nav.js';
 
 export default {
   id: 'meter',
@@ -197,16 +197,16 @@ export default {
       shake = setTimeout(quiver, 120 + Math.random() * 220);
     }
 
-    // A tap on the right half goes on to another reading, one on the left half back to the last
-    // (lib/sides.js; no glow on the left when there is nothing to go back to).
-    sideNav(el, os, {
+    // A tap on the right half (or a swipe to the left) goes on to another reading, the other
+    // way back to the last (lib/nav.js; no shade on the left when there is nothing to go back to).
+    nav(el, os, {
       rgb: '255, 255, 255',
       strength: 0.14,
-      can: (left) => !left || place > 0,
-      go(left) {
+      can: (dir) => dir > 0 || place > 0,
+      go(dir) {
         if (performance.now() - asked < AGAIN) return;
         asked = performance.now();
-        go(left && place > 0 ? -1 : 1);
+        go(dir < 0 && place > 0 ? -1 : 1);
       },
     });
 

@@ -12,6 +12,8 @@
 // open. The game in progress and the best score are kept in os.store. The original ranks
 // scores on a server (fewest moves, then least time); here the same order picks the best
 // kept on the device.
+import { nav } from './nav.js';
+
 const sheet = document.createElement('link');
 sheet.rel = 'stylesheet';
 sheet.href = new URL('./puzzles.css', import.meta.url).href;
@@ -21,7 +23,6 @@ export const BOARD = 720;
 export const GAP = 12;
 // The side of a tile on a board n tiles wide: 165 px at 4.
 export const cellOf = (n) => (BOARD - GAP * (n + 1)) / n;
-const HOLD_MS = 600;   // a press this long, without moving, is a long press
 // A tile of the given colour, as a CSS background value (its shape is puzzles.css's).
 export const tile = (fill) => fill;
 
@@ -186,8 +187,7 @@ export function mountPuzzle(root, os, { id, name, desc, game, sizes = [4], start
   taps(win, '.pz-win', fresh, os);
 
   // ---- a long press anywhere: the next size of board, and a new game on it ----
-  let hold = null, noteTimer = 0;
-  const letGo = () => { if (hold) clearTimeout(hold.timer); hold = null; };
+  let noteTimer = 0;
   function nextSize() {
     level = (level + 1) % sizes.length;
     os.store.set('level', level);
@@ -205,24 +205,13 @@ export function mountPuzzle(root, os, { id, name, desc, game, sizes = [4], start
     clearTimeout(noteTimer);
     noteTimer = setTimeout(() => sizeNote.classList.remove('on'), 1100);
   }
-  if (sizes.length > 1) {
-    frame.addEventListener('pointerdown', (e) => {
-      if (!e.isPrimary) return;
-      letGo();
-      hold = { id: e.pointerId, x: e.clientX, y: e.clientY, timer: setTimeout(() => { hold = null; nextSize(); }, HOLD_MS) };
-    });
-    frame.addEventListener('pointermove', (e) => {
-      if (hold && e.pointerId === hold.id && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) / os.scale() > 14) letGo();
-    });
-    frame.addEventListener('pointerup', letGo);
-    frame.addEventListener('pointercancel', letGo);
-  }
+  const holding = nav(frame, os, { sides: false, hold: () => (sizes.length > 1 ? nextSize() : false) });   // lib/nav.js
 
   return {
     show() { open = true; run(); },
     hide() {
       open = false;
-      letGo();
+      holding.cancel();
       clearTimeout(noteTimer);
       sizeNote.classList.remove('on');
       settle(true);

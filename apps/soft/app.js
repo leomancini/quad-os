@@ -13,7 +13,7 @@
 // up the one on each side of it moves too, drawn by turns on the frames between; the ones
 // beyond are stills of their patterns, painted one a frame when they are needed.
 import { N, NAMES, PHASE_WRAP, buildLut, draw, hsv } from './engine.js';
-import { tapSides } from '../lib/sides.js';
+import { nav } from '../lib/nav.js';
 
 const NVIZ = NAMES.length;
 const HUE_TOP = 232;        // hue wraps at 256 (back to red); the range stops at pink
@@ -78,7 +78,6 @@ export default {
     const view = el.querySelector('.sf-view');
     const sides = new Map([...el.querySelectorAll('.sf-side')].map((c) => [+c.dataset.at, c.getContext('2d', { alpha: false })]));
     const wrap = (v) => ((v % NVIZ) + NVIZ) % NVIZ;
-    const tapMark = tapSides(el);
     const nameEl = el.querySelector('.sf-name');
     const sliderEls = new Map(SLIDERS.map((s) => [s.key, el.querySelector(`.sf-s[data-key="${s.key}"]`)]));
 
@@ -194,7 +193,7 @@ export default {
       track.style.transition = ms ? `transform ${ms}ms cubic-bezier(.2, .8, .2, 1)` : 'none';
       track.style.transform = x ? `translateX(${x}px)` : '';
     };
-    let press = null;     // { id, x, y, t, drag, dir }
+    let press = { dir: 0 };   // the touch in hand: which neighbour it has brought into being
     let settling = 0;     // the timer of a slide still running
     function beside(dir) {   // bring the neighbour on that side into being
       if (press.dir === dir) return;
@@ -229,52 +228,34 @@ export default {
       dirty = true;
       kick();
     }
-    el.addEventListener('pointerdown', (e) => {
-      if (press || settling || !e.isPrimary) return;
-      if (!e.target.closest('.sf-stage')) return;   // the controls look after themselves
-      press = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), drag: false, dir: 0 };
-      // Full screen, a tap on the left or right third steps to the pattern that way (the
-      // middle third brings up the controls). Not in the bottom strip, where a swipe up to
-      // close the app begins.
-      const box = el.getBoundingClientRect(), x = (e.clientX - box.left) / box.width;
-      press.third = controlsUp() ? 0 : x < 1 / 3 ? -1 : x > 2 / 3 ? 1 : 0;
-      if (press.third) tapMark.press(press.third < 0, e);
+    // The finger (lib/nav.js). Full screen, a tap on the left or right third steps to the
+    // pattern that way and the middle third brings up the controls; with the controls up, a
+    // tap on the card showing at either side slides to it and one on the middle card puts
+    // them away. A sideways drag takes the row with it either way.
+    const touches = nav(el, os, {
+      down(e) {
+        if (settling || !e.target.closest('.sf-stage')) return 'ignore';   // the controls look after themselves
+        press = { dir: 0 };
+      },
+      up: rest,
+      side: (p) => (controlsUp() ? (p.x < 145 ? -1 : p.x > 575 ? 1 : 0) : p.x < 240 ? -1 : p.x > 480 ? 1 : 0),
+      can: () => !controlsUp(),   // the shade is for the full-screen picture only
+      go(dir) {
+        if (settling) return;
+        if (!controlsUp()) paintSide(dir);
+        slide(dir);
+      },
+      tap() { if (!settling) setControls(!controlsUp()); },
+      drag: {
+        start: () => !settling,
+        move(dx) {
+          beside(dx < 0 ? 1 : -1);
+          const sc = controlsUp() ? SMALL : 1;   // the finger keeps hold of the card under it
+          put(Math.max(-PITCH, Math.min(PITCH, dx / sc)), 0);
+        },
+        end(dir) { if (dir) beside(dir); slide(dir); },
+      },
     });
-    el.addEventListener('pointermove', (e) => {
-      if (!press || press.id !== e.pointerId) return;
-      const k = os.scale() || 1, dx = (e.clientX - press.x) / k, dy = (e.clientY - press.y) / k;
-      if (Math.hypot(dx, dy) > 14) tapMark.cancel();   // a finger that moves is not tapping
-      if (!press.drag) {
-        if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy)) return;
-        press.drag = true;
-        el.setPointerCapture(e.pointerId);
-      }
-      beside(dx < 0 ? 1 : -1);
-      const sc = controlsUp() ? SMALL : 1;   // the finger keeps hold of the card under it
-      put(Math.max(-PITCH, Math.min(PITCH, dx / sc)), 0);
-    });
-    const lift = (e) => {
-      if (!press || press.id !== e.pointerId) return;
-      const p = press;
-      press = null;
-      const k = os.scale() || 1, dx = (e.clientX - p.x) / k;
-      tapMark.release();
-      rest();
-      if (!p.drag) {
-        // A tap on the card: the controls come up, or go away.
-        if (e.type === 'pointerup' && Math.abs(dx) < 14 && Math.abs(e.clientY - p.y) / k < 14) {
-          // With the controls up, a tap on the card showing at either side slides to it.
-          const x = (e.clientX - el.getBoundingClientRect().left) / k;
-          if (controlsUp() && (x < 145 || x > 575)) slide(x < 145 ? -1 : 1);
-          else if (p.third) { paintSide(p.third); slide(p.third); }
-          else setControls(!controlsUp());
-        }
-        return;
-      }
-      const fast = Math.abs(dx) / Math.max(1, performance.now() - p.t) > 0.5;   // px a ms: a flick
-      const go = e.type === 'pointerup' && (Math.abs(dx) > 180 || (fast && Math.abs(dx) > 30));
-      slide(go ? p.dir : 0);
-    };
     // Glide the row on to the next card that way (or, 0, back to where it was).
     function slide(dir) {
       // With the controls up the card coming to the middle brightens as it arrives, and the
@@ -283,8 +264,6 @@ export default {
       put(-dir * PITCH, SLIDE_MS);
       settling = setTimeout(finish, SLIDE_MS + 20, dir);
     }
-    el.addEventListener('pointerup', lift);
-    el.addEventListener('pointercancel', lift);
 
     // Sliders: the value goes where the finger is, from the first touch.
     for (const s of SLIDERS) {
@@ -342,9 +321,10 @@ export default {
         clearTimeout(idle);
         el.classList.remove('ctl');   // the tile is a picture of the pattern, not of its controls
         if (settling) { clearTimeout(settling); finish(0); }
-        else if (press) put(0, 0);
+        else put(0, 0);
+        touches.cancel();
         todo = [];
-        press = null;
+        press = { dir: 0 };
         save();
       },
     };

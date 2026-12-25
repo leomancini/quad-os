@@ -29,6 +29,9 @@ addEventListener('dragstart', (e) => e.preventDefault());
 try {
   const reply = await fetch('/boot-id', { signal: AbortSignal.timeout(2000) });
   const boot = reply.ok ? (await reply.text()).trim() : '';
+  // An answer with nothing in it (or none of the kind at all): this is not the panel but a
+  // plain web host, with no backlight, no rotation and no emoji pictures to ask after.
+  if (!boot) globalThis.QuadNoPanel = true;
   if (boot && boot !== localStorage.getItem('quad.boot')) {
     Object.keys(localStorage)
       .filter((k) => k.startsWith('quad:') || k.startsWith('quad.shot.'))

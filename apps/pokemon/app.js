@@ -12,7 +12,6 @@
 const API = 'https://pokeapi.co/api/v2/pokemon/';
 const COUNT = 1025;        // ids 1 to 1025, as the original draws them
 const FIRST = 151;         // the original set: ids 1 to 151
-const HOLD_MS = 600;       // a press this long swaps between the original set and all of them
 const HOLD = 10000;        // ms each one is held
 const TIMEOUT = 12000;     // ms before a request is given up
 const FADE = 450;          // ms, matches app.css
@@ -183,7 +182,7 @@ async function picture(blob) {
   return img;
 }
 
-import { tapSides, TAP_SLOP } from '../lib/sides.js';
+import { nav } from '../lib/nav.js';
 
 export default {
   id: 'pokemon',
@@ -200,7 +199,6 @@ export default {
     const bar = el('i');                 // ...filled over the 30 s an entry is held
     track.append(bar);
     root.append(cards[0].card, cards[1].card, track, note, blank);
-    const shade = tapSides(root);   // which side a tap landed on (lib/sides.js)
     // Which ones are drawn from: the original 151, or all of them. A long press swaps.
     let set = os.store.get('set', 'all') === 'first' ? 'first' : 'all';
     const anyId = () => 1 + Math.floor(Math.random() * (set === 'first' ? FIRST : COUNT));
@@ -348,19 +346,12 @@ export default {
       }
     }
 
-    // ---- one finger: a tap on either half, or a sideways swipe ----
-    let down = null;
-    root.addEventListener('pointerdown', (e) => {
-      if (!e.isPrimary) return;
-      down = { id: e.pointerId, x: e.clientX, y: e.clientY };
-      // A soft shade at the side being pressed (lib/sides.js; none on the left when there is
-      // nothing before).
-      const box = root.getBoundingClientRect();
-      const left = (e.clientX - box.left) < box.width / 2;
-      if (showing() && (!left || place > 0)) shade.press(left, e);
-      // Held still (and not in the bottom strip, where a swipe up to close begins): the other set.
-      const touch = down;
-      if (e.clientY - box.top < box.height * 0.9) touch.hold = setTimeout(() => { if (down === touch) { touch.spent = true; shade.cancel(); swapSet(); } }, HOLD_MS);
+    // ---- one finger (lib/nav.js): a tap on either half or a sideways swipe steps (to the
+    // right is back, as if pulling the last one into view); a long press swaps the set ----
+    const touches = nav(root, os, {
+      can: (dir) => !!showing() && (dir > 0 || place > 0),
+      go: (dir) => advance(dir < 0 && showing() ? -1 : 1),
+      hold: swapSet,
     });
     function swapSet() {
       set = set === 'first' ? 'all' : 'first';
@@ -376,35 +367,6 @@ export default {
       seen.length = Math.max(0, place + 1);
       advance(1);
     }
-    // A finger that moves is not tapping: the shade goes at once.
-    root.addEventListener('pointermove', (e) => {
-      if (!down || e.pointerId !== down.id) return;
-      const k = os.scale() || 1;
-      if (Math.hypot(e.clientX - down.x, e.clientY - down.y) / k > TAP_SLOP) { shade.cancel(); clearTimeout(down.hold); }
-    });
-    root.addEventListener('pointerup', (e) => {
-      if (!down || e.pointerId !== down.id) return;
-      const k = os.scale() || 1;
-      const dx = (e.clientX - down.x) / k;
-      const dy = (e.clientY - down.y) / k;
-      clearTimeout(down.hold);
-      const spent = down.spent;
-      down = null;
-      if (spent) return;   // it was a long press
-      const tap = Math.abs(dx) < 14 && Math.abs(dy) < 14;
-      const swipe = Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5;
-      if (tap) shade.release(); else shade.cancel();
-      // A tap on the left half goes back, on the right half goes on; a swipe likewise
-      // (to the right is back, as if pulling the last one into view).
-      const box = root.getBoundingClientRect();
-      const left = (e.clientX - box.left) < box.width / 2;
-      if (tap) {
-        const back = left && showing();
-        advance(back ? -1 : 1);
-      }
-      else if (swipe) advance(dx > 0 ? -1 : 1);
-    });
-    root.addEventListener('pointercancel', () => { clearTimeout(down?.hold); down = null; shade.cancel(); });
 
     // Fetch one while closed, so the tile on the home screen has something to show.
     // Tried again every quarter of a minute: just after a start the network may not be up yet.
@@ -492,7 +454,7 @@ export default {
         ctl = null;
         dropAhead();
         busy = false;
-        down = null;
+        touches.cancel();
         stop();
         root.classList.remove('busy');
         if (!showing()) setBlank('Pok\u00e9mon');

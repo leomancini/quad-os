@@ -13,9 +13,9 @@ export const emojiKey = (s) => [...s].map((c) => c.codePointAt(0)).filter((cp) =
 export const emojiUrl = (s) => new URL(`${emojiKey(s)}.webp`, BASE).href;
 
 // Whether there are pictures here is found out once, before any app is made, by asking for
-// one. (Not left to each picture failing: the home screen's copy of an app is made of copies
+// one, unless os/boot.js already knows this is a web host and not the panel. (Not left to each picture failing: the home screen's copy of an app is made of copies
 // of its elements, and a copied <img> that fails later has nobody to turn it into text.)
-let pictures = await new Promise((done) => {
+let pictures = !globalThis.QuadNoPanel && await new Promise((done) => {
   const probe = new Image();
   probe.onload = () => done(true);
   probe.onerror = () => done(false);

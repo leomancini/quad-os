@@ -18,7 +18,7 @@ document.head.append(sheet);
 
 // base: URL of the folder of videos (ending in "/"). showMs: how long the screensaver stays
 // on each video. empty: what to say when there are none. Returns the app's { show, hide }.
-import { tapSides } from './sides.js';
+import { nav } from './nav.js';
 
 export function mountLoops(root, os, { base, showMs = 10000, empty = 'No videos yet.' }) {
   const app = root.closest('.app');
@@ -34,7 +34,6 @@ export function mountLoops(root, os, { base, showMs = 10000, empty = 'No videos 
   const shade = root.querySelector('.lp-shade');
   const stillEl = root.querySelector('.lp-still');
   const say = (text) => { note.textContent = text; note.classList.toggle('on', !!text); };
-  const sides = tapSides(root);
   // A spinner while the video on show has nothing to play yet (it only appears after a
   // moment, in loops.css, so a video that is ready at once never flashes it).
   const spin = root.querySelector('.lp-spin');
@@ -172,69 +171,27 @@ export function mountLoops(root, os, { base, showMs = 10000, empty = 'No videos 
     if (open) idleTimer = setTimeout(startSaver, IDLE_MS);
   }
 
-  // The finger. The row follows a sideways drag; let go past a fifth of the way, or
-  // with a flick, and it carries on to the next video.
-  let touch = null;
-  const scaled = (e) => ({ x: e.clientX / os.scale(), y: e.clientY / os.scale() });
-  root.addEventListener('pointerdown', (e) => {
-    if (!e.isPrimary || touch) return;
-    const woke = saver;   // a touch on the screensaver only wakes it; it is not also a tap
-    stopSaver();
-    touched();
-    land();   // a touch during a glide finishes it at once
-    // Keep the touch even if the finger strays over the status bar.
-    try { root.setPointerCapture(e.pointerId); } catch { /* synthetic pointer */ }
-    const p = scaled(e);
-    touch = { id: e.pointerId, woke, x: p.x, y: p.y, drag: false, far: 0, trail: [[performance.now(), p.x]] };
-    // Which half it landed on (not for the touch that woke the screensaver, nor in the
-    // bottom strip, where a swipe up to close the app begins).
-    const box = root.getBoundingClientRect();
-    touch.left = e.clientX - box.left < box.width / 2;
-    if (!woke && videos.length > 1) sides.press(touch.left, e);
+  // The finger (lib/nav.js). A tap on the right half goes on to the next video, on the left
+  // half back to the one before; the row follows a sideways drag. The touch that wakes the
+  // screensaver is not also a tap.
+  nav(root, os, {
+    capture: true,   // keep the touch even if the finger strays over the status bar
+    down() {
+      const woke = saver;
+      stopSaver();
+      touched();
+      land();   // a touch during a glide finishes it at once
+      return woke ? 'quiet' : undefined;
+    },
+    up: touched,
+    can: () => videos.length > 1,
+    go(dir) { if (videos.length > 1) slide(dir); },
+    drag: {
+      start: () => videos.length > 1,
+      move(dx) { touched(); offset = dx; place(false); },
+      end: (dir) => slide(dir),
+    },
   });
-  root.addEventListener('pointermove', (e) => {
-    if (!touch || e.pointerId !== touch.id) return;
-    touched();
-    const p = scaled(e), dx = p.x - touch.x, dy = p.y - touch.y;
-    touch.far = Math.max(touch.far, Math.hypot(dx, dy));
-    if (touch.far > 14) sides.cancel();   // a finger that moves is not tapping
-    if (!touch.drag) {
-      if (videos.length < 2 || Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy)) return;
-      touch.drag = true;
-    }
-    touch.trail.push([performance.now(), p.x]);
-    if (touch.trail.length > 6) touch.trail.shift();
-    offset = Math.max(-SIZE, Math.min(SIZE, dx));
-    place(false);
-  });
-  function release(e, cancelled) {
-    if (!touch || e.pointerId !== touch.id) return;
-    const was = touch;
-    touch = null;
-    touched();
-    sides.release();
-    if (!was.drag) {
-      // A tap: the right half goes on to the next video, the left half back to the one before.
-      // (Measured to where the finger lifted: when the shell takes a swipe up to close the
-      // app, the moves stop reaching here, but the release still does.)
-      const end = scaled(e);
-      const moved = Math.max(was.far, Math.hypot(end.x - was.x, end.y - was.y));
-      if (!cancelled && !was.woke && moved < 14 && videos.length > 1) slide(was.left ? -1 : 1);
-      return;
-    }
-    const dx = offset;
-    const [t0, x0] = was.trail[0];
-    const dt = performance.now() - t0;
-    const speed = dt > 0 ? (scaled(e).x - x0) / dt : 0;   // px per ms, rightward
-    let dir = 0;
-    if (!cancelled) {
-      if (Math.abs(dx) > SIZE / 5) dir = dx < 0 ? 1 : -1;
-      else if (Math.abs(speed) > 0.3 && Math.abs(dx) > 24 && Math.sign(speed) === Math.sign(dx)) dir = dx < 0 ? 1 : -1;
-    }
-    slide(dir);
-  }
-  root.addEventListener('pointerup', (e) => release(e, false));
-  root.addEventListener('pointercancel', (e) => release(e, true));
 
   fetch(new URL('index.json', base)).then((r) => r.json()).catch(() => []).then((list) => {
     videos = Array.isArray(list) ? list : [];

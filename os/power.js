@@ -8,6 +8,7 @@ let line = Promise.resolve();
 
 // Requests go out one after another so "on" can never overtake an earlier "off".
 function backlight(on) {
+  if (globalThis.QuadNoPanel) return;   // a web host: no backlight to switch (os/boot.js)
   line = line.then(() => fetch(`/screen/${on ? 'on' : 'off'}`, { method: 'POST' }).catch(() => {}));
 }
 

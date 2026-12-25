@@ -485,6 +485,7 @@ export async function setRotation(turn) {
   return rotation;
 }
 export async function loadRotation() {
+  if (globalThis.QuadNoPanel) return showRotation();   // a web host: nothing turns (os/boot.js)
   try {
     const reply = await fetch('/rotation');
     if (reply.ok) rotation = Number(await reply.text()) || 0;

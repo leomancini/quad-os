@@ -6,3 +6,15 @@
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>
+
+# The panel's computer runs deploy/serve.py, which also answers a few addresses of its own.
+# Here there is no panel: /boot-id says so with an empty answer (os/boot.js then asks for
+# nothing else of the kind), and what apps fetch through /proxy/ is passed on as serve.py
+# does (deploy/proxy.json; the frame is left out, since it needs a device's key).
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^boot-id$ - [R=204,L]
+  <IfModule mod_proxy_http.c>
+    RewriteRule ^proxy/meter/(.*)$ http://somethin-meter-proxy.noshado.ws/$1 [P,L]
+  </IfModule>
+</IfModule>

@@ -14,6 +14,7 @@ import {clamp,pick,inSpan} from './util.js';
 import {RW,RH,NV,S,WX,hour} from './state.js';
 import {BIZ,TYPES,VERB,vname,isSpin,RIDES} from './art.js';
 import {rname} from './names.js';
+import {HOLD_MS,TAP_SLOP} from '../lib/nav.js';
 import {rooms,ALL,homeType,setVar,setType,restore,resyncAll} from './sim.js';
 import {W,VH,FSTY,layout,settle,step,frame,cam,camTo,maxCam,reveal,restY,inView,roomAt,size} from './scene.js';
 
@@ -181,13 +182,13 @@ export default {
       if(!e.isPrimary||touch)return;
       try{stage.setPointerCapture(e.pointerId)}catch{}
       touch={id:e.pointerId,x:e.clientX,y:e.clientY,cam:cam(),drag:false,spent:woke};
-      /* a long press on the building brings up its controls */
-      if(view==='building'&&!woke){const t=touch;t.hold=setTimeout(()=>{if(touch===t&&!t.drag){t.spent=true;openDesk()}},600)}
+      /* a long press on the building brings up its controls (held as long as in every app: lib/nav.js) */
+      if(view==='building'&&!woke){const t=touch;t.hold=setTimeout(()=>{if(touch===t&&!t.drag){t.spent=true;openDesk()}},HOLD_MS)}
     });
     stage.addEventListener('pointermove',e=>{
       if(!touch||e.pointerId!==touch.id||view==='unit')return;
       const dy=e.clientY-touch.y;
-      if(Math.hypot(e.clientX-touch.x,dy)>12*os.scale())clearTimeout(touch.hold);
+      if(Math.hypot(e.clientX-touch.x,dy)>TAP_SLOP*os.scale())clearTimeout(touch.hold);
       if(!touch.drag&&Math.abs(dy)>10*os.scale()&&maxCam()>0)touch.drag=true;
       if(touch.drag)camTo(touch.cam+dy/cv.getBoundingClientRect().height*VH);
     });

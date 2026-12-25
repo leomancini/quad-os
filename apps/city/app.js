@@ -11,6 +11,8 @@
 // one showing. The place you were is kept between runs.
 
 const PIX = new URL('./pix/', import.meta.url);
+import { nav } from '../lib/nav.js';
+
 const STORY = new URL('./story/', import.meta.url);
 
 // The card holds five lines of 25 letters: four of scene and, set apart at the bottom, the
@@ -18,7 +20,6 @@ const STORY = new URL('./story/', import.meta.url);
 // in ten, the five-line ones, are passed over), no ride or welcome line is longer, and the
 // longest option is 23 letters.
 const SCENE_COLS = 35, SCENE_LINES = 3, OPT_COLS = 20;   // the card is the full width: 35 letters by 3 lines
-const HOLD_MS = 700;         // a press this long starts over as another character
 const TAP_SLOP = 14;        // px a finger may travel and still be a tap (the shell's swipe takes over past it)
 const PRESS_MIN_MS = 120;   // a key stays down at least this long, so a quick tap shows
 const TYPE_MS = 28;         // a letter
@@ -434,8 +435,6 @@ export default {
     let touch = null;         // { el, x, y }: a finger down on an arrow or the card
     let pressTimer = 0, pressedAt = 0;
     // A long press anywhere starts over as a different character, picked at random.
-    let hold = null;          // { id, x, y, timer }
-    const dropHold = () => { clearTimeout(hold?.timer); hold = null; };
     function startOver() {
       if (busy || !open || !index?.starts?.length) return;
       const now = state && characterOf(state.id);
@@ -444,12 +443,8 @@ export default {
       release();
       go(any(others.length ? others : index.starts), true);
     }
-    root.addEventListener('pointermove', (e) => {
-      if (hold && e.pointerId === hold.id && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > TAP_SLOP) dropHold();
-    });
+    const holding = nav(root, os, { sides: false, hold: startOver });   // lib/nav.js
     root.addEventListener('pointerdown', (e) => {
-      dropHold();
-      const mine = hold = { id: e.pointerId, x: e.clientX, y: e.clientY, timer: setTimeout(() => { if (hold === mine) { hold = null; startOver(); } }, HOLD_MS) };
       swallow = finishTyping();
       touch = null;
       if (swallow) return;
@@ -470,7 +465,6 @@ export default {
       pressTimer = setTimeout(release, Math.max(0, PRESS_MIN_MS - (performance.now() - pressedAt)));
     };
     root.addEventListener('pointerup', (e) => {
-      dropHold();
       lift();
       const t = touch;
       touch = null;
@@ -479,7 +473,7 @@ export default {
       else if (t.el === nextEl) select(selected + 1);
       else if (!busy && open && actions[selected]) actions[selected]();
     });
-    root.addEventListener('pointercancel', () => { dropHold(); touch = null; lift(); });
+    root.addEventListener('pointercancel', () => { touch = null; lift(); });
     root.addEventListener('pointerleave', lift);
 
     // ---- start-up: one small file and one picture, then nothing until the app is opened ----
@@ -529,7 +523,7 @@ export default {
         timers.clear();
         clearInterval(glowTimer);
         clearTimeout(pressTimer);
-        dropHold();
+        holding.cancel();
         release();
         touch = null;
         glowTimer = 0;
