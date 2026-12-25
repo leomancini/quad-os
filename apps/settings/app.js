@@ -33,7 +33,7 @@ export default {
            <output class="st-mode st-scan"></output>
          </button>
          <button class="st-row st-quit">
-           <div class="st-label"><b>Quit to desktop</b></div>
+           <div class="st-label"><b>Quit Quad OS</b></div>
          </button>
          <button class="st-row st-off">
            <div class="st-label"><b>Turn off screen</b></div>

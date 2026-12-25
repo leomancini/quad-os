@@ -29,7 +29,7 @@ device remembers it.
   `apps/studies/tools/make-videos.mjs` makes the videos: it draws each study page in headless
   Chrome at the panel's size and records one repeat of its marquee (needs ffmpeg, Chrome, git
   and a network connection). Both apps share the player in `apps/lib/loops.js`.
-- **Settings** — screen tilt, and Power off: the screen goes dark (on the Pi the backlight
+- **Settings** — screen tilt, and Turn off screen: the screen goes dark (on the Pi the backlight
   is switched off too) until you tap it anywhere.
 
 ## Run it
