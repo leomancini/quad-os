@@ -92,3 +92,6 @@ button {
   /* --tilt squares the picture up with an enclosure the panel sits slightly crooked in. */
   transform: rotate(var(--tilt, 0deg)) scale(var(--fit, 1));
 }
+/* On the panel the picture sits a touch high in the enclosure's window, so there it is
+   set 4 px lower. */
+html.kiosk #screen { margin-top: -356px; }

@@ -23,6 +23,20 @@ if (params.has('kiosk')) document.documentElement.classList.add('kiosk');
 addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('dragstart', (e) => e.preventDefault());
 
+// After a reboot of the Pi every app starts afresh: what the apps kept (their stores, and the
+// stills of their videos) is dropped before any of them is loaded. A reload within the same
+// boot, a deploy for one, keeps it all. The tilt is the device's own setting and stays.
+try {
+  const reply = await fetch('/boot-id', { signal: AbortSignal.timeout(2000) });
+  const boot = reply.ok ? (await reply.text()).trim() : '';
+  if (boot && boot !== localStorage.getItem('quad.boot')) {
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith('quad:') || k.startsWith('quad.shot.'))
+      .forEach((k) => localStorage.removeItem(k));
+    localStorage.setItem('quad.boot', boot);
+  }
+} catch { /* no answer: carry on with what is kept */ }
+
 // One broken app must not stop the OS from starting.
 const loaded = await Promise.allSettled(appIds.map(loadApp));
 loaded.forEach((result, i) => {

@@ -44,6 +44,9 @@
 
 /* The caption starts beside the clock and runs under it: an unseen block the clock's size
    floats in the corner, so only the lines next to the clock keep clear of it. */
+/* fixed cells: every digit as wide as the widest, the colon in a narrower one */
+.inf-clock span { display: inline-block; width: .74em; text-align: center; }
+.inf-clock span.c { width: .36em; }
 .inf-cap {
   position: absolute;
   left: 44px;

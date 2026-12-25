@@ -55,7 +55,7 @@
   letter-spacing: .09em;
 }
 .sky-dirs span, .sky-hex span { flex: 1; text-align: center; }
-.sky-dirs { top: 44px; font-size: 32px; letter-spacing: 3px; color: color-mix(in srgb, currentColor 70%, transparent); }
+.sky-dirs { top: 50px; font-size: 32px; letter-spacing: 3px; color: color-mix(in srgb, currentColor 70%, transparent); }
 .sky-hex { bottom: 274px; color: color-mix(in srgb, currentColor 70%, transparent); font-size: 24px; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
 
 /* The time and the day on one line, in a fixed-width face so it sits still as they change.

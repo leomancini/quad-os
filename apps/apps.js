@@ -5,7 +5,7 @@ export default [
   'render', 'studies',
   'artbox', 'soft', 'building',
   'city', 'infinite', 'frame',
-  'seals', 'cameras', 'sky', 'pokemon', 'meter',
+  'pokemon', 'cameras', 'sky', 'seals', 'meter',
   'lights', 'memory', 'numpuz',
   'settings',
 ];

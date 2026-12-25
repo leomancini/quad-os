@@ -390,6 +390,26 @@ export default {
     // The first frame, and the picture on the home screen: the last sky seen.
     relink();
     draw();
+    // Nothing kept (a first start, or the first after a reboot): fetch today's sky now, closed,
+    // so the tile on the home screen has something to show.
+    // Tried a few times, a quarter of a minute apart: just after a start the network may not be up yet.
+    if (!line.length) (async () => {
+      for (let tries = 0; tries < 8 && !line.length; tries++) {
+        if (tries) await new Promise((done) => setTimeout(done, 15000));
+        if (line.length || open) return;   // opened meanwhile: the app is fetching for itself
+        try {
+          stop = new AbortController();
+          const now = today();
+          await Promise.all([now, shift(now, -1)].map(loadDay));
+          if (open) return;
+          relink();
+          if (!line.length) continue;
+          draw();
+          keep();
+          os.picture?.();
+        } catch { /* not reachable yet */ }
+      }
+    })();
 
     return {
       show() {

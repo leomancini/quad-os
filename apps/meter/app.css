@@ -87,3 +87,16 @@
 /* Longer questions step down so they still fit above the bottom edge. */
 .mt-title span[data-long="1"] { font: 30px/34px var(--pixel); }
 .mt-title span[data-long="2"] { font: 20px/24px var(--pixel); }
+
+/* Which side a tap landed on: a faint glow at that edge, there for a moment and gone: no fade. */
+.mt-side {
+  position: absolute;
+  top: 0;
+  width: 150px;
+  height: 720px;
+  opacity: 0;
+  pointer-events: none;
+}
+.mt-left { left: 0; background: linear-gradient(to right, rgba(255, 255, 255, .14), transparent); }
+.mt-right { right: 0; background: linear-gradient(to left, rgba(255, 255, 255, .14), transparent); }
+.mt-side.on { opacity: 1; }

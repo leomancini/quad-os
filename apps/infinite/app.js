@@ -268,7 +268,10 @@ export default {
       let drawnBg = '';
       const live = [];
       function render(force) {
-        const cam = Math.round(cameraY);
+        // The view drifts slowly: on whole pixels it would step a pixel every so often, which
+        // reads as a stutter. So it moves in quarter pixels, the resting layer drawn smoothed
+        // while it is between pixels (and hard-edged again whenever it lands on one).
+        const cam = Math.round(cameraY * 4) / 4;
         if (!layerValid || cam < layerTop + 32 || cam + STAGE > layerTop + layer.height - 32) rebuildLayer();
         let changed = false;
         for (const body of pieces) {
@@ -296,8 +299,9 @@ export default {
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.fillStyle = colour;
         ctx.fillRect(0, 0, STAGE, STAGE);
-        ctx.imageSmoothingEnabled = false;
+        ctx.imageSmoothingEnabled = cam % 1 !== 0;
         ctx.drawImage(layer, 0, layerTop - cam);
+        ctx.imageSmoothingEnabled = false;
         ctx.setTransform(1, 0, 0, 1, 0, -cam);
         for (const body of live) drawSprite(ctx, body.plugin.sprite, poseOf(body));
         drawnCam = cam;
@@ -377,13 +381,8 @@ export default {
         letGo();
         const now = performance.now();
         if (cancelled || was.moved || now - was.at > 600) return;
-        if (was.body) {
-          // A tap on a thing: its caption, briefly.
-          const text = was.body.plugin.thing.note;
-          const typeMs = Math.min(1200, text.length * 22);
-          say(text, now, typeMs, now + typeMs + 4200, now + typeMs + 4800);
-        } else if (now - lastTapDrop > TAP_GAP_MS && pileTop() - cameraY > 140) {
-          // A tap on the open air: the next thing falls now.
+        // A tap anywhere, on a thing or on the open air: the next thing falls now.
+        if (now - lastTapDrop > TAP_GAP_MS) {
           lastTapDrop = now;
           drop(now);
         }
@@ -442,7 +441,12 @@ export default {
         render(false);
 
         const text = dropped ? clock(Math.ceil(Math.max(0, nextDropAt - now) / 1000)) : '';
-        if (text !== clockShown) clockEl.textContent = clockShown = text;
+        // Each character in a cell of its own width class (Silkscreen's 1 is narrower than its
+        // other digits), so the clock does not shift as it counts.
+        if (text !== clockShown) {
+          clockShown = text;
+          clockEl.innerHTML = [...text].map((ch) => `<span${ch === ':' ? ' class="c"' : ''}>${ch}</span>`).join('');
+        }
         const caption = captionAt(now);
         if (caption !== capShown) capEl.textContent = capShown = caption;
       }

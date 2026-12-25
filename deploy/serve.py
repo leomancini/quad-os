@@ -6,6 +6,8 @@ browser never mixes a stale cached module with freshly deployed ones.
 
 It also switches the panel's backlight: POST /screen/off and POST /screen/on.
 
+GET /boot-id gives the kernel's id for this boot, so the page can tell a reboot from a reload.
+
 And it fetches for apps: GET /proxy/<name>/<path> is passed on to the service that
 deploy/proxy.json lists under <name>, and to no other. A page served from here may not read
 most other servers itself (they do not allow this origin), so apps that live on a network
@@ -47,6 +49,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
     def do_GET(self):
+        if self.path == "/boot-id":
+            return self.boot_id()
         if not self.path.startswith("/proxy/"):
             return super().do_GET()
         name, _, rest = self.path[len("/proxy/"):].partition("/")
@@ -76,6 +80,21 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 self.wfile.write(body)
         except OSError:
             pass   # the app went away (closed) while the service was still answering
+
+    def boot_id(self):
+        # The kernel's id for this boot: new at every start of the Pi, the same until the next.
+        # The page compares it with the one it last saw, to start the apps afresh after a reboot.
+        try:
+            with open("/proc/sys/kernel/random/boot_id") as f:
+                body = f.read().strip().encode()
+        except OSError:
+            self.send_response(404)   # not a Linux machine: nothing to tell boots apart by
+            return self.end_headers()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/plain")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
     def do_POST(self):
         if self.path in ("/screen/on", "/screen/off"):

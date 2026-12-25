@@ -10,3 +10,6 @@
   z-index: 100;
   pointer-events: none;
 }
+/* On the panel a bright picture showed the mask's corners to be less round than the
+   enclosure's own, so there they are cut rounder. */
+html.kiosk #screen::after { border-radius: 27px; }

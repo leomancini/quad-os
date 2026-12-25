@@ -17,22 +17,26 @@
   inset: 0;
   opacity: 0;   /* no fade: the new one simply replaces the old */
   --type: var(--spot);
+  --ink: #111;
+  --soft: color-mix(in srgb, var(--ink) 62%, var(--type));   /* labels: ink, stepped back */
+  background: var(--type);   /* the whole card in its type's colour */
+  color: var(--ink);
 }
 .pk-card.on { opacity: 1; }
 /* Asked for another: the one showing steps back until the next is ready. */
 
 .pk-art {
   position: absolute;
-  left: 120px;
-  top: 40px;
-  width: 480px;
-  height: 480px;
+  /* the room between the number and tags above and the name below (ROOM in app.js) */
+  left: 80px;
+  top: 94px;
+  width: 560px;
+  height: 396px;
 }
 .pk-img {
+  position: absolute;   /* placed and sized by app.js, by where the drawing lies in the picture */
   display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+  max-width: none;
 }
 .pk-pixel { image-rendering: pixelated; }
 
@@ -41,18 +45,19 @@
    in line with the small labels below (measured, not guessed: see the offsets). */
 .pk-no {
   position: absolute;
-  left: 32px;
-  top: 26px;
+  left: 34px;
+  top: 33px;
   font: 600 42px/1 var(--display);
   letter-spacing: .02em;
   font-variant-numeric: tabular-nums;
+  color: #000;   /* black laid over the card: a darker shade of its colour */
+  mix-blend-mode: overlay;
 }
-.pk-hash { color: var(--type); margin-right: 2px; }
 
 .pk-types {
   position: absolute;
   right: 34px;
-  top: 31px;
+  top: 38px;
   display: flex;
   gap: 8px;
 }
@@ -63,14 +68,16 @@
   font: 600 22px/36px var(--display);
   letter-spacing: .07em;
   text-transform: uppercase;
-  color: #111;
+  background: #000;   /* laid over the card: a darker block of its colour, lighter letters */
+  color: #fff;
+  mix-blend-mode: overlay;
 }
 
 .pk-name {
   position: absolute;
   left: 33px;
   right: 34px;
-  bottom: 168px;
+  bottom: 155px;
   font: 600 60px/.86 var(--display);
   letter-spacing: .01em;
   text-transform: uppercase;
@@ -81,7 +88,7 @@
   position: absolute;
   left: 34px;
   right: 34px;
-  bottom: 76px;
+  bottom: 66px;
   height: 64px;
   display: flex;
   gap: 30px;
@@ -92,7 +99,8 @@
   font: 600 19px/1 var(--display);
   letter-spacing: .12em;
   text-transform: uppercase;
-  color: var(--dim);
+  color: #fff;   /* white laid over the card's colour: a lighter shade of it */
+  mix-blend-mode: overlay;
   height: 28px;
 }
 .pk-value {
@@ -103,6 +111,8 @@
   overflow: hidden;
   text-overflow: ellipsis;
   font-variant-numeric: tabular-nums;
+  color: #000;   /* black laid over it: a darker shade */
+  mix-blend-mode: overlay;
 }
 
 /* The 30 s an entry is held: a rounded track at the very bottom, and its filling. */
@@ -113,14 +123,14 @@
   bottom: 34px;   /* as far from the window's bottom as from its sides */
   height: 8px;
   border-radius: 4px;
-  background: var(--rule);
+  background: rgba(0, 0, 0, .16);   /* outside the cards, so not their ink */
   overflow: hidden;
 }
 .pk-bar i {
   display: block;
   height: 100%;
   border-radius: 4px;
-  background: var(--text);
+  background: rgba(0, 0, 0, .4);   /* quiet: it only marks time */
   transform: translateX(-100%);
   will-change: transform;
 }
@@ -130,12 +140,12 @@
 .pk-note {
   position: absolute;
   right: 34px;
-  bottom: 112px;
+  bottom: 102px;
   height: 22px;
   font: 600 17px/1 var(--display);
   letter-spacing: .12em;
   text-transform: uppercase;
-  color: var(--dim);
+  color: rgba(0, 0, 0, .6);
   opacity: 0;
   transition: opacity 300ms var(--ease);
 }
@@ -161,3 +171,16 @@
   pointer-events: none;
 }
 .pk-blank.on { opacity: 1; }
+
+/* Which side a tap landed on: a faint shade at that edge, there for a moment and gone: no fade. */
+.pk-side {
+  position: absolute;
+  top: 0;
+  width: 150px;
+  height: 720px;
+  opacity: 0;
+  pointer-events: none;
+}
+.pk-left { left: 0; background: linear-gradient(to right, rgba(0, 0, 0, .22), transparent); }
+.pk-right { right: 0; background: linear-gradient(to left, rgba(0, 0, 0, .22), transparent); }
+.pk-side.on { opacity: 1; }

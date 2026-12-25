@@ -12,10 +12,10 @@
 /* The picture is a 32 x 32 canvas; the compositor scales it up, hard-edged. */
 .fr-px {
   position: absolute;
-  left: 8px;
-  top: 8px;
-  width: 704px;
-  height: 704px;
+  left: 24px;
+  top: 24px;
+  width: 672px;
+  height: 672px;
   image-rendering: pixelated;
   opacity: 1;
   transition: opacity .2s linear;
@@ -23,15 +23,15 @@
 .fr-px.is-out { opacity: 0; }
 
 /* Each pixel is a round dot, as on the frame's own site: a black sheet over the picture with
-   a round hole on every pixel (7 px radius in a 22 px cell). Never repainted. */
+   a round hole on every pixel (5.5 px radius in a 21 px cell). Never repainted. */
 .fr-grid {
   position: absolute;
-  left: 8px;
-  top: 8px;
-  width: 704px;
-  height: 704px;
+  left: 24px;
+  top: 24px;
+  width: 672px;
+  height: 672px;
   pointer-events: none;
-  background: radial-gradient(circle at 50% 50%, transparent 6.5px, #000 7.5px) 0 0 / 22px 22px;
+  background: radial-gradient(circle at 50% 50%, transparent 5px, #000 6px) 0 0 / 21px 21px;
 }
 
 /* The plate: which frame this is and how it is doing. It sits on the pixel grid

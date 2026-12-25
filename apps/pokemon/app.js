@@ -26,6 +26,24 @@ const TYPE = {
   dark: '#705848', steel: '#B8B8D0', fairy: '#EE99AC',
 };
 const typeColor = (t) => TYPE[t] || '#68A090';
+// The card is filled with its type's colour, so the ink is whichever of near-black and white
+// reads better on it.
+const inkOn = (hex) => {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.24 ? '#111' : '#fff';
+};
+
+let measure = null;
+function widthOf(text, font, spacing = 0) {
+  measure ??= document.createElement('canvas').getContext('2d');
+  measure.font = font;
+  return measure.measureText(text).width + spacing * 100 * text.length;
+}
+// The largest size up to `max` at which `text` fits `room` px on one line.
+const fit = (text, font, room, max, spacing) => Math.min(max, Math.floor((100 * room) / Math.max(1, widthOf(text, font, spacing))));
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -48,21 +66,12 @@ function slim(d) {
   };
 }
 
-let measure = null;
-function widthOf(text, font, spacing = 0) {
-  measure ??= document.createElement('canvas').getContext('2d');
-  measure.font = font;
-  return measure.measureText(text).width + spacing * 100 * text.length;
-}
-// The largest size up to `max` at which `text` fits `room` px on one line.
-const fit = (text, font, room, max, spacing) => Math.min(max, Math.floor((100 * room) / Math.max(1, widthOf(text, font, spacing))));
 
 function makeCard() {
   const card = el('div', 'pk-card');
   const no = el('div', 'pk-no');
-  const hash = el('span', 'pk-hash', '#');
   const digits = el('span');
-  no.append(hash, digits);
+  no.append(digits);
   const types = el('div', 'pk-types');
   const art = el('div', 'pk-art');
   const name = el('div', 'pk-name');
@@ -84,28 +93,64 @@ function makeCard() {
 function fill(c, e) {
   c.entry = e;
   c.digits.textContent = String(e.id).padStart(4, '0');
-  c.types.replaceChildren(...e.types.map((t) => {
-    const chip = el('span', 'pk-type', t);
-    chip.style.backgroundColor = typeColor(t);
-    return chip;
-  }));
+  c.types.replaceChildren(...e.types.map((t) => el('span', 'pk-type', t)));
   c.card.style.setProperty('--type', typeColor(e.types[0]));
+  c.card.style.setProperty('--ink', inkOn(typeColor(e.types[0])));
   c.name.textContent = e.name;
   c.height.textContent = `${(e.height / 10).toFixed(1)} m`;
   c.weight.textContent = `${(e.weight / 10).toFixed(1)} kg`;
   c.abilities.textContent = e.abilities.map((a) => a.replace(/-/g, ' ')).join(', ') || 'None';
   size(c);
 }
-// Set the name as large as its length allows and the abilities small enough to fit.
+// Set the name as large as its length allows. The abilities keep their size and are cut
+// short with an ellipsis when they run out of room.
 // Measured on a canvas, not in the page: a closed app's window is not laid out.
 function size(c) {
   if (!c.entry) return;
   c.name.style.fontSize = `${fit(c.entry.name.toUpperCase(), NAME_FONT, 648, 60, 0.01)}px`;
-  c.abilities.style.fontSize = `${Math.max(17, fit(c.abilities.textContent.toUpperCase(), FACT_FONT, 400, 30, 0.02))}px`;
+}
+// Where the drawing itself lies in its picture: the pictures come with uneven empty margins,
+// so one centred by its frame looks off. Fractions of the picture: the box around everything
+// that is not clear, and the middle of its weight across. Null if it cannot be read.
+function inked(img) {
+  try {
+    const N = 96;
+    const g = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    g.canvas.width = g.canvas.height = N;
+    g.drawImage(img, 0, 0, N, N);
+    const a = g.getImageData(0, 0, N, N).data;
+    let x0 = N, y0 = N, x1 = -1, y1 = -1, sum = 0, sx = 0;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const v = a[(y * N + x) * 4 + 3];
+      if (v < 24) continue;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      sum += v; sx += v * (x + 0.5);
+    }
+    if (x1 < 0) return null;
+    return { x0: x0 / N, y0: y0 / N, x1: (x1 + 1) / N, y1: (y1 + 1) / N, mx: sx / sum / N };
+  } catch { return null; }
+}
+// Set the drawing in the room it has (ROOM, the art's box in app.css): as large as fits, its
+// height centred, and across centred half way between its box's middle and its weight's (a
+// long tail or an outstretched arm then no longer pushes the body off to one side).
+const ROOM_W = 560, ROOM_H = 396;
+function place(img, pixel) {
+  const box = inked(img);
+  const w = img.naturalWidth, h = img.naturalHeight;
+  if (!box || !w || !h) { img.style.cssText = 'left:0;top:0;width:100%;height:100%;object-fit:contain'; return; }
+  const bw = (box.x1 - box.x0) * w, bh = (box.y1 - box.y0) * h;
+  let k = Math.min(ROOM_W / bw, ROOM_H / bh);
+  if (pixel && k > 1) k = Math.floor(k);   // sprites keep whole pixels
+  const cx = ((box.x0 + box.x1) / 2 + box.mx) / 2;
+  let left = ROOM_W / 2 - cx * w * k;
+  left = Math.min(-box.x0 * w * k + (ROOM_W - bw * k), Math.max(-box.x0 * w * k, left));   // all of it stays in the room
+  const top = ROOM_H / 2 - ((box.y0 + box.y1) / 2) * h * k;
+  img.style.cssText = `left:${left.toFixed(1)}px;top:${top.toFixed(1)}px;width:${(w * k).toFixed(1)}px;height:${(h * k).toFixed(1)}px`;
 }
 function setArt(c, img, pixel) {
   if (!img) { c.art.replaceChildren(); return; }
   img.className = pixel ? 'pk-img pk-pixel' : 'pk-img';
+  place(img, pixel);
   img.alt = '';
   img.draggable = false;
   c.art.replaceChildren(img);
@@ -150,7 +195,8 @@ export default {
     const track = el('div', 'pk-bar');   // a rounded track at the very bottom...
     const bar = el('i');                 // ...filled over the 30 s an entry is held
     track.append(bar);
-    root.append(cards[0].card, cards[1].card, track, note, blank);
+    const sides = [el('div', 'pk-side pk-left'), el('div', 'pk-side pk-right')];   // which side a tap landed on
+    root.append(cards[0].card, cards[1].card, ...sides, track, note, blank);
 
     let open = false;
     let busy = false;
@@ -207,8 +253,39 @@ export default {
     const seen = [];
     let place = -1;
 
+    // One entry and its picture, fetched: { entry, src, blob }.
+    async function fetchOne(id, signal) {
+      const entry = slim(await (await get(API + id, signal)).json());
+      const src = entry.art || entry.sprite;
+      const blob = src ? await (await get(src, signal)).blob() : null;
+      return { entry, src, blob };
+    }
+
+    // The next two new ones are fetched ahead while one is showing, so going on is at once.
+    // Only while the app is open; what was not finished when it closes is dropped.
+    const AHEAD = 2;
+    let ahead = [];          // [{ id, ready: a promise of fetchOne's answer, or of null if it failed }]
+    let aheadCtl = null;
+    function fillAhead() {
+      if (!open) return;
+      aheadCtl ||= new AbortController();
+      while (ahead.length < AHEAD) {
+        let id;
+        do { id = 1 + Math.floor(Math.random() * COUNT); } while (id === showing()?.id || ahead.some((a) => a.id === id));
+        const item = { id, done: false, ready: null };
+        item.ready = fetchOne(id, aheadCtl.signal).then((got) => { item.done = true; return got; }, () => null);
+        ahead.push(item);
+      }
+    }
+    function dropAhead() {
+      aheadCtl?.abort();
+      aheadCtl = null;
+      ahead = ahead.filter((a) => a.done);   // keep what is already in hand
+    }
+
     // The next entry (by = 1: a new random one once past the last seen) or the one before
-    // (by = -1): one JSON request, then its one image, decoded before the swap.
+    // (by = -1): one JSON request and its one image (already in hand if it was fetched
+    // ahead), decoded before the swap.
     async function advance(by = 1) {
       if (typeof by !== 'number') by = 1;   // called by the timer
       if (busy || !open) return;
@@ -224,15 +301,19 @@ export default {
       try {
         let id = seen[place + by];
         const fresh = id == null;
-        if (fresh) do { id = 1 + Math.floor(Math.random() * COUNT); } while (id === showing()?.id);
-        const entry = slim(await (await get(API + id, signal)).json());
-        const src = entry.art || entry.sprite;
-        let img = null;
-        let blob = null;
-        if (src) {
-          blob = await (await get(src, signal)).blob();
-          img = await picture(blob);
+        let got = null;
+        if (fresh && ahead.length) {
+          // one fetched ahead (or still on its way: wait for it, but no longer than a request may take)
+          const item = ahead.shift();
+          got = await Promise.race([item.ready, new Promise((done) => signal.addEventListener('abort', () => done(null)))]);
+          if (got) id = item.id;
         }
+        if (!got) {
+          if (fresh) do { id = 1 + Math.floor(Math.random() * COUNT); } while (id === showing()?.id);
+          got = await fetchOne(id, signal);
+        }
+        const { entry, src, blob } = got;
+        const img = blob ? await picture(blob) : null;
         if (mine !== run || !open) { if (img) URL.revokeObjectURL(img.src); return; }
         swap(entry, img, !entry.art);
         if (fresh) { seen.length = place + 1; seen.push(id); if (seen.length > 200) seen.shift(); place = seen.length - 1; }
@@ -252,7 +333,7 @@ export default {
           busy = false;
           ctl = null;
           root.classList.remove('busy');
-          if (open) schedule(HOLD);
+          if (open) { schedule(HOLD); fillAhead(); }
         }
       }
     }
@@ -262,23 +343,71 @@ export default {
     root.addEventListener('pointerdown', (e) => {
       if (!e.isPrimary) return;
       down = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      // A soft shade at the side being pressed, there the moment the finger lands (none on
+      // the left when there is nothing before).
+      const box = root.getBoundingClientRect();
+      const left = (e.clientX - box.left) < box.width / 2;
+      if (showing() && (!left || place > 0)) press(sides[left ? 0 : 1]);
     });
+    let pressed = null, pressedAt = 0, lift = 0;
+    function press(side) {
+      clearTimeout(lift);
+      pressed?.classList.remove('on');
+      pressed = side;
+      pressedAt = performance.now();
+      side.classList.add('on');
+    }
+    // Off when the finger lifts, but never so soon that a quick tap shows nothing.
+    function release() {
+      const side = pressed;
+      if (!side) return;
+      pressed = null;
+      lift = setTimeout(() => side.classList.remove('on'), Math.max(0, 140 - (performance.now() - pressedAt)));
+    }
     root.addEventListener('pointerup', (e) => {
       if (!down || e.pointerId !== down.id) return;
       const k = os.scale() || 1;
       const dx = (e.clientX - down.x) / k;
       const dy = (e.clientY - down.y) / k;
       down = null;
+      release();
       const tap = Math.abs(dx) < 14 && Math.abs(dy) < 14;
       const swipe = Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5;
       // A tap on the left half goes back, on the right half goes on; a swipe likewise
       // (to the right is back, as if pulling the last one into view).
       const box = root.getBoundingClientRect();
       const left = (e.clientX - box.left) < box.width / 2;
-      if (tap) advance(left && showing() ? -1 : 1);
+      if (tap) {
+        const back = left && showing();
+        advance(back ? -1 : 1);
+      }
       else if (swipe) advance(dx > 0 ? -1 : 1);
     });
-    root.addEventListener('pointercancel', () => { down = null; });
+    root.addEventListener('pointercancel', () => { down = null; release(); });
+
+    // Fetch one while closed, so the tile on the home screen has something to show.
+    // Tried again every quarter of a minute: just after a start the network may not be up yet.
+    async function firstOne() {
+      for (let tries = 0; tries < 40 && !showing(); tries++) {
+        if (tries) await new Promise((done) => setTimeout(done, 15000));
+        if (showing()) return;
+        if (open) continue;   // open: the app is fetching for itself; look again once it is closed
+        try {
+          const id = 1 + Math.floor(Math.random() * COUNT);
+          const { entry, src, blob } = await fetchOne(id, AbortSignal.timeout(TIMEOUT));
+          const img = blob ? await picture(blob) : null;
+          if (showing() || open) { if (img) URL.revokeObjectURL(img.src); return; }
+          swap(entry, img, !entry.art);
+          seen.push(id);
+          place = seen.length - 1;
+          shownAt = Date.now();
+          os.store.set('entry', { ...entry, at: shownAt });
+          if (blob) keepImage(src, blob);
+          setBlank('');
+          os.picture?.();
+        } catch { /* not reachable yet */ }
+      }
+    }
 
     // ---- the first frame: the entry kept from last time, without touching the network ----
     const saved = os.store.get('entry', null);
@@ -291,14 +420,27 @@ export default {
       place = 0;
     } else {
       setBlank('Pok\u00e9mon');
+      // Nothing kept (a first start, or the first after a reboot): fetch one now, closed, so
+      // the tile on the home screen has something to show.
+      firstOne();
     }
     // The kept picture comes off the shelf, and Barlow may not be in yet (the sizes above
     // were then measured with a stand-in). Both land after the shell has taken the tile's
     // picture, so when they have, ask for a new one (clearing a chip is how an app says
     // it has changed while closed).
     const src = kept && (kept.art || kept.sprite);
-    const art = !src ? Promise.resolve() : keptImage(src).then((blob) => blob && picture(blob)).then((img) => {
-      if (!img) return;
+    const art = !src ? Promise.resolve() : keptImage(src).then((blob) => blob && picture(blob)).catch(() => null).then((img) => {
+      if (!img) {
+        // The kept entry's picture is not on the shelf (the browser was stopped between the
+        // two being written): a card without its picture is no start, so begin afresh.
+        if (open || cards[front] !== cards[0] || cards[0].entry !== kept) return;
+        cards[0].entry = null;
+        cards[0].card.classList.remove('on');
+        seen.length = 0;
+        place = -1;
+        setBlank('Pok\u00e9mon');
+        return firstOne();
+      }
       if (cards[front] === cards[0] && cards[0].entry === kept && !cards[0].art.firstChild) setArt(cards[0], img, !kept.art);
       else URL.revokeObjectURL(img.src);
     });
@@ -310,15 +452,24 @@ export default {
       show() {
         open = true;
         const age = Date.now() - shownAt;
-        // Reopened within its 30 s, the entry showing just finishes its turn: no request.
-        if (showing() && age >= 0 && age < HOLD) schedule(HOLD - age);
-        else advance();
+        // The app opens to the entry its tile was showing. Reopened within its 30 s that one
+        // just finishes its turn; an older one is given a whole new turn. No request either way.
+        // (One whose picture never arrived is not worth a turn: go on to a new one.)
+        const e = showing();
+        const whole = e && (!(e.art || e.sprite) || cards[front].art.firstChild);
+        if (whole) {
+          const left = age >= 0 && age < HOLD ? HOLD - age : HOLD;
+          if (left === HOLD) shownAt = Date.now();
+          schedule(left);
+          fillAhead();
+        } else advance();
       },
       hide() {
         open = false;
         run++;                 // disown anything in flight
         ctl?.abort();
         ctl = null;
+        dropAhead();
         busy = false;
         down = null;
         stop();

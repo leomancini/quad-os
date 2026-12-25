@@ -23,8 +23,13 @@ ssh "$HOST" '
   # If the panel is showing Quad OS, start its browser again so it runs the new code.
   if pgrep -x chromium >/dev/null; then
     export XDG_RUNTIME_DIR=/run/user/$(id -u) WAYLAND_DISPLAY=wayland-0
-    pkill -x chromium
-    sleep 2
+    # Ask the browser itself (the oldest chromium process) to quit and give it a moment, so it
+    # writes out what the apps have stored; only then stop whatever is left.
+    pkill -o -x chromium
+    i=0
+    while [ $i -lt 10 ] && pgrep -x chromium >/dev/null; do i=$((i + 1)); sleep 0.5; done
+    pkill -x chromium || true
+    sleep 1
     setsid nohup sh ~/quad-os/deploy/kiosk.sh >/tmp/kiosk.log 2>&1 </dev/null &
   fi
 '
