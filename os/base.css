@@ -96,3 +96,7 @@ button {
    set 4 px lower on the glass (--nudge: which way that is in the page depends on the
    quarter turn set in Settings; see shell.js). */
 html.kiosk #screen { margin: calc(-360px + var(--nudge-y, 4px)) 0 0 calc(-360px + var(--nudge-x, 0px)); }
+
+/* No focus ring anywhere: this is a touch panel, and on the web a click or the keyboard would
+   draw one. (:where keeps this weaker than any outline an app draws on purpose.) */
+:where(*):focus, :where(*):focus-visible { outline: none; }
