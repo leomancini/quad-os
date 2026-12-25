@@ -35,13 +35,15 @@ const plastic = new THREE.MeshStandardMaterial({ color: 0x18181a, roughness: 0.6
 const glass = new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: 0.25, metalness: 0.1 });
 const parts = { shell: plastic, tub: plastic, deck: plastic, cover: plastic, lcd: glass };
 const loader = new STLLoader();
-for (const [name, material] of Object.entries(parts)) {
+// Each part, in hand or given up on: the scene is only shown once all of them are (below).
+const models = Object.entries(parts).map(([name, material]) => new Promise((done) => {
   loader.load(`models/${name}.stl`, (geometry) => {
     const mesh = new THREE.Mesh(toCreasedNormals(geometry, Math.PI / 5), material);
     mesh.castShadow = mesh.receiveShadow = true;
     device.add(mesh);
-  });
-}
+    done();
+  }, undefined, done);
+}));
 
 // Four M3 x 50 socket-head screws, driven from the back. Their heads sit in the tub's
 // counterbores (seat 3.2 mm below the back face at Z = -55.7).
@@ -65,6 +67,41 @@ frame.src = '../';
 frame.title = 'Quad OS';
 frame.style.width = frame.style.height = SCREEN_PX + 'px';
 frame.style.backfaceVisibility = 'hidden';
+// The OS is loaded when its page is, with its type in (so nothing is seen changing face), and
+// the home screen's tiles have their pictures and their videos' first frames: asked a few
+// times a second until two looks running find nothing still on its way.
+const os = new Promise((done) => {
+  frame.addEventListener('load', async () => {
+    try {
+      const doc = frame.contentDocument;
+      await doc.fonts.ready;
+      const settled = () => doc.querySelector('.tile')
+        && [...doc.images].every((img) => img.complete)
+        && [...doc.querySelectorAll('video')].every((v) => !v.currentSrc || v.readyState >= 2 || v.error);
+      for (let calm = 0; calm < 2;) {
+        await new Promise((next) => setTimeout(next, 150));
+        calm = settled() ? calm + 1 : 0;
+      }
+    } catch { /* not ours to ask: shown as it is */ }
+    done();
+  }, { once: true });
+});
+
+// On the screen the pointer is a finger: a white circle, fuller while it is pressed. (The
+// OS draws no cursor of its own; this is only for the simulator, so it is put in from here.)
+const finger = (fill) => `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36"><circle cx="18" cy="18" r="14" fill="#fff" fill-opacity="${fill}" stroke="#000" stroke-opacity=".25" stroke-width="1"/></svg>`)}") 18 18, pointer`;
+frame.addEventListener('load', () => {
+  try {
+    const doc = frame.contentDocument;
+    const style = doc.createElement('style');
+    style.textContent = `html, html * { cursor: ${finger(0.55)} !important; }\nhtml.touching, html.touching * { cursor: ${finger(0.9)} !important; }`;
+    doc.head.append(style);
+    const touching = (on) => () => doc.documentElement.classList.toggle('touching', on);
+    doc.addEventListener('pointerdown', touching(true), true);
+    for (const type of ['pointerup', 'pointercancel']) doc.addEventListener(type, touching(false), true);
+  } catch { /* not ours to style */ }
+});
 const screen = new CSS3DObject(frame);
 screen.position.z = SCREEN_Z;
 screen.scale.setScalar(SCREEN_MM / SCREEN_PX);
@@ -175,3 +212,10 @@ gl.setAnimationLoop((now) => {
   gl.render(scene, camera);
   css.render(scene, camera);
 });
+
+// Nothing is seen until the enclosure and the OS are both loaded and have been drawn; then the
+// whole scene fades in at once (index.html keeps the stage clear until it is .ready). If
+// something never arrives, it is shown as it is after a while all the same.
+const SHOW_BY_MS = 10000;
+Promise.race([Promise.all([...models, os]), new Promise((done) => setTimeout(done, SHOW_BY_MS))])
+  .then(() => requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add('ready'))));

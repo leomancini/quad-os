@@ -96,7 +96,7 @@ fails to load is skipped and the rest of the OS still starts.
 
 ## Fonts
 
-Barlow by Jeremy Tribby, under the SIL Open Font License (`fonts/OFL.txt`).
+Inter by Rasmus Andersson, under the SIL Open Font License (`fonts/OFL.txt`).
 
 ## 3D simulator
 

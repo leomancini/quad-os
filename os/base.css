@@ -1,19 +1,10 @@
 /* Quad OS shell — designed for a 720x720, 72 mm touch panel (10 px ≈ 1 mm).
    Flat and ruled: square corners, hairline dividers, one spot colour, no cards. */
+/* Inter, one variable file for every weight. */
 @font-face {
-  font-family: "Barlow Condensed";
-  font-weight: 600;
-  src: url("../fonts/BarlowCondensed-SemiBold.ttf") format("truetype");
-}
-@font-face {
-  font-family: "Barlow Semi Condensed";
-  font-weight: 500;
-  src: url("../fonts/BarlowSemiCondensed-Medium.ttf") format("truetype");
-}
-@font-face {
-  font-family: "Barlow Semi Condensed";
-  font-weight: 600;
-  src: url("../fonts/BarlowSemiCondensed-SemiBold.ttf") format("truetype");
+  font-family: "Inter";
+  font-weight: 100 900;
+  src: url("../fonts/InterVariable.woff2") format("woff2");
 }
 
 :root {
@@ -44,7 +35,7 @@
      corners are concentric with the window's: its radius less the gap. */
   --gap: 12px;
   --tile: calc(var(--corner) - var(--gap));
-  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --display: "Inter", sans-serif;
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
 
@@ -58,7 +49,7 @@ html, body {
 }
 
 body {
-  font: 500 24px/1.2 "Barlow Semi Condensed", "Arial Narrow", sans-serif;
+  font: 500 24px/1.2 "Inter", sans-serif;
   color: var(--text);
   user-select: none;
   -webkit-user-select: none;

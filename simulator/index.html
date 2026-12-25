@@ -9,6 +9,9 @@
   html, body { margin: 0; height: 100%; overflow: hidden; background: #080808; }
   #stage, #stage > * { position: absolute; inset: 0; }
   #stage { background: radial-gradient(ellipse at 50% 42%, #161616 0%, #080808 75%); touch-action: none; }
+  /* Clear until everything is loaded (simulator.js), then the scene fades in. */
+  #stage { opacity: 0; transition: opacity .6s ease-out; }
+  #stage.ready { opacity: 1; }
   /* The WebGL canvas sits above the live screen and lets pointers through to it. */
   #stage canvas { pointer-events: none; }
   #stage iframe { border: 0; background: #000; display: block; }

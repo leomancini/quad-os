@@ -51,7 +51,7 @@
   right: calc(var(--edge) + var(--gap));
   display: flex;
   gap: var(--gap);
-  font: 600 21px/1 "Barlow Semi Condensed", sans-serif;
+  font: 600 21px/1 "Inter", sans-serif;
   letter-spacing: .09em;
 }
 .sky-dirs span, .sky-hex span { flex: 1; text-align: center; }
@@ -77,7 +77,8 @@
 }
 .sky-time, .sky-day {
   display: block;
-  font: 700 30px/1 "DejaVu Sans Mono", Menlo, monospace;
+  font: 600 30px/1 "Inter", sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 .sky-time b { font-weight: inherit; }
 .sky-time small { font-size: inherit; margin-left: .6ch; }
@@ -86,7 +87,7 @@
 .sky-note {
   order: 2;
   margin: 0 auto;
-  font: 600 21px/1 "Barlow Semi Condensed", sans-serif;
+  font: 600 21px/1 "Inter", sans-serif;
   letter-spacing: .12em;
   opacity: .7;
 }

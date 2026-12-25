@@ -16,8 +16,8 @@ const HOLD = 10000;        // ms each one is held
 const TIMEOUT = 12000;     // ms before a request is given up
 const FADE = 450;          // ms, matches app.css
 const SHELF = 'quad-pokemon';   // Cache API cache holding the one kept image
-const NAME_FONT = '600 100px "Barlow Condensed"';
-const FACT_FONT = '600 100px "Barlow Semi Condensed"';
+const NAME_FONT = '600 100px "Inter"';
+const FACT_FONT = '600 100px "Inter"';
 
 // The original's badge colours.
 const TYPE = {
@@ -400,7 +400,7 @@ export default {
       // the tile on the home screen has something to show.
       firstOne();
     }
-    // The kept picture comes off the shelf, and Barlow may not be in yet (the sizes above
+    // The kept picture comes off the shelf, and Inter may not be in yet (the sizes above
     // were then measured with a stand-in). Both land after the shell has taken the tile's
     // picture, so when they have, ask for a new one (clearing a chip is how an app says
     // it has changed while closed).
