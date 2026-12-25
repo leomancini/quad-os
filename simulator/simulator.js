@@ -156,22 +156,36 @@ controls.update();
 // Double-click (or double-tap) anywhere off the screen to swing back to the starting view.
 const home = { target: controls.target.clone(), orbit: new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)) };
 let swing = null;
-css.domElement.addEventListener('dblclick', () => {
+function swingTo(to) {
   const orbit = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
   // Take the short way round.
-  orbit.theta = home.orbit.theta + Math.atan2(Math.sin(orbit.theta - home.orbit.theta), Math.cos(orbit.theta - home.orbit.theta));
-  swing = { start: performance.now(), orbit, target: controls.target.clone() };
+  orbit.theta = to.theta + Math.atan2(Math.sin(orbit.theta - to.theta), Math.cos(orbit.theta - to.theta));
+  swing = { start: performance.now(), orbit, to, target: controls.target.clone() };
   controls.enabled = false;
-});
+}
+css.domElement.addEventListener('dblclick', () => swingTo(home.orbit));
+
+// The keys 1 to 5 swing to a view each: the front (the starting view), from the right, from
+// the left, from above, and the back. They are heard over the screen too (the OS has no use
+// for them), but not with a modifier held, which is the browser's.
+const VIEWS = [[0, Math.PI / 2], [0.42, 1.45], [-0.62, 1.5], [0.75, 0.95], [2.6, 1.3]]   // turn, tilt from above
+  .map(([theta, phi]) => new THREE.Spherical(home.orbit.radius, phi, theta));
+function viewKey(event) {
+  const to = VIEWS[Number(event.key) - 1];
+  if (!to || event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
+  event.preventDefault();
+  swingTo(to);
+}
+addEventListener('keydown', viewKey);
 const SWING_MS = 700;
 const scratch = new THREE.Spherical();
 function stepSwing(now) {
   const t = Math.min((now - swing.start) / SWING_MS, 1);
   const k = 1 - Math.pow(1 - t, 3);   // ease out
   scratch.set(
-    THREE.MathUtils.lerp(swing.orbit.radius, home.orbit.radius, k),
-    THREE.MathUtils.lerp(swing.orbit.phi, home.orbit.phi, k),
-    THREE.MathUtils.lerp(swing.orbit.theta, home.orbit.theta, k),
+    THREE.MathUtils.lerp(swing.orbit.radius, swing.to.radius, k),
+    THREE.MathUtils.lerp(swing.orbit.phi, swing.to.phi, k),
+    THREE.MathUtils.lerp(swing.orbit.theta, swing.to.theta, k),
   );
   controls.target.lerpVectors(swing.target, home.target, k);
   camera.position.setFromSpherical(scratch).add(controls.target);
@@ -188,6 +202,7 @@ function stepSwing(now) {
 // Scrolling over the live screen zooms too: the wheel lands inside the iframe, so pass
 // it on to the orbit controls. (Touches stay with the OS.)
 frame.addEventListener('load', () => {
+  frame.contentWindow.addEventListener('keydown', viewKey);
   frame.contentWindow.addEventListener('wheel', (event) => {
     event.preventDefault();
     css.domElement.dispatchEvent(new WheelEvent('wheel', {
