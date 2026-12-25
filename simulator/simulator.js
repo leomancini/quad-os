@@ -87,30 +87,42 @@ const os = new Promise((done) => {
   }, { once: true });
 });
 
-// Over the screen the pointer is a finger and never anything else: a white circle, fuller
-// while it is pressed. (The OS draws no cursor of its own; this is only for the simulator, so
-// it is put into the OS's page from here.) Both pictures are decoded before they are asked
-// for, and where one cannot be shown there is no cursor at all. Everywhere else it is the
-// move cursor (index.html): a drag there turns the device.
-const FINGER = 48;
-const fingerUrl = (fill) => `data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="${FINGER}" height="${FINGER}"><circle cx="${FINGER / 2}" cy="${FINGER / 2}" r="${FINGER / 2 - 3}" fill="#fff" fill-opacity="${fill}" stroke="#000" stroke-opacity=".25" stroke-width="1"/></svg>`)}`;
-const fingers = [fingerUrl(0.55), fingerUrl(0.9)];
-for (const url of fingers) new Image().src = url;
-function fingerIn(doc) {
-  const cursor = (url) => `url("${url}") ${FINGER / 2} ${FINGER / 2}, none`;
-  const style = doc.createElement('style');
-  style.textContent = `html, html * { cursor: ${cursor(fingers[0])} !important; }\nhtml.touching, html.touching * { cursor: ${cursor(fingers[1])} !important; }`;
-  doc.head.append(style);
-  const touching = (on) => () => doc.documentElement.classList.toggle('touching', on);
-  doc.addEventListener('pointerdown', touching(true), true);
-  for (const type of ['pointerup', 'pointercancel']) doc.addEventListener(type, touching(false), true);
-}
-frame.addEventListener('load', () => { try { fingerIn(frame.contentDocument); } catch { /* not ours to style */ } });
 const screen = new CSS3DObject(frame);
 screen.position.z = SCREEN_Z;
 screen.scale.setScalar(SCREEN_MM / SCREEN_PX);
 device.add(screen);
+
+// Over the screen the pointer is a finger and never anything else: a white circle, fuller
+// while it is pressed. The browser will not draw a cursor picture this big near the edge of a
+// frame (there it falls back to another, or to none), so the OS's page is told to show no
+// cursor at all and the circle is an element of this page (#finger in index.html), put where
+// the pointer is: a point on the screen, through the camera, to a point in the window. A real
+// finger needs no circle. Everywhere else it is the move cursor: a drag there turns the device.
+const finger = document.getElementById('finger');
+const spot = new THREE.Vector3();
+function fingerAt(event) {
+  if (event.pointerType === 'touch') return;
+  spot.set(event.clientX - SCREEN_PX / 2, SCREEN_PX / 2 - event.clientY, 0);
+  screen.localToWorld(spot).project(camera);
+  const box = stage.getBoundingClientRect();
+  finger.style.translate = `${box.left + (spot.x + 1) / 2 * box.width}px ${box.top + (1 - spot.y) / 2 * box.height}px`;
+  finger.classList.add('on');
+}
+const fingerOff = () => finger.classList.remove('on', 'down');
+frame.addEventListener('load', () => {
+  try {
+    const doc = frame.contentDocument;
+    const style = doc.createElement('style');
+    style.textContent = 'html, html * { cursor: none !important; }';
+    doc.head.append(style);
+    doc.addEventListener('pointermove', fingerAt, true);
+    doc.addEventListener('pointerdown', (e) => { fingerAt(e); if (e.pointerType !== 'touch') finger.classList.add('down'); }, true);
+    for (const type of ['pointerup', 'pointercancel']) doc.addEventListener(type, () => finger.classList.remove('down'), true);
+    doc.documentElement.addEventListener('pointerleave', fingerOff);
+  } catch { /* not ours to style */ }
+});
+// The pointer is over this page, so not over the screen.
+addEventListener('pointermove', fingerOff);
 
 // A patch that writes "transparent" into the canvas where the screen is.
 const patch = new THREE.Mesh(

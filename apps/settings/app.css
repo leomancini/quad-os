@@ -10,7 +10,8 @@
   border-bottom: 2px solid var(--rule);
 }
 .st-label { display: flex; flex-direction: column; gap: 8px; }
-.st-label b { font: 600 32px/1 var(--display); letter-spacing: .03em; text-transform: uppercase; }
+/* What a row is for is quieter than what it is set to. */
+.st-label b { font: 500 32px/1 var(--display); letter-spacing: .03em; text-transform: uppercase; color: var(--dim); }
 
 .st-step { display: flex; align-items: center; height: 100%; }
 .st-step button { width: 72px; height: 100%; font: 600 46px/1 var(--display); color: var(--dim); }
@@ -22,8 +23,10 @@
   font-variant-numeric: tabular-nums;
 }
 
-.st-rot { width: 84px; margin-right: 72px; text-align: center; font: 600 32px/1 var(--display); font-variant-numeric: tabular-nums; }
-.st-mode { font: 600 32px/1 var(--display); letter-spacing: .03em; text-transform: uppercase; }
+/* Every value is centred in the same column at the right: the width of the tilt's − 0.0° +. */
+.st-rot, .st-mode { width: 228px; text-align: center; font: 600 32px/1 var(--display); }
+.st-rot { font-variant-numeric: tabular-nums; }
+.st-mode { letter-spacing: .03em; text-transform: uppercase; }
 .st-turn:active, .st-nav:active, .st-lines:active, .st-quit:active { background: var(--fill); }
-.st-off b { color: var(--spot); }
+.st-off b { color: #ff453a; }
 .st-off:active { background: var(--fill); }

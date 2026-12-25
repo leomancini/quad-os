@@ -36,7 +36,7 @@ export default {
            <div class="st-label"><b>Quit to desktop</b></div>
          </button>
          <button class="st-row st-off">
-           <div class="st-label"><b>Power off</b></div>
+           <div class="st-label"><b>Turn off screen</b></div>
          </button>
        </div>`;
     const tilt = root.querySelector('.st-tilt'), rot = root.querySelector('.st-rot'), mode = root.querySelector('.st-nav .st-mode'), scan = root.querySelector('.st-scan');
