@@ -101,7 +101,7 @@ device.add(screen);
 const finger = document.getElementById('finger');
 const spot = new THREE.Vector3();
 function fingerAt(event) {
-  if (event.pointerType === 'touch') return;
+  if (event.pointerType === 'touch' || event.sourceCapabilities?.firesTouchEvents) return;
   spot.set(event.clientX - SCREEN_PX / 2, SCREEN_PX / 2 - event.clientY, 0);
   screen.localToWorld(spot).project(camera);
   const box = stage.getBoundingClientRect();
@@ -112,10 +112,14 @@ const fingerOff = () => finger.classList.remove('on', 'down');
 frame.addEventListener('load', () => {
   try {
     const doc = frame.contentDocument;
+    doc.documentElement.classList.add('simulator');   // Settings leaves out what is only for the panel
     const style = doc.createElement('style');
     style.textContent = 'html, html * { cursor: none !important; }';
     doc.head.append(style);
     doc.addEventListener('pointermove', fingerAt, true);
+    // With its screen turned off the OS keeps every pointer event to itself (os/power.js);
+    // the mouse's own still get here, so the circle goes on following over the dark screen.
+    doc.addEventListener('mousemove', fingerAt, true);
     doc.addEventListener('pointerdown', (e) => { fingerAt(e); if (e.pointerType !== 'touch') finger.classList.add('down'); }, true);
     for (const type of ['pointerup', 'pointercancel']) doc.addEventListener(type, () => finger.classList.remove('down'), true);
     doc.documentElement.addEventListener('pointerleave', fingerOff);

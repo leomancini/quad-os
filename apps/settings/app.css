@@ -9,6 +9,10 @@
   text-align: left;
   border-bottom: 2px solid var(--rule);
 }
+/* In the 3D simulator (which marks the page) there is no panel to square up or turn, and no
+   desktop to quit to. */
+html.simulator .st-tilting, html.simulator .st-turn, html.simulator .st-quit { display: none; }
+html.simulator .st-acts { grid-template-columns: 1fr; }
 .st-label { display: flex; flex-direction: column; gap: 8px; }
 /* What a row is for is quieter than what it is set to. */
 .st-label b { font: 500 32px/1 var(--display); letter-spacing: .03em; text-transform: uppercase; color: var(--dim); }

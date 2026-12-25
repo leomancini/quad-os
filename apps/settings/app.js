@@ -16,7 +16,7 @@ export default {
   mount(root, os) {
     root.innerHTML =
       `<div class="st">
-         <div class="st-row">
+         <div class="st-row st-tilting">
            <div class="st-label"><b>Screen tilt</b></div>
            <div class="st-step"><button data-d="-1">−</button><output class="st-tilt"></output><button data-d="1">+</button></div>
          </div>
