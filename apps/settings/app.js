@@ -45,8 +45,8 @@ export default {
          </button>
          <div class="st-acts">
            <button class="st-btn st-reset">${ICONS.reset}<span>Reset</span></button>
-           <button class="st-btn st-quit">${ICONS.quit}<span>Quit Quad OS</span></button>
            <button class="st-btn st-off">${ICONS.off}<span>Turn off screen</span></button>
+           <button class="st-btn st-quit">${ICONS.quit}<span>Quit Quad OS</span></button>
          </div>
        </div>`;
     const tilt = root.querySelector('.st-tilt'), rot = root.querySelector('.st-rot'), mode = root.querySelector('.st-nav .st-mode'), scan = root.querySelector('.st-scan');

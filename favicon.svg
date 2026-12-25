@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <!-- The enclosure from the front: a rounded square with the screen left empty. Black on a
-       light browser, white on a dark one. -->
-  <style>@media (prefers-color-scheme: dark) { rect { stroke: #fff; } }</style>
-  <rect x="4" y="4" width="24" height="24" rx="6" fill="none" stroke="#000" stroke-width="6"/>
+       light browser, white on a dark one. The screen's corners are a little rounder than
+       concentric ones would be (4.5 where 3 would be), so they still read as round when small. -->
+  <style>@media (prefers-color-scheme: dark) { path { fill: #fff; } }</style>
+  <path fill="#000" fill-rule="evenodd" d="M10 1h12a9 9 0 0 1 9 9v12a9 9 0 0 1-9 9H10a9 9 0 0 1-9-9V10a9 9 0 0 1 9-9zM11.5 7a4.5 4.5 0 0 0-4.5 4.5v9a4.5 4.5 0 0 0 4.5 4.5h9a4.5 4.5 0 0 0 4.5-4.5v-9a4.5 4.5 0 0 0-4.5-4.5z"/>
 </svg>
