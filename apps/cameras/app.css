@@ -59,7 +59,7 @@
   flex-direction: column-reverse;   /* the spinner above the name */
   align-items: center;
   justify-content: center;
-  gap: 28px;
+  gap: 40px;
   padding: 0 48px;
   background: rgba(0, 0, 0, .45);
   text-align: center;
@@ -70,10 +70,10 @@
 .cm-card.yt.waiting .cm-load { background: #000; }   /* and hides the player while it settles */
 .cm-load b { font: 600 56px/1 var(--display); letter-spacing: .02em; text-transform: uppercase; }
 .cm-load i {
-  width: 44px;
-  height: 44px;
+  width: 80px;
+  height: 80px;
   box-sizing: border-box;
-  border: 5px solid rgba(255, 255, 255, .25);
+  border: 8px solid rgba(255, 255, 255, .25);
   border-top-color: #fff;
   border-radius: 50%;
 }
