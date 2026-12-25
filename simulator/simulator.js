@@ -87,21 +87,26 @@ const os = new Promise((done) => {
   }, { once: true });
 });
 
-// On the screen the pointer is a finger: a white circle, fuller while it is pressed. (The
-// OS draws no cursor of its own; this is only for the simulator, so it is put in from here.)
-const finger = (fill) => `url("data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36"><circle cx="18" cy="18" r="14" fill="#fff" fill-opacity="${fill}" stroke="#000" stroke-opacity=".25" stroke-width="1"/></svg>`)}") 18 18, pointer`;
-frame.addEventListener('load', () => {
-  try {
-    const doc = frame.contentDocument;
-    const style = doc.createElement('style');
-    style.textContent = `html, html * { cursor: ${finger(0.55)} !important; }\nhtml.touching, html.touching * { cursor: ${finger(0.9)} !important; }`;
-    doc.head.append(style);
-    const touching = (on) => () => doc.documentElement.classList.toggle('touching', on);
-    doc.addEventListener('pointerdown', touching(true), true);
-    for (const type of ['pointerup', 'pointercancel']) doc.addEventListener(type, touching(false), true);
-  } catch { /* not ours to style */ }
-});
+// The pointer is a finger, everywhere in the simulator and never anything else: a white
+// circle, fuller while it is pressed. (The OS draws no cursor of its own; this is only for the
+// simulator, so it is put in from here, into this page and into the OS's.) Both pictures are
+// decoded before they are asked for, and where one cannot be shown there is no cursor at all.
+const FINGER = 48;
+const fingerUrl = (fill) => `data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${FINGER}" height="${FINGER}"><circle cx="${FINGER / 2}" cy="${FINGER / 2}" r="${FINGER / 2 - 3}" fill="#fff" fill-opacity="${fill}" stroke="#000" stroke-opacity=".25" stroke-width="1"/></svg>`)}`;
+const fingers = [fingerUrl(0.55), fingerUrl(0.9)];
+for (const url of fingers) new Image().src = url;
+function fingerIn(doc) {
+  const cursor = (url) => `url("${url}") ${FINGER / 2} ${FINGER / 2}, none`;
+  const style = doc.createElement('style');
+  style.textContent = `html, html * { cursor: ${cursor(fingers[0])} !important; }\nhtml.touching, html.touching * { cursor: ${cursor(fingers[1])} !important; }`;
+  doc.head.append(style);
+  const touching = (on) => () => { document.documentElement.classList.toggle('touching', on); frame.contentDocument?.documentElement.classList.toggle('touching', on); };
+  doc.addEventListener('pointerdown', touching(true), true);
+  for (const type of ['pointerup', 'pointercancel']) doc.addEventListener(type, touching(false), true);
+}
+fingerIn(document);
+frame.addEventListener('load', () => { try { fingerIn(frame.contentDocument); } catch { /* not ours to style */ } });
 const screen = new CSS3DObject(frame);
 screen.position.z = SCREEN_Z;
 screen.scale.setScalar(SCREEN_MM / SCREEN_PX);
@@ -214,8 +219,8 @@ gl.setAnimationLoop((now) => {
 });
 
 // Nothing is seen until the enclosure and the OS are both loaded and have been drawn; then the
-// whole scene fades in at once (index.html keeps the stage clear until it is .ready). If
+// ring that was turning fades out and the whole scene fades in (index.html, on body.ready). If
 // something never arrives, it is shown as it is after a while all the same.
 const SHOW_BY_MS = 10000;
 Promise.race([Promise.all([...models, os]), new Promise((done) => setTimeout(done, SHOW_BY_MS))])
-  .then(() => requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add('ready'))));
+  .then(() => requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('ready'))));

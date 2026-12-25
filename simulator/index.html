@@ -9,9 +9,26 @@
   html, body { margin: 0; height: 100%; overflow: hidden; background: #080808; }
   #stage, #stage > * { position: absolute; inset: 0; }
   #stage { background: radial-gradient(ellipse at 50% 42%, #161616 0%, #080808 75%); touch-action: none; }
-  /* Clear until everything is loaded (simulator.js), then the scene fades in. */
-  #stage { opacity: 0; transition: opacity .6s ease-out; }
-  #stage.ready { opacity: 1; }
+  /* Until everything is loaded (simulator.js) there is only a ring turning in the middle;
+     then it fades out, and the scene fades in after it. */
+  #stage { opacity: 0; transition: opacity .6s ease-out .3s; }
+  .ready #stage { opacity: 1; }
+  #wait {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    box-sizing: border-box;
+    width: 40px;
+    height: 40px;
+    margin: -20px 0 0 -20px;
+    border: 4px solid rgba(255, 255, 255, .18);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: wait .9s linear infinite;
+    transition: opacity .3s linear, visibility 0s .3s;
+  }
+  .ready #wait { opacity: 0; visibility: hidden; }
+  @keyframes wait { to { transform: rotate(360deg); } }
   /* The WebGL canvas sits above the live screen and lets pointers through to it. */
   #stage canvas { pointer-events: none; }
   #stage iframe { border: 0; background: #000; display: block; }
@@ -20,6 +37,7 @@
 </head>
 <body>
 <div id="stage"></div>
+<div id="wait"></div>
 <script type="module" src="simulator.js"></script>
 </body>
 </html>
