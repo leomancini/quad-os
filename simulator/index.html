@@ -13,6 +13,9 @@
      then it fades out, and the scene fades in after it. */
   #stage { opacity: 0; transition: opacity .6s ease-out .3s; }
   .ready #stage { opacity: 1; }
+  /* Until then nothing in it takes the pointer either, so the cursor stays the browser's own:
+     the move cursor and the finger come with the device. */
+  body:not(.ready) #stage { pointer-events: none; }
   #wait {
     position: absolute;
     left: 50%;
