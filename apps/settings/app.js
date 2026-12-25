@@ -32,12 +32,10 @@ export default {
            <div class="st-label"><b>Camera scan lines</b></div>
            <output class="st-mode st-scan"></output>
          </button>
-         <button class="st-row st-quit">
-           <div class="st-label"><b>Quit Quad OS</b></div>
-         </button>
-         <button class="st-row st-off">
-           <div class="st-label"><b>Turn off screen</b></div>
-         </button>
+         <div class="st-acts">
+           <button class="st-btn st-quit">Quit Quad OS</button>
+           <button class="st-btn st-off">Turn off screen</button>
+         </div>
        </div>`;
     const tilt = root.querySelector('.st-tilt'), rot = root.querySelector('.st-rot'), mode = root.querySelector('.st-nav .st-mode'), scan = root.querySelector('.st-scan');
     const show = () => {

@@ -27,6 +27,25 @@
 .st-rot, .st-mode { width: 228px; text-align: center; font: 600 32px/1 var(--display); }
 .st-rot { font-variant-numeric: tabular-nums; }
 .st-mode { letter-spacing: .03em; text-transform: uppercase; }
-.st-turn:active, .st-nav:active, .st-lines:active, .st-quit:active { background: var(--fill); }
-.st-off b { color: #ff453a; }
-.st-off:active { background: var(--fill); }
+.st-turn:active, .st-nav:active, .st-lines:active { background: var(--fill); }
+
+/* The things to do, as two buttons side by side along the bottom: set in from the window by
+   the gap, with corners concentric with it, like the tiles on the home screen. */
+.st-acts {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+  padding: calc(var(--edge) + var(--gap));
+}
+.st-btn {
+  height: 96px;
+  border-radius: var(--tile);
+  background: var(--fill);
+  font: 600 28px/1 var(--display);
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.st-btn:active { background: var(--rule); }
+.st-off { color: #ff453a; }
