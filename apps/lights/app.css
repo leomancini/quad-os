@@ -1,14 +1,14 @@
 /* Lights Out (see app.js). The frame is apps/lib/puzzles.css. */
 .lt-board {
   display: grid;
-  grid-template-columns: repeat(4, 165px);
+  grid-template-columns: repeat(var(--pz-n), var(--pz-cell));
   gap: 12px;
   padding: 12px;
 }
 .lt-cell {
   position: relative;
-  width: 165px;
-  height: 165px;
+  width: var(--pz-cell);
+  height: var(--pz-cell);
   background: var(--pz-tile);
   border-radius: var(--pz-round);
   transition: transform .2s ease;

@@ -3,3 +3,4 @@ Type=Application
 Name=Quad OS
 Comment=Start Quad OS full-screen at login
 Exec=/bin/sh -c "$HOME/quad-os/deploy/kiosk.sh"
+Icon=video-display

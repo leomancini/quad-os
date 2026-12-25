@@ -20,6 +20,22 @@ ssh "$HOST" '
   systemctl --user restart quados.service
   mkdir -p ~/.config/autostart
   cp ~/quad-os/deploy/quad-os.desktop ~/.config/autostart/quad-os.desktop
+  # The same launcher as an icon on the desktop, to start Quad OS again after Settings > Quit.
+  if [ -d ~/Desktop ]; then
+    cp ~/quad-os/deploy/quad-os.desktop ~/Desktop/quad-os.desktop
+    chmod +x ~/Desktop/quad-os.desktop
+    mkdir -p ~/.config/libfm
+    # quick_exec: run it without asking what to do with it; single_click: one tap opens it.
+    touch ~/.config/libfm/libfm.conf
+    grep -q "^\\[config\\]" ~/.config/libfm/libfm.conf || printf "[config]\\n" >> ~/.config/libfm/libfm.conf
+    for key in quick_exec single_click; do
+      if grep -q "^$key=" ~/.config/libfm/libfm.conf; then
+        sed -i "s/^$key=.*/$key=1/" ~/.config/libfm/libfm.conf
+      else
+        sed -i "s/^\\[config\\]/[config]\\n$key=1/" ~/.config/libfm/libfm.conf
+      fi
+    done
+  fi
   # If the panel is showing Quad OS, start its browser again so it runs the new code.
   if pgrep -x chromium >/dev/null; then
     export XDG_RUNTIME_DIR=/run/user/$(id -u) WAYLAND_DISPLAY=wayland-0

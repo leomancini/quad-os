@@ -11,7 +11,9 @@
 
 const API = 'https://pokeapi.co/api/v2/pokemon/';
 const COUNT = 1025;        // ids 1 to 1025, as the original draws them
-const HOLD = 30000;        // ms each one is held
+const FIRST = 151;         // the original set: ids 1 to 151
+const HOLD_MS = 600;       // a press this long swaps between the original set and all of them
+const HOLD = 10000;        // ms each one is held
 const TIMEOUT = 12000;     // ms before a request is given up
 const FADE = 450;          // ms, matches app.css
 const SHELF = 'quad-pokemon';   // Cache API cache holding the one kept image
@@ -133,7 +135,7 @@ function inked(img) {
 // Set the drawing in the room it has (ROOM, the art's box in app.css): as large as fits, its
 // height centred, and across centred half way between its box's middle and its weight's (a
 // long tail or an outstretched arm then no longer pushes the body off to one side).
-const ROOM_W = 560, ROOM_H = 396;
+const ROOM_W = 560, ROOM_H = 428;
 function place(img, pixel) {
   const box = inked(img);
   const w = img.naturalWidth, h = img.naturalHeight;
@@ -181,6 +183,8 @@ async function picture(blob) {
   return img;
 }
 
+import { tapSides, TAP_SLOP } from '../lib/sides.js';
+
 export default {
   id: 'pokemon',
   name: 'Pokémon',
@@ -195,8 +199,14 @@ export default {
     const track = el('div', 'pk-bar');   // a rounded track at the very bottom...
     const bar = el('i');                 // ...filled over the 30 s an entry is held
     track.append(bar);
-    const sides = [el('div', 'pk-side pk-left'), el('div', 'pk-side pk-right')];   // which side a tap landed on
-    root.append(cards[0].card, cards[1].card, ...sides, track, note, blank);
+    root.append(cards[0].card, cards[1].card, track, note, blank);
+    const shade = tapSides(root);   // which side a tap landed on (lib/sides.js)
+    // Which ones are drawn from: the original 151, or all of them. A long press swaps.
+    let set = os.store.get('set', 'all') === 'first' ? 'first' : 'all';
+    const anyId = () => 1 + Math.floor(Math.random() * (set === 'first' ? FIRST : COUNT));
+    const badge = el('div', 'pk-set');
+    root.append(badge);
+    let badgeOff = 0;
 
     let open = false;
     let busy = false;
@@ -271,7 +281,7 @@ export default {
       aheadCtl ||= new AbortController();
       while (ahead.length < AHEAD) {
         let id;
-        do { id = 1 + Math.floor(Math.random() * COUNT); } while (id === showing()?.id || ahead.some((a) => a.id === id));
+        do { id = anyId(); } while (id === showing()?.id || ahead.some((a) => a.id === id));
         const item = { id, done: false, ready: null };
         item.ready = fetchOne(id, aheadCtl.signal).then((got) => { item.done = true; return got; }, () => null);
         ahead.push(item);
@@ -309,7 +319,7 @@ export default {
           if (got) id = item.id;
         }
         if (!got) {
-          if (fresh) do { id = 1 + Math.floor(Math.random() * COUNT); } while (id === showing()?.id);
+          if (fresh) do { id = anyId(); } while (id === showing()?.id);
           got = await fetchOne(id, signal);
         }
         const { entry, src, blob } = got;
@@ -343,36 +353,47 @@ export default {
     root.addEventListener('pointerdown', (e) => {
       if (!e.isPrimary) return;
       down = { id: e.pointerId, x: e.clientX, y: e.clientY };
-      // A soft shade at the side being pressed, there the moment the finger lands (none on
-      // the left when there is nothing before).
+      // A soft shade at the side being pressed (lib/sides.js; none on the left when there is
+      // nothing before).
       const box = root.getBoundingClientRect();
       const left = (e.clientX - box.left) < box.width / 2;
-      if (showing() && (!left || place > 0)) press(sides[left ? 0 : 1]);
+      if (showing() && (!left || place > 0)) shade.press(left, e);
+      // Held still (and not in the bottom strip, where a swipe up to close begins): the other set.
+      const touch = down;
+      if (e.clientY - box.top < box.height * 0.9) touch.hold = setTimeout(() => { if (down === touch) { touch.spent = true; shade.cancel(); swapSet(); } }, HOLD_MS);
     });
-    let pressed = null, pressedAt = 0, lift = 0;
-    function press(side) {
-      clearTimeout(lift);
-      pressed?.classList.remove('on');
-      pressed = side;
-      pressedAt = performance.now();
-      side.classList.add('on');
+    function swapSet() {
+      set = set === 'first' ? 'all' : 'first';
+      os.store.set('set', set);
+      badge.textContent = set === 'first' ? 'Original 151' : `All ${COUNT}`;
+      badge.classList.add('on');
+      clearTimeout(badgeOff);
+      badgeOff = setTimeout(() => badge.classList.remove('on'), 1400);
+      // What was fetched ahead and what lay ahead in the history belong to the other set.
+      aheadCtl?.abort();
+      aheadCtl = null;
+      ahead = [];
+      seen.length = Math.max(0, place + 1);
+      advance(1);
     }
-    // Off when the finger lifts, but never so soon that a quick tap shows nothing.
-    function release() {
-      const side = pressed;
-      if (!side) return;
-      pressed = null;
-      lift = setTimeout(() => side.classList.remove('on'), Math.max(0, 140 - (performance.now() - pressedAt)));
-    }
+    // A finger that moves is not tapping: the shade goes at once.
+    root.addEventListener('pointermove', (e) => {
+      if (!down || e.pointerId !== down.id) return;
+      const k = os.scale() || 1;
+      if (Math.hypot(e.clientX - down.x, e.clientY - down.y) / k > TAP_SLOP) { shade.cancel(); clearTimeout(down.hold); }
+    });
     root.addEventListener('pointerup', (e) => {
       if (!down || e.pointerId !== down.id) return;
       const k = os.scale() || 1;
       const dx = (e.clientX - down.x) / k;
       const dy = (e.clientY - down.y) / k;
+      clearTimeout(down.hold);
+      const spent = down.spent;
       down = null;
-      release();
+      if (spent) return;   // it was a long press
       const tap = Math.abs(dx) < 14 && Math.abs(dy) < 14;
       const swipe = Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5;
+      if (tap) shade.release(); else shade.cancel();
       // A tap on the left half goes back, on the right half goes on; a swipe likewise
       // (to the right is back, as if pulling the last one into view).
       const box = root.getBoundingClientRect();
@@ -383,7 +404,7 @@ export default {
       }
       else if (swipe) advance(dx > 0 ? -1 : 1);
     });
-    root.addEventListener('pointercancel', () => { down = null; release(); });
+    root.addEventListener('pointercancel', () => { clearTimeout(down?.hold); down = null; shade.cancel(); });
 
     // Fetch one while closed, so the tile on the home screen has something to show.
     // Tried again every quarter of a minute: just after a start the network may not be up yet.
@@ -393,7 +414,7 @@ export default {
         if (showing()) return;
         if (open) continue;   // open: the app is fetching for itself; look again once it is closed
         try {
-          const id = 1 + Math.floor(Math.random() * COUNT);
+          const id = anyId();
           const { entry, src, blob } = await fetchOne(id, AbortSignal.timeout(TIMEOUT));
           const img = blob ? await picture(blob) : null;
           if (showing() || open) { if (img) URL.revokeObjectURL(img.src); return; }

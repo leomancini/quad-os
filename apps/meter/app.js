@@ -53,6 +53,8 @@ function reading(data) {
   return { title: title.slice(0, 160), p, volume: Number(data.volume) || 0, at: Date.now() };
 }
 
+import { sideNav } from '../lib/sides.js';
+
 export default {
   id: 'meter',
   name: 'Meter',
@@ -66,8 +68,6 @@ export default {
          <div class="mt-needle"><i></i></div>
          <div class="mt-hub"></div>
          <div class="mt-title"><span></span></div>
-         <div class="mt-side mt-left"></div>
-         <div class="mt-side mt-right"></div>
        </div>`;
     const el = root.firstElementChild;
     const $ = (s) => el.querySelector(s);
@@ -197,41 +197,17 @@ export default {
       shake = setTimeout(quiver, 120 + Math.random() * 220);
     }
 
-    // A tap on the right half goes on to another reading, one on the left half back to the last.
-    let down = null;
-    el.addEventListener('pointerdown', (e) => {
-      down = { x: e.clientX, y: e.clientY };
-      // A soft glow at the side being pressed, there the moment the finger lands (none on
-      // the left when there is nothing to go back to).
-      const box = el.getBoundingClientRect();
-      const left = e.clientX - box.left < box.width / 2;
-      if (!left || place > 0) press(el.querySelector(left ? '.mt-left' : '.mt-right'));
-    });
-    let pressed = null, pressedAt = 0, lift = 0;
-    function press(side) {
-      clearTimeout(lift);
-      pressed?.classList.remove('on');
-      pressed = side;
-      pressedAt = performance.now();
-      side.classList.add('on');
-    }
-    // Off when the finger lifts, but never so soon that a quick tap shows nothing.
-    function release() {
-      const side = pressed;
-      if (!side) return;
-      pressed = null;
-      lift = setTimeout(() => side.classList.remove('on'), Math.max(0, 140 - (performance.now() - pressedAt)));
-    }
-    el.addEventListener('pointercancel', () => { down = null; release(); });
-    el.addEventListener('pointerup', (e) => {
-      const tap = down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 24 * os.scale();
-      down = null;
-      release();
-      if (!tap || performance.now() - asked < AGAIN) return;
-      asked = performance.now();
-      const box = el.getBoundingClientRect();
-      const left = e.clientX - box.left < box.width / 2;
-      go(left && place > 0 ? -1 : 1);
+    // A tap on the right half goes on to another reading, one on the left half back to the last
+    // (lib/sides.js; no glow on the left when there is nothing to go back to).
+    sideNav(el, os, {
+      rgb: '255, 255, 255',
+      strength: 0.14,
+      can: (left) => !left || place > 0,
+      go(left) {
+        if (performance.now() - asked < AGAIN) return;
+        asked = performance.now();
+        go(left && place > 0 ? -1 : 1);
+      },
     });
 
     draw();

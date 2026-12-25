@@ -54,6 +54,7 @@ function context(id) {
     home,
     sleep,
     tilt: { get: getTilt, set: setTilt },
+    rotation: { get: getRotation, set: setRotation },
   };
 }
 
@@ -393,7 +394,7 @@ function swipeUp({ on, capture = false, start, shut, tap }) {
     g.trail.push([performance.now(), e.clientY]);
     if (g.trail.length > 6) g.trail.shift();
     if (!g.swipe) {
-      if (dy < SWIPE_SLOP || dy < Math.abs(dx)) return;
+      if (dy < SWIPE_SLOP || dy < Math.abs(dx) * 1.5) return;   // clearly upward: a sideways drag is the app's own
       g.swipe = true;
       g.ox = dx;   // where the finger had got to when the window came away: it moves from
       g.oy = dy;   // there, not from where the touch began, so it does not jump to catch up
@@ -405,7 +406,8 @@ function swipeUp({ on, capture = false, start, shut, tap }) {
     // The window shrinks toward its tile's size as it rises, about the point the finger
     // took hold of, so that point stays under the finger (windows scale about the middle
     // of their bottom edge).
-    const mx = dx - g.ox, my = Math.max(0, dy - g.oy);
+    // It only rises: it never follows the finger sideways.
+    const mx = 0, my = Math.max(0, dy - g.oy);
     const far = clamp(my / (SWIPE_FAR - SWIPE_SLOP));
     const scale = 1 + (g.el.resting.scale - 1) * far;
     g.el.style.transform = `translate(${mx + (1 - scale) * (g.px - SIZE / 2)}px, ${-my + (1 - scale) * (g.py - SIZE)}px) scale(${scale})`;
@@ -463,6 +465,33 @@ export function setTilt(v) {
   screen.style.setProperty('--tilt', `${tilt}deg`);
 }
 
+// Rotation: the quarter turn of the whole picture (0, 90, 180, 270), for a case stood on
+// another side. The Pi's server turns the display itself, touches and all (deploy/serve.py),
+// and remembers it; here it only matters to the nudge that centres the picture in the
+// enclosure's window, which is a move on the glass and so points another way in the page.
+let rotation = 0;
+function showRotation() {
+  const [x, y] = { 0: [0, 4], 90: [4, 0], 180: [0, -4], 270: [-4, 0] }[rotation];
+  screen?.style.setProperty('--nudge-x', `${x}px`);
+  screen?.style.setProperty('--nudge-y', `${y}px`);
+}
+export function getRotation() { return rotation; }
+export async function setRotation(turn) {
+  try {
+    const reply = await fetch(`/rotation/${turn}`, { method: 'POST' });
+    rotation = Number(await reply.text()) || 0;   // what it is now, whether or not it took
+  } catch { /* no server to turn it */ }
+  showRotation();
+  return rotation;
+}
+export async function loadRotation() {
+  try {
+    const reply = await fetch('/rotation');
+    if (reply.ok) rotation = Number(await reply.text()) || 0;
+  } catch { /* stays as it is */ }
+  showRotation();
+}
+
 // On the real panel fit is 1; on a bigger dev screen the 720 px square is scaled to fit.
 function fitScreen() {
   fit = Math.min(innerWidth, innerHeight) / SIZE;
@@ -472,6 +501,7 @@ function fitScreen() {
 // Called once, after every app has been registered, with the home screen from apps/apps.js.
 export function startShell(entries = [...apps.keys()]) {
   screen = $('#screen');
+  loadRotation();
   fitScreen();
   const asked = new URLSearchParams(location.search).get('tilt');
   setTilt(asked != null ? asked : getTilt());

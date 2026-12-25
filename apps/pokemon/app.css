@@ -31,7 +31,7 @@
   left: 80px;
   top: 94px;
   width: 560px;
-  height: 396px;
+  height: 428px;
 }
 .pk-img {
   position: absolute;   /* placed and sized by app.js, by where the drawing lies in the picture */
@@ -77,7 +77,7 @@
   position: absolute;
   left: 33px;
   right: 34px;
-  bottom: 155px;
+  bottom: 121px;
   font: 600 60px/.86 var(--display);
   letter-spacing: .01em;
   text-transform: uppercase;
@@ -88,7 +88,7 @@
   position: absolute;
   left: 34px;
   right: 34px;
-  bottom: 66px;
+  bottom: 32px;
   height: 64px;
   display: flex;
   gap: 30px;
@@ -135,12 +135,13 @@
   will-change: transform;
 }
 .pk.empty .pk-bar { opacity: 0; }
+.pk-bar { display: none; }   /* no bar: each one simply stays its 10 s */
 
 /* A calm line when the network is not there: on the facts' label row, at the right. */
 .pk-note {
   position: absolute;
   right: 34px;
-  bottom: 102px;
+  bottom: 68px;
   height: 22px;
   font: 600 17px/1 var(--display);
   letter-spacing: .12em;
@@ -172,15 +173,25 @@
 }
 .pk-blank.on { opacity: 1; }
 
-/* Which side a tap landed on: a faint shade at that edge, there for a moment and gone: no fade. */
-.pk-side {
+
+/* Which set is drawn from, after a long press swaps it: said in the middle for a moment. */
+.pk-set {
   position: absolute;
-  top: 0;
-  width: 150px;
-  height: 720px;
+  left: 50%;
+  top: 50%;
+  z-index: 6;
+  transform: translate(-50%, -50%);
+  padding: 18px 30px 22px;
+  border-radius: var(--tile);
+  background: rgba(0, 0, 0, .86);
+  font: 600 60px/1 var(--display);
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  color: #fff;
+  white-space: nowrap;
   opacity: 0;
   pointer-events: none;
+  transition: opacity .3s ease;
 }
-.pk-left { left: 0; background: linear-gradient(to right, rgba(0, 0, 0, .22), transparent); }
-.pk-right { right: 0; background: linear-gradient(to left, rgba(0, 0, 0, .22), transparent); }
-.pk-side.on { opacity: 1; }
+.pk-set.on { opacity: 1; transition-duration: .08s; }
+.shot .pk-set { display: none; }

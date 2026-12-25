@@ -1,13 +1,13 @@
 // Sliding Numbers, from Leo's Puzzles (github.com/leomancini/puzzles,
-// public/js/games/numpuz.js): the fifteen puzzle. Touch a tile beside the gap to slide it
+// public/js/games/numpuz.js): the fifteen puzzle (and, by a long press, the
+// twenty-four and the eight). Touch a tile beside the gap to slide it
 // in, or swipe anywhere on the board in the direction a tile should go. A number turns
 // green when its tile is home. The rules and the timings are the original's, and so is the
 // shuffle (any order that can be solved) but for its test of which orders those are; see
 // isSolvable. Tiles move by transform rather than by top and left. The frame
 // around it is apps/lib/puzzles.js.
-import { mountPuzzle, tile, GRID, GAP, CELL } from '../lib/puzzles.js';
+import { mountPuzzle, tile, GAP, cellOf } from '../lib/puzzles.js';
 
-const COUNT = GRID * GRID;
 const MIN_SWIPE = 20;   // px: less than this is a tap
 
 function shuffle(array) {
@@ -18,10 +18,11 @@ function shuffle(array) {
   return array;
 }
 function isSolved(board) {
+  const COUNT = board.length;
   for (let i = 0; i < COUNT - 1; i++) if (board[i] !== i + 1) return false;
   return board[COUNT - 1] === 0;
 }
-function isSolvable(board) {
+function isSolvable(board, GRID) {
   let inversions = 0;
   const values = board.filter((v) => v !== 0);
   for (let i = 0; i < values.length; i++) {
@@ -32,15 +33,19 @@ function isSolvable(board) {
   // up or down changes each by an odd amount, so their sum stays odd or stays even for the
   // whole game. In order it is 0 + 1: odd. (The original tests for even here, which deals
   // only the boards that can never be finished; this is the one rule changed.)
+  // On a board an odd number wide a slide up or down passes an even number of tiles, so the
+  // inversions alone stay even.
+  if (GRID % 2) return inversions % 2 === 0;
   return (inversions + emptyRowFromBottom) % 2 === 1;
 }
-function generateSolvableBoard() {
+function generateSolvableBoard(GRID) {
   let board;
-  do { board = shuffle([...Array(COUNT).keys()]); } while (!isSolvable(board) || isSolved(board));
+  do { board = shuffle([...Array(GRID * GRID).keys()]); } while (!isSolvable(board, GRID) || isSolved(board));
   return board;
 }
 
-function game(el, api) {
+function game(el, api, GRID) {
+  const COUNT = GRID * GRID, CELL = cellOf(GRID);
   el.classList.add('np-board');
   el.style.setProperty('--np-raised', tile('#3c3c40'));
   let html = '';
@@ -139,12 +144,12 @@ function game(el, api) {
   el.addEventListener('pointercancel', (e) => { if (touch && e.pointerId === touch.id) touch = null; });
 
   return {
-    fresh() { board = generateSolvableBoard(); reset(); },
+    fresh() { board = generateSolvableBoard(GRID); reset(); },
     load(data) {
       const b = data?.board;
       if (!Array.isArray(b) || b.length !== COUNT) return false;
       if ([...b].sort((x, y) => x - y).some((v, i) => v !== i)) return false;
-      if (!isSolvable(b) || isSolved(b)) return false;
+      if (!isSolvable(b, GRID) || isSolved(b)) return false;
       board = b.slice();
       reset();
       moves = Math.max(0, data.moves | 0);
@@ -160,6 +165,6 @@ export default {
   name: 'Sliding Numbers',
   color: '#2e7d32',   // the green of a number that is home
   mount(root, os) {
-    return mountPuzzle(root, os, { id: 'numpuz', name: 'Sliding Numbers', desc: 'Classic sliding puzzle', game });
+    return mountPuzzle(root, os, { id: 'numpuz', name: 'Sliding Numbers', desc: 'Classic sliding puzzle', game, sizes: [3, 4, 5], start: 1 });
   },
 };

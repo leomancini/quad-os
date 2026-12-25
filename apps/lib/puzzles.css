@@ -39,3 +39,22 @@
 .pz-win.on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .3s ease; }
 .pz-win h2 { margin: 0; font: 600 96px/1 var(--display); letter-spacing: .02em; text-transform: uppercase; color: #fff; }
 .pz-win p { margin: 0; font: 600 30px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--pz-muted); font-variant-numeric: tabular-nums; }
+
+/* The size of board just changed to by a long press: named for a moment in the middle. */
+.pz-size {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 18px 30px 22px;
+  border-radius: var(--pz-round);
+  background: rgba(0, 0, 0, .86);
+  font: 600 72px/1 var(--display);
+  letter-spacing: .02em;
+  color: #fff;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s ease;
+}
+.pz-size.on { opacity: 1; transition-duration: .08s; }

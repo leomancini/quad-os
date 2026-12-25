@@ -6,6 +6,14 @@ browser never mixes a stale cached module with freshly deployed ones.
 
 It also switches the panel's backlight: POST /screen/off and POST /screen/on.
 
+GET /rotation gives the quarter turn the panel's picture is set to (0, 90, 180 or 270), and
+POST /rotation/<that> sets it: the compositor turns the picture, and the touches with it, so
+nothing in the page has to know. It is kept in ~/.config/quad-os/rotation and put back at
+each start by deploy/kiosk.sh (POST /rotation/apply).
+
+POST /kiosk/quit closes the browser on the panel, leaving the Pi's desktop; the Quad OS icon
+that deploy.sh puts on that desktop starts it again.
+
 GET /boot-id gives the kernel's id for this boot, so the page can tell a reboot from a reload.
 
 And it fetches for apps: GET /proxy/<name>/<path> is passed on to the service that
@@ -43,6 +51,36 @@ def backlight(on):
         pass
 
 
+ROTATION = os.path.expanduser("~/.config/quad-os/rotation")
+TURNS = {"0": "normal", "90": "90", "180": "180", "270": "270"}
+
+
+def rotation():
+    try:
+        with open(ROTATION) as f:
+            turn = f.read().strip()
+    except OSError:
+        turn = "0"
+    return turn if turn in TURNS else "0"
+
+
+def turn_to(turn):
+    # Ask the compositor (labwc, through wlr-randr) to turn the first output it lists.
+    # True if it did.
+    env = dict(os.environ)
+    env.setdefault("XDG_RUNTIME_DIR", "/run/user/%d" % os.getuid())
+    env.setdefault("WAYLAND_DISPLAY", "wayland-0")
+    try:
+        listed = subprocess.run(["wlr-randr"], env=env, capture_output=True, text=True, timeout=5).stdout
+        names = [line.split()[0] for line in listed.splitlines() if line and not line[0].isspace()]
+        if not names:
+            return False
+        done = subprocess.run(["wlr-randr", "--output", names[0], "--transform", TURNS[turn]], env=env, timeout=5)
+        return done.returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     def end_headers(self):
         self.send_header("Cache-Control", "no-cache")
@@ -51,6 +89,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/boot-id":
             return self.boot_id()
+        if self.path == "/rotation":
+            return self.say(rotation())
         if not self.path.startswith("/proxy/"):
             return super().do_GET()
         name, _, rest = self.path[len("/proxy/"):].partition("/")
@@ -81,6 +121,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         except OSError:
             pass   # the app went away (closed) while the service was still answering
 
+    def say(self, text, status=200):
+        body = text.encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "text/plain")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def boot_id(self):
         # The kernel's id for this boot: new at every start of the Pi, the same until the next.
         # The page compares it with the one it last saw, to start the apps afresh after a reboot.
@@ -97,6 +145,26 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_POST(self):
+        if self.path.startswith("/rotation/"):
+            turn = self.path[len("/rotation/"):]
+            if turn == "apply":
+                turn = rotation()
+            if turn not in TURNS:
+                return self.say("", 404)
+            if not turn_to(turn):
+                return self.say(rotation(), 502)   # the picture was not turned: say what it still is
+            try:
+                os.makedirs(os.path.dirname(ROTATION), exist_ok=True)
+                with open(ROTATION, "w") as f:
+                    f.write(turn)
+            except OSError:
+                pass
+            return self.say(turn)
+        if self.path == "/kiosk/quit":
+            self.say("")
+            # the browser itself (the oldest chromium process), asked to quit: after the reply has gone
+            subprocess.Popen(["sh", "-c", "sleep 0.3; pkill -o -x chromium"])
+            return
         if self.path in ("/screen/on", "/screen/off"):
             backlight(self.path == "/screen/on")
             self.send_response(204)

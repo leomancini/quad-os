@@ -40,10 +40,14 @@
   height: 720px;
   image-rendering: pixelated;
   transform-origin: 0 0;
-  transition: transform .5s var(--glide);
+  transition: transform .5s var(--glide), border-radius .5s var(--glide);
   will-change: transform;
 }
-.bs.is-desk .bs-cv { image-rendering: auto; }
+.bs.is-desk .bs-cv { image-rendering: auto; border-radius: 26px; }   /* 13 px at half size: concentric with the window */
+/* Going back to the whole building, the picture waits for the panel over it to have faded out. */
+.bs.is-building .bs-cv { transition-delay: .2s; }
+/* ...except back from a unit: its panel slides away in step with the zoom out. */
+.bs.is-building.from-unit .bs-cv { transition-delay: 0s; }
 
 .bs-hint {
   position: absolute;
@@ -75,8 +79,24 @@
 }
 .bs button.is-down { background: var(--hair2); }
 .bs button[aria-pressed="true"] { background: var(--paper); color: #000; }
-.bs button svg { fill: currentColor; margin-right: 12px; }
-.bs-seg, .bs-grid { display: grid; border-top: 1px solid var(--hair); border-left: 1px solid var(--hair); }
+.bs button svg { display: block; fill: currentColor; }
+.bs button[data-b="back"], .bs button[data-b="pickback"] { display: grid; place-items: center; padding: 0; }   /* an icon alone, dead centre */
+/* Buttons are set a size up from the text around them; the page of tenants, whose names are long, is not. */
+.bs-bar button, .bs-seg button, .bs-grid button { font-size: 30px; line-height: 40px; }
+/* Every box of buttons has the window's corners (concentric with it where it sits --in from the
+   edge). Its hairlines are the 1 px gaps between the buttons, showing the box's own grey. */
+/* The outline is the box's own grey showing in a 2 px rim and in the gaps; the buttons in its
+   corners are rounded to sit inside it (.c-tl and the rest, marked in app.js). A chosen button
+   is white to its outer edge: its outline covers the rim and the gaps around it. */
+.bs-seg, .bs-grid { display: grid; gap: 2px; padding: 2px; background: var(--hair); border-radius: var(--tile); overflow: hidden; }
+.bs button.c-tl { border-top-left-radius: 11px; }
+.bs button.c-tr { border-top-right-radius: 11px; }
+.bs button.c-bl { border-bottom-left-radius: 11px; }
+.bs button.c-br { border-bottom-right-radius: 11px; }
+.bs button[aria-pressed="true"] { position: relative; z-index: 1; outline: 2px solid var(--paper); }
+.bs-seg button, .bs-grid button { border: 0; background: #000; }
+.bs-seg button.is-down:not([aria-pressed="true"]), .bs-grid button.is-down:not([aria-pressed="true"]) { background: var(--hair2); }
+.bs-seg button[aria-pressed="true"], .bs-grid button[aria-pressed="true"] { background: var(--paper); }
 .bs-seg { grid-auto-flow: column; grid-auto-columns: 1fr; }
 .bs-seg button { height: 64px; }
 .bs-grid { grid-template-columns: repeat(3, 1fr); }
@@ -90,14 +110,15 @@
   right: var(--in);
   bottom: var(--in);
   display: grid;
-  gap: 1px;
-  padding: 1px;
+  gap: 2px;
+  padding: 2px;
   background: var(--hair);
   overflow: hidden;
 }
 .bs-bar button, .bs-four button { border: 0; background: #000; }
+.bs-bar button[aria-pressed="true"], .bs-four button[aria-pressed="true"] { background: var(--paper); }
 .bs-bar button.is-down:not([aria-pressed="true"]), .bs-four button.is-down:not([aria-pressed="true"]) { background: var(--hair2); }
-.bs-bar { height: 72px; grid-auto-flow: column; grid-auto-columns: 1fr; border-radius: 0 0 var(--tile) var(--tile); }
+.bs-bar { height: 72px; grid-auto-flow: column; grid-template-columns: 90px; grid-auto-columns: 1fr; border-radius: var(--tile); }
 
 /* ---------- a unit: its window above, what is going on in it below ---------- */
 .bs-unit, .bs-desk, .bs-pick {
@@ -106,45 +127,60 @@
   visibility: hidden;
   transition: opacity .2s, visibility 0s .2s;
 }
-.bs-unit { left: 0; right: 0; top: 424px; bottom: 0; padding: 10px var(--in) 0; background: #000; }
-.bs.is-unit .bs-unit { opacity: 1; visibility: visible; transition: opacity .3s .25s, visibility 0s; }
+.bs-unit { left: 0; right: 0; top: 424px; bottom: 0; padding: 22px 34px 0; background: #000; }   /* the four lines sit midway between the picture and the bar */
+/* The unit's panel (and the round corners standing on it) slides up from under the window in
+   step with the zoom, and back down with the zoom out. */
+.bs-unit { opacity: 1; transform: translateY(330px); transition: transform .5s var(--glide), visibility 0s .5s; }
+.bs.is-unit .bs-unit { transform: none; visibility: visible; transition: transform .5s var(--glide), visibility 0s; }
+/* its text and buttons fade in as it comes up, and out as it goes */
+.bs-unit > * { opacity: 0; transition: opacity .25s; }   /* out: gone before the panel is */
+.bs.is-unit .bs-unit > * { opacity: 1; transition: opacity .5s; }
 .bs-unit p { white-space: nowrap; overflow: hidden; }
 /* the unit's name: as large as fits on one line */
-.bs-name { display: block; height: 48px; overflow: hidden; white-space: nowrap; font-size: 40px; line-height: 48px; }
-.bs-name.is-long { font-size: 30px; }
-.bs-fact { font-size: 30px; line-height: 40px; }
-.bs-unit .bs-dim { margin-bottom: 10px; }
+/* Two sizes of type in all: 20 px (labels, the lesser lines, the page of tenants) and 30 px
+   (names, facts, the clock, buttons). */
+.bs-name { display: block; height: 40px; overflow: hidden; white-space: nowrap; font-size: 30px; line-height: 40px; }
+.bs-fact { font-size: 30px; line-height: 40px; color: #666; }
+.bs-unit .bs-dim { margin: 0; font-size: 30px; line-height: 40px; color: #666; }   /* the same as the lines around it */
 .bs.is-tour .bs-unit .bs-bar { visibility: hidden; }
 
 /* ---------- the instrument panel ---------- */
 .bs-desk { inset: 0; pointer-events: none; }
-.bs.is-desk .bs-desk { opacity: 1; visibility: visible; transition: opacity .3s .15s, visibility 0s; }
-.bs-side { position: absolute; top: 32px; width: 157px; white-space: nowrap; }
-.bs-left { left: var(--in); }
-.bs-right { right: var(--in); text-align: right; color: var(--mute); }
+.bs.is-desk .bs-desk { opacity: 1; visibility: visible; transition: opacity .3s .5s, visibility 0s; }   /* once the picture has stepped back */
+/* The controls: the picture at half size in the top right corner (a tap on it goes back), and to
+   its left the four pages of controls to choose from. */
+/* 20 px between the blocks: picture, tabs, and the page of controls under them */
+.bs-tabs { position: absolute; left: var(--in); top: var(--in); bottom: 343px; width: 306px; grid-auto-flow: row; grid-auto-rows: 1fr; pointer-events: auto; }
+.bs-tabs button { height: auto; }
 .bs-right b { display: block; }
 .bs-clock { font-size: 30px; line-height: 40px; }
-.bs-panel { position: absolute; left: 0; right: 0; top: 360px; bottom: 0; background: #000; pointer-events: auto; }
+.bs-panel { position: absolute; left: 0; right: 0; top: 397px; bottom: 0; background: #000; pointer-events: auto; }
 .bs-tab {
   position: absolute;
   left: var(--in);
   right: var(--in);
   top: 0;
-  bottom: calc(var(--in) + 72px);
+  bottom: var(--in);
   display: none;
   flex-direction: column;
-  justify-content: center;
   gap: 20px;
 }
+/* The page fills the room it has: its boxes of buttons share the height evenly, 20 px apart. */
+.bs-tab > .bs-seg, .bs-tab > .bs-grid, .bs-tab > .bs-line { flex: 1; min-height: 0; }
+.bs-tab .bs-seg button, .bs-tab .bs-grid button { height: auto; }
+.bs-tab > .bs-grid { grid-auto-rows: 1fr; }
+.bs-tab .bs-line .bs-seg { align-self: stretch; }
 .bs-panel[data-on="time"] [data-tab="time"],
 .bs-panel[data-on="weather"] [data-tab="weather"],
 .bs-panel[data-on="building"] [data-tab="building"],
 .bs-panel[data-on="style"] [data-tab="style"] { display: flex; }
-[data-tab="weather"] .bs-grid button { height: 116px; }
-.bs-line { display: flex; align-items: center; gap: 20px; }
+/* A line of labelled controls, on the same four columns in every line (label, control, label,
+   control), so the controls line up from one line to the next. */
+.bs-line { display: grid; grid-template-columns: 108px 1fr 48px 1fr; align-items: center; gap: 20px; }
 .bs-line p { white-space: nowrap; }
 .bs-line .bs-seg { flex: 1; }
-.bs-line .bs-gap { margin-left: 20px; }
+.bs-line .bs-gap { margin-left: 0; }
+.bs-line .bs-seg { grid-column: 2 / -1; }   /* from the controls' shared left edge to the right */
 /* a slider: ticks on a hairline, a white bar for the thumb, the whole height to touch */
 .bs-sl {
   position: relative;
@@ -155,10 +191,26 @@
     linear-gradient(var(--hair), var(--hair)) center / 100% 2px no-repeat;
 }
 .bs-sl i { position: absolute; left: 0; top: 12px; width: 4px; height: 40px; background: var(--paper); transform: translateX(calc(var(--p, 0) * var(--run))); }
-.bs-t24 { width: 650px; margin: 0 auto; flex: none; --step: 27px; --run: 646px; }
-.bs-t11 { width: 442px; margin-left: auto; --step: 40px; --run: 438px; }
+/* the time of day: the clock, and beside it the slider that sets it */
+.bs-when { flex: none; display: flex; align-items: center; gap: 20px; padding-left: 17px; }
+.bs-when .bs-clock { flex: none; width: 144px; }
+.bs-t24 { width: 488px; flex: none; --step: 20.167px; --run: 484px; }   /* as far from the right as the clock is from the left */
+.bs-t11 { width: 442px; margin-left: auto; --step: 146.67px; --run: 438px; }   /* floors 1 to 4: three steps */
 
 /* ---------- choosing a tenant: the whole window, Back in the corner it has in the other views ---------- */
 .bs-pick { inset: 0; background: #000; }
 .bs.is-pick .bs-pick { opacity: 1; visibility: visible; transition: opacity .2s, visibility 0s; }
 .bs-four { top: var(--in); grid-template-columns: repeat(4, 1fr); grid-auto-rows: 1fr; border-radius: var(--tile); }
+
+/* The zoomed picture's bottom corners are round like the window's own (as the Art Box's
+   picture is): two black corner pieces standing on the panel under it. */
+.bs-unit::before, .bs-unit::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  width: var(--corner);
+  height: var(--corner);
+  pointer-events: none;
+}
+.bs-unit::before { left: var(--edge); background: radial-gradient(circle at 100% 0, transparent calc(var(--corner) - .5px), #000 var(--corner)); }
+.bs-unit::after { right: var(--edge); background: radial-gradient(circle at 0 0, transparent calc(var(--corner) - .5px), #000 var(--corner)); }

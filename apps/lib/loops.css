@@ -35,3 +35,23 @@
 /* The app's picture on the home screen (.shot, a copy of this window) is the video alone,
    without the screensaver's shade. */
 .shot .lp-shade { display: none; }
+
+/* A video with nothing to play yet: a ring turning in the middle. It comes up only after
+   half a second, so one that is ready at once never flashes it. */
+.lp-spin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  border: 5px solid rgba(255, 255, 255, .22);
+  border-top-color: #fff;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: lp-spin .9s linear infinite paused;
+}
+.lp-spin.on { opacity: 1; animation-play-state: running; transition: opacity .2s linear .5s; }
+@keyframes lp-spin { to { transform: rotate(360deg); } }
+.shot .lp-spin { display: none; }

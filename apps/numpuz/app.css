@@ -3,8 +3,8 @@
   position: absolute;
   left: 0;
   top: 0;
-  width: 165px;
-  height: 165px;
+  width: var(--pz-cell);
+  height: var(--pz-cell);
   transition: transform .15s ease;
   will-change: transform;
 }
@@ -26,7 +26,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  font: 600 76px/1 var(--display);
+  font: 600 calc(var(--pz-cell) * .46)/1 var(--display);
   font-variant-numeric: tabular-nums;
   color: var(--pz-dark);
 }

@@ -1,14 +1,14 @@
 /* Memory Cards (see app.js). The frame is apps/lib/puzzles.css. */
 .mm-board {
   display: grid;
-  grid-template-columns: repeat(4, 165px);
+  grid-template-columns: repeat(var(--pz-n), var(--pz-cell));
   gap: 12px;
   padding: 12px;
 }
 .mm-card {
   position: relative;
-  width: 165px;
-  height: 165px;
+  width: var(--pz-cell);
+  height: var(--pz-cell);
   perspective: 1270px;
 }
 .mm-inner {
@@ -32,7 +32,7 @@
   color: var(--pz-red);
   font: 86px/1 "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", sans-serif;
 }
-.mm-back img { display: block; width: 104px; height: 104px; }
+.mm-back img { display: block; width: 63%; height: 63%; }
 .mm-card.matched { pointer-events: none; }
 .mm-card.matched .mm-front { visibility: hidden; }
 .mm-card.matched .mm-inner { opacity: 0; }

@@ -11,7 +11,6 @@
 }
 .st-label { display: flex; flex-direction: column; gap: 8px; }
 .st-label b { font: 600 40px/1 var(--display); letter-spacing: .03em; text-transform: uppercase; }
-.st-label span { font-size: 20px; color: var(--dim); }
 
 .st-step { display: flex; align-items: center; height: 100%; }
 .st-step button { width: 84px; height: 100%; font: 600 56px/1 var(--display); color: var(--dim); }
@@ -23,5 +22,7 @@
   font-variant-numeric: tabular-nums;
 }
 
+.st-rot { width: 96px; margin-right: 84px; text-align: center; font: 600 40px/1 var(--display); font-variant-numeric: tabular-nums; }
+.st-turn:active, .st-quit:active { background: var(--fill); }
 .st-off b { color: var(--spot); }
 .st-off:active { background: var(--fill); }

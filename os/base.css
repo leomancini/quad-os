@@ -93,5 +93,6 @@ button {
   transform: rotate(var(--tilt, 0deg)) scale(var(--fit, 1));
 }
 /* On the panel the picture sits a touch high in the enclosure's window, so there it is
-   set 4 px lower. */
-html.kiosk #screen { margin-top: -356px; }
+   set 4 px lower on the glass (--nudge: which way that is in the page depends on the
+   quarter turn set in Settings; see shell.js). */
+html.kiosk #screen { margin: calc(-360px + var(--nudge-y, 4px)) 0 0 calc(-360px + var(--nudge-x, 0px)); }

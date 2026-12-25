@@ -57,6 +57,11 @@ STATES = [
 ]
 
 
+# Seals that are really upright ovals but come drawn round: how much narrower than tall the
+# real one is. The app narrows the picture by this. (Connecticut's is 2 1/4 in wide by 2 3/4 long.)
+NARROW = {'CT': 0.818}
+
+
 def magick(*args):
     return subprocess.run(['magick', *map(str, args)], check=True, capture_output=True, text=True).stdout
 
@@ -92,7 +97,8 @@ def main():
                '-extent', f'{THUMB}x{THUMB}', cell)
         cells.append(cell)
         index.append({'code': code, 'name': name, 'capital': capital, 'admitted': admitted, 'order': order,
-                      'file': f'seals/{code}.webp', 'w': w, 'h': h})
+                      'file': f'seals/{code}.webp', 'w': w, 'h': h,
+                      **({'narrow': NARROW[code]} if code in NARROW else {})})
         print(f'{code}  {w}x{h}  {out.stat().st_size // 1024} KB')
 
     sheet = app / 'thumbs.webp'

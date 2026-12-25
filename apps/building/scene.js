@@ -410,7 +410,7 @@ export function frame(ctx,dt,crop){
   const street=!crop&&GL0<Y0+VH;
   if(street){
     const gk=(env.wet*24|0)+'/'+(env.cover*24|0)+'/'+rev;
-    if(gk!==glKey){glKey=gk;paintGround()}
+    if(gk!==glKey){glKey=gk;paintGround();use(ctx)}   /* back to the panel: painting the ground left the pen on the ground's own picture, and the frame that followed drew no road */
     g.drawImage(GL,0,GL0,W,GLH);if(NA>.01){g.globalAlpha=NA;g.drawImage(GLS,0,GL0,W,GLH);g.globalAlpha=1}
   }
   if(env.cover>.02){const sc=css(mix([244,247,252],[70,80,120],NA*.8),env.cover);
@@ -420,9 +420,13 @@ export function frame(ctx,dt,crop){
   /* rooms */
   const seen=crop?(S.sel?[S.sel]:[]):rooms.filter(r=>r.y<=Y0+VH+6&&r.y+RH>=Y0-6);
   refresh(seen,now,crop?70:150);use(ctx);
-  for(const r of seen){if(r.lit&&n>.2){R(r.x-5,r.y-5,RW+10,RH+10,`rgba(255,200,110,${.07*n})`);R(r.x-3,r.y-3,RW+6,RH+6,`rgba(255,200,110,${.1*n})`)}drawRoom(ctx,r)}
+  /* (zoomed in on one unit, the lit units around it still spill their light onto the wall in sight) */
+  const glow=r=>{if(r.lit&&n>.2){R(r.x-5,r.y-5,RW+10,RH+10,`rgba(255,200,110,${.07*n})`);R(r.x-3,r.y-3,RW+6,RH+6,`rgba(255,200,110,${.1*n})`)}};
+  if(crop)for(const r of rooms)if(r!==S.sel)glow(r);
+  for(const r of seen){glow(r);drawRoom(ctx,r)}
   /* awnings over ground-floor businesses */
-  for(const r of seen)if(r.r===ROWS-1&&r.biz.open)awning(r,NA);
+  /* (zoomed in on one unit, its neighbours' awnings are still in sight: all of them are drawn, and the clip keeps what shows) */
+  for(const r of crop?rooms:seen)if(r.r===ROWS-1&&r.biz.open)awning(r,NA);
   if(street){
     for(const r of rooms)if(r.r===ROWS-1&&r.lit&&n>.2){R(r.x-3,GY,RW+6,10,`rgba(255,205,120,${.2*n})`);R(r.x+4,GY+11.5,RW-8,H-GY-11.5,`rgba(255,205,120,${(.05+.1*env.wet)*n})`)}
     if(n>.3)for(const lx of lamps()){const cx=lx<W/2?lx+6.5:lx-5.5,cy=GY-40.5;g.globalAlpha=n;g.drawImage(LAMP,cx-38,cy-38,76,76);g.globalAlpha=1;R(cx-2,cy,4,.5,'#fff3c4');R(cx-14,GY,28,10,`rgba(255,226,150,${.14*n})`)}
@@ -439,10 +443,6 @@ export function frame(ctx,dt,crop){
     }
   }
   /* selection: dim everything but the selected unit */
-  if(S.sel){
-    const r=S.sel,d='rgba(3,4,10,.55)',sx=r.x-4,sy=r.y-4,w=RW+8,hh=RH+8,i=1.5,ya=sy+i,yz=Math.max(sy+hh-i,Y0);
-    R(0,Y0,W,Math.max(0,ya-Y0),d);R(0,yz,W,Math.max(0,Y0+VH-yz),d);R(0,ya,sx+i,hh-2*i,d);R(sx+w-i,ya,W-sx-w+i,hh-2*i,d);
-  }
   /* weather in front: each kind is one path, filled once */
   const rn=env.rain*drops.length|0;
   if(rn>2){

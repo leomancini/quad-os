@@ -48,7 +48,7 @@
 }
 /* An app's picture: a copy of its window (shell.js: snap), 720 px square and scaled to its
    slot. Nothing in it moves, glides or takes a touch. */
-.shot { position: absolute; left: 0; top: 0; width: 720px; height: 720px; transform-origin: 0 0; pointer-events: none; contain: strict; }
+.shot { position: absolute; left: 0; top: 0; width: 720px; height: 720px; transform-origin: 0 0; pointer-events: none; contain: strict; text-align: start; }   /* (a tile is a button, which centres its text: the app's picture must not take that on) */
 .shot .app { position: absolute; inset: 0; display: block; transform: none; border-radius: 0; opacity: 1; z-index: auto; transition: none; }
 .shot *, .shot *::before, .shot *::after { animation-play-state: paused !important; transition: none !important; }
 /* A picture is flat: the parts of a window that are layers of their own when it is live

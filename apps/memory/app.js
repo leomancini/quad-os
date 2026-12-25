@@ -1,13 +1,12 @@
 // Memory Cards, from Leo's Puzzles (github.com/leomancini/puzzles, public/js/games/memory.js):
-// sixteen cards face down, eight pairs; turn two over at a time, a pair stays up and fades
+// cards face down in pairs (sixteen to begin with; a long press goes on to thirty-six, then
+// sixty-four); turn two over at a time, a pair stays up and fades
 // away, a move is a pair turned. The sets of pictures, the rules and the timings (300 ms
 // flip, 700 ms to look at a miss, 400 ms before a pair fades) are the original's. The
 // frame around it is apps/lib/puzzles.js.
-import { mountPuzzle, taps, GRID } from '../lib/puzzles.js';
+import { mountPuzzle, taps } from '../lib/puzzles.js';
 import { emojiUrl } from '../lib/emoji.js';
 
-const TOTAL = GRID * GRID;
-const PAIRS = TOTAL / 2;
 
 const EMOJI_SETS = [
   ['🐶', '🐱', '🐸', '🦊', '🐻', '🐼', '🐨', '🐯'],
@@ -20,6 +19,10 @@ const EMOJI_SETS = [
   ['🍕', '🍔', '🌮', '🍣', '🍩', '🧁', '🍦', '🥐'],
 ];
 
+// A bigger board needs more pictures than one set has: it goes on into the sets after it.
+const ALL = EMOJI_SETS.flat();
+const pictureOf = (set, card) => ALL[(set * 8 + card) % ALL.length];
+
 function shuffle(array) {
   for (let i = array.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -28,7 +31,8 @@ function shuffle(array) {
   return array;
 }
 
-function game(board, api) {
+function game(board, api, GRID) {
+  const TOTAL = GRID * GRID, PAIRS = TOTAL / 2;
   board.classList.add('mm-board');
   board.innerHTML = '<button class="mm-card"><span class="mm-inner"><span class="mm-front"></span><span class="mm-back"></span></span></button>'.repeat(TOTAL);
   const els = [...board.children];
@@ -45,7 +49,7 @@ function game(board, api) {
       el.className = 'mm-card' + (matched.has(i) ? ' flipped matched' : '');
       const back = el.querySelector('.mm-back');
       // The emoji is a picture (apps/lib/emoji.js): the panel's computer has no emoji font.
-      const url = emojiUrl(EMOJI_SETS[set][cards[i]]);
+      const url = emojiUrl(pictureOf(set, cards[i]));
       const img = back.firstChild || back.appendChild(new Image());
       if (img.src !== url) img.src = url;
     });
@@ -134,6 +138,6 @@ export default {
   name: 'Memory Cards',
   color: '#d32f2f',   // the game's red
   mount(root, os) {
-    return mountPuzzle(root, os, { id: 'memory', name: 'Memory Cards', desc: 'Find matching pairs', game });
+    return mountPuzzle(root, os, { id: 'memory', name: 'Memory Cards', desc: 'Find matching pairs', game, sizes: [4, 6, 8] });
   },
 };

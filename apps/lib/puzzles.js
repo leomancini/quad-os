@@ -2,7 +2,9 @@
 // puzzles.noshado.ws): Lights Out, Memory Cards and Sliding Numbers. Each is its own app;
 // this is what they have in common, re-laid for the square:
 //
-//   the board is the whole screen: a 4 x 4 of 165 px tiles, plain rounded squares
+//   the board is the whole screen: a square of plain rounded tiles (4 x 4 of 165 px to begin with)
+//   a long press anywhere goes on to the next size of board, harder each time and round
+//   again to the first, and deals a new game on it
 //   "Solved!" over everything when a game is won, with the time, the moves and the best,
 //   and "play again", which is how a new game starts
 //
@@ -15,10 +17,11 @@ sheet.rel = 'stylesheet';
 sheet.href = new URL('./puzzles.css', import.meta.url).href;
 document.head.append(sheet);
 
-export const GRID = 4;
 export const BOARD = 720;
 export const GAP = 12;
-export const CELL = (BOARD - GAP * (GRID + 1)) / GRID;   // 165
+// The side of a tile on a board n tiles wide: 165 px at 4.
+export const cellOf = (n) => (BOARD - GAP * (n + 1)) / n;
+const HOLD_MS = 600;   // a press this long, without moving, is a long press
 // A tile of the given colour, as a CSS background value (its shape is puzzles.css's).
 export const tile = (fill) => fill;
 
@@ -51,12 +54,13 @@ export function taps(el, selector, fn, os, slop = 40) {
 }
 
 // name, desc: as the original's menu names and describes the game.
-// game(board, api) builds the game in `board` and returns
+// sizes: the board widths the game can be played at, easiest first; start: which it begins on.
+// game(board, api, n) builds the game n tiles wide in `board` and returns
 //   { fresh(), load(data) -> true if it took it, data() -> what load() wants back }.
 // api: first() on the first move (starts the clock), move(n) with the count after each
 // move, solve(n) when it is won, later(fn, ms) for the game's own short delays (they are
 // brought forward when the app is closed, and dropped when a new game starts), scale().
-export function mountPuzzle(root, os, { id, name, desc, game }) {
+export function mountPuzzle(root, os, { id, name, desc, game, sizes = [4], start = 0 }) {
   root.innerHTML =
     `<div class="pz pz-${id}">
        <div class="pz-board"></div>
@@ -64,17 +68,24 @@ export function mountPuzzle(root, os, { id, name, desc, game }) {
          <h2>Solved</h2>
          <p class="pz-win-stats"></p>
        </div>
+       <div class="pz-size"></div>
      </div>`;
   const $ = (q) => root.querySelector(q);
-  const frame = $('.pz'), board = $('.pz-board');
+  const frame = $('.pz');
   frame.style.setProperty('--pz-tile', tile('#242426'));
-  const win = $('.pz-win');
+  const win = $('.pz-win'), sizeNote = $('.pz-size');
+
+  let level = os.store.get('level', start) | 0;
+  if (!(level >= 0 && level < sizes.length)) level = start;
 
   let open = false;
   let moves = 0;
   let started = false, solved = false;
-  let best = os.store.get('best', null);
-  if (!best || !(best.moves > 0) || !(best.ms >= 0)) best = null;
+  const bestKey = () => `best${sizes[level]}`;   // a best for each size of board
+  const bestOf = () => {
+    const b = os.store.get(bestKey(), null);
+    return b && b.moves > 0 && b.ms >= 0 ? b : null;
+  };
 
   // ---- the clock ----
   let elapsed = 0, since = 0, ticking = 0;
@@ -114,10 +125,10 @@ export function mountPuzzle(root, os, { id, name, desc, game }) {
 
   function keep() {
     keptAt = now();
-    os.store.set('game', solved ? null : { moves, ms: Math.round(keptAt), started, data: play.data() });
+    os.store.set('game', solved ? null : { level, moves, ms: Math.round(keptAt), started, data: play.data() });
   }
 
-  const play = game(board, {
+  const api = {
     later,
     scale: () => os.scale(),
     first() { started = true; run(); keep(); },
@@ -127,15 +138,27 @@ export function mountPuzzle(root, os, { id, name, desc, game }) {
       solved = true;
       moves = n;
       const ms = Math.round(elapsed);
-      const was = best;
+      const was = bestOf();
       const better = !was || n < was.moves || (n === was.moves && ms < was.ms);
-      if (better) { best = { moves: n, ms }; os.store.set('best', best); }
+      if (better) os.store.set(bestKey(), { moves: n, ms });
       keep();
       // Just the word and one line; a tap anywhere deals the next game.
       $('.pz-win-stats').textContent = `${n} ${n === 1 ? 'move' : 'moves'} \u00b7 ${clock(ms)}`;
       win.classList.add('on');
     },
-  });
+  };
+  // The game is built anew, in a new board, for each size (the old board's listeners go with it).
+  let play = null;
+  function build() {
+    const n = sizes[level];
+    const board = document.createElement('div');
+    board.className = 'pz-board';
+    $('.pz-board').replaceWith(board);
+    frame.style.setProperty('--pz-n', n);
+    frame.style.setProperty('--pz-cell', `${cellOf(n)}px`);
+    play = game(board, api, n);
+  }
+  build();
 
   function fresh() {
     settle(false);
@@ -151,7 +174,7 @@ export function mountPuzzle(root, os, { id, name, desc, game }) {
   // Pick up the game that was being played, or deal a new one.
   const kept = os.store.get('game', null);
   let took = false;
-  try { took = !!kept && play.load(kept.data) === true; } catch { took = false; }
+  try { took = !!kept && (kept.level ?? start) === level && play.load(kept.data) === true; } catch { took = false; }
   if (took) {
     moves = Math.max(0, kept.moves | 0);
     elapsed = keptAt = Math.max(0, Number(kept.ms) || 0);
@@ -162,10 +185,46 @@ export function mountPuzzle(root, os, { id, name, desc, game }) {
 
   taps(win, '.pz-win', fresh, os);
 
+  // ---- a long press anywhere: the next size of board, and a new game on it ----
+  let hold = null, noteTimer = 0;
+  const letGo = () => { if (hold) clearTimeout(hold.timer); hold = null; };
+  function nextSize() {
+    level = (level + 1) % sizes.length;
+    os.store.set('level', level);
+    settle(false);
+    pause();
+    elapsed = 0;
+    moves = 0;
+    started = solved = false;
+    win.classList.remove('on');
+    build();
+    play.fresh();
+    keep();
+    sizeNote.textContent = `${sizes[level]} \u00d7 ${sizes[level]}`;
+    sizeNote.classList.add('on');
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => sizeNote.classList.remove('on'), 1100);
+  }
+  if (sizes.length > 1) {
+    frame.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary) return;
+      letGo();
+      hold = { id: e.pointerId, x: e.clientX, y: e.clientY, timer: setTimeout(() => { hold = null; nextSize(); }, HOLD_MS) };
+    });
+    frame.addEventListener('pointermove', (e) => {
+      if (hold && e.pointerId === hold.id && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) / os.scale() > 14) letGo();
+    });
+    frame.addEventListener('pointerup', letGo);
+    frame.addEventListener('pointercancel', letGo);
+  }
+
   return {
     show() { open = true; run(); },
     hide() {
       open = false;
+      letGo();
+      clearTimeout(noteTimer);
+      sizeNote.classList.remove('on');
       settle(true);
       pause();
       keep();

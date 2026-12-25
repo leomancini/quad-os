@@ -3,7 +3,8 @@
 // [{ file, name, note }].
 //
 // It opens as a screensaver: each video for a while, a fade through black to the next. A
-// touch takes over: drag sideways for the next video (it follows the finger). Left alone
+// touch takes over: drag sideways for the next video (it follows the finger), or tap the
+// right or left half for the next or the one before. Left alone
 // for thirty seconds it is a screensaver again. Nothing is drawn over the video.
 const SIZE = 720;
 const SLIDE_MS = 280;
@@ -17,6 +18,8 @@ document.head.append(sheet);
 
 // base: URL of the folder of videos (ending in "/"). showMs: how long the screensaver stays
 // on each video. empty: what to say when there are none. Returns the app's { show, hide }.
+import { tapSides } from './sides.js';
+
 export function mountLoops(root, os, { base, showMs = 10000, empty = 'No videos yet.' }) {
   const app = root.closest('.app');
   app?.classList.add('lp-app');   // loops.css: black, and the whole panel, under the status bar
@@ -25,11 +28,17 @@ export function mountLoops(root, os, { base, showMs = 10000, empty = 'No videos 
     `<div class="lp-track">${tag}${tag}${tag}</div>
      <canvas class="lp-still" width="${SIZE}" height="${SIZE}"></canvas>
      <div class="lp-shade"></div>
+     <div class="lp-spin"></div>
      <div class="lp-note"></div>`;
   const note = root.querySelector('.lp-note');
   const shade = root.querySelector('.lp-shade');
   const stillEl = root.querySelector('.lp-still');
   const say = (text) => { note.textContent = text; note.classList.toggle('on', !!text); };
+  const sides = tapSides(root);
+  // A spinner while the video on show has nothing to play yet (it only appears after a
+  // moment, in loops.css, so a video that is ready at once never flashes it).
+  const spin = root.querySelector('.lp-spin');
+  const waitCheck = () => spin.classList.toggle('on', open && !!slots[1]?.dataset.file && slots[1].readyState < 3 && !note.classList.contains('on'));
 
   // Three videos side by side: the one before, the one showing, the one after. Only
   // the middle one plays; the others wait on their first frame, ready to be dragged in.
@@ -84,14 +93,19 @@ export function mountLoops(root, os, { base, showMs = 10000, empty = 'No videos 
       fill(slots[0], at - 1);
       fill(slots[2], at + 1);
     }
-    // Let go of videos no longer beside the one showing.
-    const keep = new Set(slots.map((el) => el.dataset.file));
+    // The two beyond those are fetched too (not yet put in a video), so that after a swipe
+    // the next neighbour is already in hand.
+    const beyond = videos.length > 3 ? [videos[wrap(at - 2)].file, videos[wrap(at + 2)].file] : [];
+    for (const file of beyond) source(file).catch(() => urls.delete(file));
+    // Let go of videos no longer near the one showing.
+    const keep = new Set([...slots.map((el) => el.dataset.file), ...beyond]);
     for (const [file, url] of urls) {
       if (keep.has(file)) continue;
       urls.delete(file);
       url.then((u) => URL.revokeObjectURL(u), () => {});
     }
     os.store.set('at', at);
+    waitCheck();
   }
   for (const el of slots) {
     el.addEventListener('error', () => { if (el === slots[1] && el.src) say(`Cannot play ${el.dataset.file}.`); });
@@ -122,6 +136,7 @@ export function mountLoops(root, os, { base, showMs = 10000, empty = 'No videos 
     if (was.readyState) was.currentTime = 0;   // back on its first frame for when it is next dragged in
     refresh();
     play();
+    waitCheck();
   }
 
   // ---- screensaver ----
@@ -171,12 +186,18 @@ export function mountLoops(root, os, { base, showMs = 10000, empty = 'No videos 
     try { root.setPointerCapture(e.pointerId); } catch { /* synthetic pointer */ }
     const p = scaled(e);
     touch = { id: e.pointerId, woke, x: p.x, y: p.y, drag: false, far: 0, trail: [[performance.now(), p.x]] };
+    // Which half it landed on (not for the touch that woke the screensaver, nor in the
+    // bottom strip, where a swipe up to close the app begins).
+    const box = root.getBoundingClientRect();
+    touch.left = e.clientX - box.left < box.width / 2;
+    if (!woke && videos.length > 1) sides.press(touch.left, e);
   });
   root.addEventListener('pointermove', (e) => {
     if (!touch || e.pointerId !== touch.id) return;
     touched();
     const p = scaled(e), dx = p.x - touch.x, dy = p.y - touch.y;
     touch.far = Math.max(touch.far, Math.hypot(dx, dy));
+    if (touch.far > 14) sides.cancel();   // a finger that moves is not tapping
     if (!touch.drag) {
       if (videos.length < 2 || Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy)) return;
       touch.drag = true;
@@ -191,7 +212,16 @@ export function mountLoops(root, os, { base, showMs = 10000, empty = 'No videos 
     const was = touch;
     touch = null;
     touched();
-    if (!was.drag) return;
+    sides.release();
+    if (!was.drag) {
+      // A tap: the right half goes on to the next video, the left half back to the one before.
+      // (Measured to where the finger lifted: when the shell takes a swipe up to close the
+      // app, the moves stop reaching here, but the release still does.)
+      const end = scaled(e);
+      const moved = Math.max(was.far, Math.hypot(end.x - was.x, end.y - was.y));
+      if (!cancelled && !was.woke && moved < 14 && videos.length > 1) slide(was.left ? -1 : 1);
+      return;
+    }
     const dx = offset;
     const [t0, x0] = was.trail[0];
     const dt = performance.now() - t0;
@@ -250,6 +280,7 @@ export function mountLoops(root, os, { base, showMs = 10000, empty = 'No videos 
   const parkSoon = (ms) => { clearTimeout(parkTimer); parkTimer = setTimeout(park, ms); };
   for (const el of slots) {
     el.addEventListener('playing', () => { if (el === slots[1]) stillEl.classList.remove('on'); });
+    for (const type of ['loadstart', 'waiting', 'stalled', 'canplay', 'playing', 'emptied', 'error']) el.addEventListener(type, waitCheck);
     // The first frame at start-up, with the app closed: the shell takes its picture of it
     // (it listens for the same event), and then the videos can go.
     el.addEventListener('loadeddata', () => { if (!open && el === slots[1]) parkSoon(1500); });
@@ -257,9 +288,10 @@ export function mountLoops(root, os, { base, showMs = 10000, empty = 'No videos 
 
   // Only play while the app is open. It always opens as a screensaver.
   return {
-    show() { open = true; unpark(); play(); startSaver(); },
+    show() { open = true; unpark(); play(); startSaver(); waitCheck(); },
     hide() {
       open = false;
+      waitCheck();
       slots[1].pause();
       stopSaver();
       clearTimeout(idleTimer);

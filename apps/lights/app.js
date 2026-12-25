@@ -1,14 +1,10 @@
 // Lights Out, from Leo's Puzzles (github.com/leomancini/puzzles, public/js/games/lights.js):
-// a 4 x 4 of lights; touching one turns it and its four neighbours over; put them all out.
-// The rules, the deal (6 to 10 different lights pressed from all-off, so it can always be
-// solved) and the timings are the original's. The frame around it is apps/lib/puzzles.js.
-import { mountPuzzle, taps, tile, GRID } from '../lib/puzzles.js';
+// a square of lights (4 x 4 to begin with; a long press goes on to 5 x 5, then 3 x 3); touching one turns it and its four neighbours over; put them all out.
+// The rules, the deal (6 to 10 different lights pressed from all-off on the 4 x 4, and the
+// same share of the lights on the others, so it can always be solved) and the timings are the original's. The frame around it is apps/lib/puzzles.js.
+import { mountPuzzle, taps, tile } from '../lib/puzzles.js';
 
-const TOTAL = GRID * GRID;
-const MIN_SCRAMBLE_MOVES = 6;
-const MAX_SCRAMBLE_MOVES = 10;
-
-function applyToggle(grid, index) {
+function applyToggle(grid, index, GRID) {
   const row = Math.floor(index / GRID);
   const col = index % GRID;
   grid[index] = !grid[index];
@@ -18,7 +14,9 @@ function applyToggle(grid, index) {
   if (col < GRID - 1) grid[index + 1] = !grid[index + 1];
 }
 
-function generatePuzzle() {
+function generatePuzzle(GRID) {
+  const TOTAL = GRID * GRID;
+  const MIN_SCRAMBLE_MOVES = Math.round(TOTAL * 0.375), MAX_SCRAMBLE_MOVES = Math.round(TOTAL * 0.625);   // 6 and 10 of 16
   for (;;) {
     const grid = new Array(TOTAL).fill(false);
     const numMoves = MIN_SCRAMBLE_MOVES + Math.floor(Math.random() * (MAX_SCRAMBLE_MOVES - MIN_SCRAMBLE_MOVES + 1));
@@ -27,13 +25,14 @@ function generatePuzzle() {
       const cell = Math.floor(Math.random() * TOTAL);
       if (used.has(cell)) continue;
       used.add(cell);
-      applyToggle(grid, cell);
+      applyToggle(grid, cell, GRID);
     }
     if (grid.some(Boolean)) return grid;
   }
 }
 
-function game(board, api) {
+function game(board, api, GRID) {
+  const TOTAL = GRID * GRID;
   board.classList.add('lt-board');
   board.style.setProperty('--lt-lit', tile('#d32f2f'));
   board.style.setProperty('--lt-done', tile('#43a047'));
@@ -62,7 +61,7 @@ function game(board, api) {
       firstMoveMade = true;
       api.first();
     }
-    applyToggle(grid, index);
+    applyToggle(grid, index, GRID);
     moves++;
     draw();
     if (grid.every((v) => !v)) solved = true;
@@ -81,7 +80,7 @@ function game(board, api) {
   taps(board, '.lt-cell', (cell) => toggle(Number(cell.dataset.i)), { scale: api.scale });
 
   return {
-    fresh() { grid = generatePuzzle(); reset(); },
+    fresh() { grid = generatePuzzle(GRID); reset(); },
     load(data) {
       const g = data?.grid;
       if (!Array.isArray(g) || g.length !== TOTAL || !g.some(Boolean)) return false;
@@ -100,6 +99,6 @@ export default {
   name: 'Lights Out',
   color: '#d32f2f',   // the lights
   mount(root, os) {
-    return mountPuzzle(root, os, { id: 'lights', name: 'Lights Out', desc: 'Turn off all the lights', game });
+    return mountPuzzle(root, os, { id: 'lights', name: 'Lights Out', desc: 'Turn off all the lights', game, sizes: [3, 4, 5], start: 1 });
   },
 };

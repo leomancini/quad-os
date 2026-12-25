@@ -69,7 +69,8 @@
    "order": 5,
    "file": "seals/CT.webp",
    "w": 640,
-   "h": 639
+   "h": 639,
+   "narrow": 0.818
   },
   {
    "code": "DE",

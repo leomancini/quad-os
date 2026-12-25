@@ -1,125 +1,92 @@
-/* Soft. Two states of one square: the visualization filling it, or (.ctl) stepped back
-   into the top-left quarter with the controls in the other three.
-   Quarters: 24 px margin, two 328 px columns, 16 px between. */
+/* Soft. The pattern fills the square. With the controls up (.ctl) the whole row of patterns
+   steps back to square previews, set in from the window by the gap with corners concentric
+   with it, over the name and the sliders. A sideways swipe slides the row along either way. */
 .sf {
   position: absolute;
   inset: 0;
   background: #000;
+  overflow: hidden;
   touch-action: none;
-  --hue: var(--spot);
+  --in: calc(var(--edge) + var(--gap));   /* 17 px */
 }
 
-/* The visualization: 360x360 samples drawn 720x720, smoothed like the controller app's
-   previews. Only its transform and opacity ever change. */
-.sf-view {
+/* The row of cards: the live one, and two stills of its neighbours on each side. Only the
+   row's transform ever changes. The stage around it is what steps back when the controls
+   come up: the cards become 418 px square previews, the live one in the middle, its top
+   17 px down (the origin's height is what leaves it there: 17 / (1 - scale)). With the
+   controls up it is only as tall as the previews, so it takes no touches meant for them. */
+.sf-stage {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 40.53px;
+  /* going back to full it waits for the controls to have faded out */
+  transition: transform .4s var(--glide) .2s;
+  will-change: transform;
+}
+.sf.ctl .sf-stage { transform: scale(.580556); transition-delay: 0s; }   /* 418 / 720 */
+.sf-track {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.sf-view, .sf-side {
   position: absolute;
   left: 0;
   top: 0;
   width: 720px;
   height: 720px;
-  transform-origin: 0 0;
-  transition: transform .5s var(--glide), opacity .3s linear;
-  will-change: transform;
-  touch-action: none;
+  transition: border-radius .4s var(--glide);
 }
-.sf.ctl .sf-view { transform: translate(24px, 24px) scale(.455556); }   /* 328 / 720 */
-.sf.off .sf-view { opacity: 0; }
+/* 756 px from card to card: its 720 and the 36 between (21 px once scaled down) */
+.sf-side[data-at="-2"] { transform: translateX(-1512px); }
+.sf-side[data-at="-1"] { transform: translateX(-756px); }
+.sf-side[data-at="1"] { transform: translateX(756px); }
+.sf-side[data-at="2"] { transform: translateX(1512px); }
+.sf.ctl .sf-view, .sf.ctl .sf-side { border-radius: 22.4px; }   /* 13 px once scaled down */
+/* With the controls up only the middle card is at full strength; the others stand back. */
+/* They are dark from the moment they come into sight (no fading in as the row scales down), and
+   stay dark until they are out of sight again on the way back to the full view; only a slide
+   from one card to the next fades them. */
+.sf-view, .sf-side { transition: border-radius .4s var(--glide) .2s, opacity 0s linear .6s; }
+.sf.ctl .sf-view, .sf.ctl .sf-side { transition: border-radius .4s var(--glide), opacity .28s linear; }
+.sf.ctl .sf-side { opacity: .3; }
+.sf.ctl.dark-now .sf-side { transition: border-radius .4s var(--glide), opacity 0s; }
+.sf.snap .sf-view, .sf.snap .sf-side { transition: none; }
 
-/* The style's name, when it is changed by a swipe on the full display. */
-.sf-toast {
-  position: absolute;
-  left: 28px;
-  top: 28px;
-  padding: 10px 16px 12px;
-  background: #000;
-  font: 600 36px/1 var(--display);
-  letter-spacing: .04em;
-  text-transform: uppercase;
-  opacity: 0;
-  transition: opacity .3s linear;
-  pointer-events: none;
-}
-.sf-toast.up { opacity: 1; transition-duration: .08s; }
-
+/* ---- the controls, under the cut-down card ---- */
 .sf-ctl {
   position: absolute;
-  inset: 0;
+  left: var(--in);
+  top: 435px;
+  width: 686px;
+  z-index: 1;
+  bottom: 0;
   opacity: 0;
   visibility: hidden;
-  transition: opacity .25s linear, visibility 0s .25s;
+  transition: opacity .2s linear, visibility 0s .2s;
 }
-.sf.ctl .sf-ctl { opacity: 1; visibility: visible; transition: opacity .35s linear .1s; }
-
-/* Where the display sits; all there is to see of it when the screen is off. */
-.sf-well {
-  position: absolute;
-  left: 24px;
-  top: 24px;
-  width: 328px;
-  height: 328px;
-  border: 2px solid var(--rule);
-}
-
-/* Every style at once: four by four. */
-.sf-grid {
-  position: absolute;
-  left: 368px;
-  top: 24px;
-  width: 328px;
-  height: 328px;
-  display: grid;
-  grid-template-columns: repeat(4, 76px);
-  grid-auto-rows: 76px;
-  gap: 8px;
-  transition: opacity .3s linear;
-}
-.sf-th { position: relative; width: 76px; height: 76px; background: var(--fill); }
-.sf-th canvas { display: block; width: 76px; height: 76px; }
-.sf-th.sel::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border: 4px solid var(--text);
-}
-.sf.off .sf-grid { opacity: .3; }
-
-.sf-bar {
-  position: absolute;
-  left: 24px;
-  top: 360px;
-  width: 672px;
-  height: 64px;
-  display: flex;
-  align-items: center;
-}
+/* They fade in once the row has stepped back, and out before it comes forward again. */
+.sf.ctl .sf-ctl { opacity: 1; visibility: visible; transition: opacity .25s linear .4s; }
 .sf-name {
-  width: 344px;
-  font: 600 44px/1 var(--display);
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 16px;
+  text-align: center;
+  font: 600 28px/1 var(--display);
   letter-spacing: .03em;
   text-transform: uppercase;
 }
-.sf-count { flex: 1; color: var(--dim); font-size: 22px; font-variant-numeric: tabular-nums; }
-.sf-power {
-  width: 64px;
-  height: 64px;
-  display: grid;
-  place-items: center;
-  border: 2px solid var(--rule);
-  color: var(--text);
-}
-.sf-power svg { display: block; }
-.sf.off .sf-power { color: var(--faint); }
-
 .sf-sliders {
   position: absolute;
-  left: 24px;
-  top: 434px;
+  left: 0;
+  top: 74px;
   display: grid;
-  grid-template-columns: 328px 328px;
-  grid-auto-rows: 110px;
-  column-gap: 16px;
+  grid-template-columns: 337px 337px;
+  grid-auto-rows: 100px;
+  column-gap: 12px;
 }
-.sf-s { position: relative; touch-action: none; transition: opacity .3s linear; }
+.sf-s { position: relative; touch-action: none; }
 .sf-label {
   position: absolute;
   left: 0;
@@ -138,28 +105,31 @@
   color: var(--dim);
 }
 .sf-s.held output { color: var(--text); }
-.sf-track {
+/* A slider: a rounded bar, filled up to a round handle that stays within its ends. */
+.sf-bar {
   position: absolute;
   left: 0;
-  top: 60px;
-  width: 328px;
+  top: 62px;
+  width: 337px;
   height: 12px;
+  border-radius: 6px;
   background: var(--rule);
 }
 .sf-fill {
   position: absolute;
   inset: 0;
+  border-radius: 6px;
   background: var(--text);
   transform-origin: 0 50%;
 }
 .sf-knob {
   position: absolute;
-  left: -6px;
-  top: -16px;
-  width: 12px;
-  height: 44px;
+  left: 0;
+  top: -12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
   background: var(--text);
-  outline: 4px solid #000;
+  box-shadow: 0 0 0 4px #000;
 }
 .sf-s[data-key="hue"] .sf-fill { display: none; }
-.sf.off .sf-s[data-key="brightness"] { opacity: .3; }

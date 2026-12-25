@@ -1,4 +1,5 @@
-// Settings: square the picture up with the enclosure, and turn the screen off.
+// Settings: square the picture up with the enclosure, turn it a quarter at a time, quit to
+// the Pi's desktop, and turn the screen off.
 export default {
   id: 'settings',
   name: 'Settings',
@@ -8,19 +9,40 @@ export default {
     root.innerHTML =
       `<div class="st">
          <div class="st-row">
-           <div class="st-label"><b>Screen tilt</b><span>Turn the picture to sit square in the case</span></div>
-           <div class="st-step"><button data-d="-1">−</button><output></output><button data-d="1">+</button></div>
+           <div class="st-label"><b>Screen tilt</b></div>
+           <div class="st-step"><button data-d="-1">−</button><output class="st-tilt"></output><button data-d="1">+</button></div>
          </div>
+         <button class="st-row st-turn">
+           <div class="st-label"><b>Rotation</b></div>
+           <output class="st-rot"></output>
+         </button>
+         <button class="st-row st-quit">
+           <div class="st-label"><b>Quit to desktop</b></div>
+         </button>
          <button class="st-row st-off">
-           <div class="st-label"><b>Power off</b><span>Turns the screen off. Tap anywhere to wake it</span></div>
+           <div class="st-label"><b>Power off</b></div>
          </button>
        </div>`;
-    const out = root.querySelector('output');
-    const show = () => { out.textContent = `${os.tilt.get().toFixed(1)}°`; };
+    const tilt = root.querySelector('.st-tilt'), rot = root.querySelector('.st-rot');
+    const show = () => {
+      tilt.textContent = `${os.tilt.get().toFixed(1)}°`;
+      rot.textContent = `${os.rotation.get()}°`;
+    };
     root.querySelectorAll('.st-step button').forEach((b) => b.addEventListener('click', () => {
       os.tilt.set(Math.round((os.tilt.get() + Number(b.dataset.d) * 0.1) * 10) / 10);
       show();
     }));
+    // A tap turns the picture a quarter on, round to where it began.
+    let turning = false;
+    root.querySelector('.st-turn').addEventListener('click', async () => {
+      if (turning) return;
+      turning = true;
+      await os.rotation.set((os.rotation.get() + 90) % 360);
+      turning = false;
+      show();
+    });
+    // Closes the browser, leaving the Pi's desktop; the Quad OS icon there starts it again.
+    root.querySelector('.st-quit').addEventListener('click', () => { fetch('/kiosk/quit', { method: 'POST' }).catch(() => {}); });
     root.querySelector('.st-off').addEventListener('click', () => os.sleep());
     show();
     return { show };

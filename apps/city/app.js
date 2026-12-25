@@ -17,7 +17,8 @@ const STORY = new URL('./story/', import.meta.url);
 // option. At this width every level has a wording that fits whatever fills its slots (one
 // in ten, the five-line ones, are passed over), no ride or welcome line is longer, and the
 // longest option is 23 letters.
-const SCENE_COLS = 25, SCENE_LINES = 4, OPT_COLS = 23;
+const SCENE_COLS = 35, SCENE_LINES = 3, OPT_COLS = 20;   // the card is the full width: 35 letters by 3 lines
+const HOLD_MS = 700;         // a press this long starts over as another character
 const TAP_SLOP = 14;        // px a finger may travel and still be a tap (the shell's swipe takes over past it)
 const PRESS_MIN_MS = 120;   // a key stays down at least this long, so a quick tap shows
 const TYPE_MS = 28;         // a letter
@@ -59,23 +60,24 @@ export default {
         <canvas class="pc-fade" width="${CELLS}" height="${CELLS}"></canvas>
       </div>
       <button class="pc-key pc-prev" type="button" aria-label="Previous option">
-        <svg width="21" height="39" viewBox="0 0 7 13" aria-hidden="true">
+        <svg width="14" height="26" viewBox="0 0 7 13" aria-hidden="true">
           <rect x="0" y="6" width="1" height="1"/><rect x="1" y="5" width="1" height="3"/><rect x="2" y="4" width="1" height="5"/>
           <rect x="3" y="3" width="1" height="7"/><rect x="4" y="2" width="1" height="9"/><rect x="5" y="1" width="1" height="11"/>
           <rect x="6" y="0" width="1" height="13"/>
         </svg>
       </button>
       <button class="pc-key pc-next" type="button" aria-label="Next option">
-        <svg width="21" height="39" viewBox="0 0 7 13" aria-hidden="true">
+        <svg width="14" height="26" viewBox="0 0 7 13" aria-hidden="true">
           <rect x="0" y="0" width="1" height="13"/><rect x="1" y="1" width="1" height="11"/><rect x="2" y="2" width="1" height="9"/>
           <rect x="3" y="3" width="1" height="7"/><rect x="4" y="4" width="1" height="5"/><rect x="5" y="5" width="1" height="3"/>
           <rect x="6" y="6" width="1" height="1"/>
         </svg>
       </button>
+      <button class="pc-key pc-go none" type="button" aria-label="Go">Go</button>
       <div class="pc-card">
         <p class="pc-scene"></p>
-        <div class="pc-option empty"><span class="pc-label"></span></div>
-      </div>`;
+      </div>
+      <div class="pc-option empty"><span class="pc-label"></span></div>`;
     const pic = root.querySelector('.pc-pic').getContext('2d', { alpha: false });
     const fade = root.querySelector('.pc-fade').getContext('2d');
     const sceneEl = root.querySelector('.pc-scene');
@@ -84,6 +86,7 @@ export default {
     const labelEl = root.querySelector('.pc-label');
     const prevEl = root.querySelector('.pc-prev');
     const nextEl = root.querySelector('.pc-next');
+    const goEl = root.querySelector('.pc-go');   // takes the option showing, as a tap on the card does
     pic.fillStyle = '#0d1330';
     pic.fillRect(0, 0, 512, 512);
 
@@ -263,6 +266,8 @@ export default {
       actions = items ? items.map((item) => item.action) : [];
       selected = 0;
       optionEl.classList.toggle('empty', !list.length);
+      // (wordings are picked to fit the block; where none does, the set is shown in the small size)
+      optionEl.classList.toggle('small', list.some((label) => label.length > OPT_COLS));
       optionEl.classList.toggle('h', !!list.length && !!typing);
       if (!list.length) labelEl.textContent = '';
       else if (typing) { untyped.push(optionEl); typeInto(labelEl, list[0]); }
@@ -270,6 +275,7 @@ export default {
       // The arrows are dim with nothing to step to.
       prevEl.classList.toggle('none', list.length < 2);
       nextEl.classList.toggle('none', list.length < 2);
+      goEl.classList.toggle('none', !list.length);
     }
     const showOptions = (items) => listOptions(items.map((item) => item.label), items);
     // The card as plain text, nothing typing: what a closed app shows.
@@ -373,7 +379,8 @@ export default {
 
     // Leave this level for another: the picture dithers to black, the next one dithers in,
     // then its text types.
-    async function go(id) {
+    // (fresh: not the next level of this story but the first of a new one)
+    async function go(id, fresh = false) {
       if (busy || !open) return;
       busy = true;
       const g = ++gen;
@@ -388,7 +395,7 @@ export default {
         if (!got && !failed) {
           // Stay black, and let the loading glow play across it.
           setGlow(true);
-          setScene(`Level ${state.n + 1} loading`, false, true);
+          setScene(`Level ${fresh ? 1 : state.n + 1} loading`, false, true);
           await want;
           if (g !== gen) return;
           setGlow(false);
@@ -397,7 +404,9 @@ export default {
         if (failed) throw failed;
         const [data, bitmap] = got;
         draw(id, bitmap);
-        state = { id, n: state.n + 1, slots: state.slots, greet: false, seen: false, v: null, text: { scene: '', options: [] } };
+        state = fresh
+          ? { id, n: 1, slots: newSlots(), greet: true, seen: false, v: null, text: { scene: 'Welcome to Pixel City!', options: [] } }
+          : { id, n: state.n + 1, slots: state.slots, greet: false, seen: false, v: null, text: { scene: '', options: [] } };
         save();
         await ditherTo(false, g);
         if (g !== gen) return;
@@ -424,15 +433,31 @@ export default {
     let swallow = false;
     let touch = null;         // { el, x, y }: a finger down on an arrow or the card
     let pressTimer = 0, pressedAt = 0;
+    // A long press anywhere starts over as a different character, picked at random.
+    let hold = null;          // { id, x, y, timer }
+    const dropHold = () => { clearTimeout(hold?.timer); hold = null; };
+    function startOver() {
+      if (busy || !open || !index?.starts?.length) return;
+      const now = state && characterOf(state.id);
+      const others = index.starts.filter((id) => characterOf(id) !== now);
+      touch = null;   // the finger that asked is not also a tap
+      release();
+      go(any(others.length ? others : index.starts), true);
+    }
+    root.addEventListener('pointermove', (e) => {
+      if (hold && e.pointerId === hold.id && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > TAP_SLOP) dropHold();
+    });
     root.addEventListener('pointerdown', (e) => {
+      dropHold();
+      const mine = hold = { id: e.pointerId, x: e.clientX, y: e.clientY, timer: setTimeout(() => { if (hold === mine) { hold = null; startOver(); } }, HOLD_MS) };
       swallow = finishTyping();
       touch = null;
       if (swallow) return;
       // the picture counts as the card: a tap on either takes the option showing
       const key = e.target.closest?.('.pc-key');
-      const el = key || (!busy && actions.length && e.target.closest?.('.pc-card, .pc-frame') && cardEl);
+      const el = key || (!busy && actions.length && e.target.closest?.('.pc-card, .pc-frame, .pc-option') && cardEl);
       // A key with nothing to step to takes no notice of a finger.
-      if (!el || key?.classList.contains('none')) return;
+      if (!el || key?.classList.contains('none') || (key === goEl && busy)) return;
       clearTimeout(pressTimer);
       release();
       pressedAt = performance.now();
@@ -445,6 +470,7 @@ export default {
       pressTimer = setTimeout(release, Math.max(0, PRESS_MIN_MS - (performance.now() - pressedAt)));
     };
     root.addEventListener('pointerup', (e) => {
+      dropHold();
       lift();
       const t = touch;
       touch = null;
@@ -453,7 +479,7 @@ export default {
       else if (t.el === nextEl) select(selected + 1);
       else if (!busy && open && actions[selected]) actions[selected]();
     });
-    root.addEventListener('pointercancel', () => { touch = null; lift(); });
+    root.addEventListener('pointercancel', () => { dropHold(); touch = null; lift(); });
     root.addEventListener('pointerleave', lift);
 
     // ---- start-up: one small file and one picture, then nothing until the app is opened ----
@@ -503,6 +529,7 @@ export default {
         timers.clear();
         clearInterval(glowTimer);
         clearTimeout(pressTimer);
+        dropHold();
         release();
         touch = null;
         glowTimer = 0;

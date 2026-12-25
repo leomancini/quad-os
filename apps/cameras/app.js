@@ -459,8 +459,10 @@ export default {
         el.prepend(img);
       });
     }
-    function showIndex(on) {
-      if (on) for (const el of index.children) el.classList.toggle('on', el.dataset.view === cams[at].view);
+    // `from`: come back to the grid from a camera, whose view is then marked. Opened afresh
+    // (or as the tile's picture) nothing on it is marked.
+    function showIndex(on, from = false) {
+      if (on) for (const el of index.children) el.classList.toggle('on', from && el.dataset.view === cams[at].view);
       index.classList.toggle('on', on);
     }
     const cellAt = (x, y) => {
@@ -530,7 +532,7 @@ export default {
       press(-1);
       if (!was.drag) {
         if (cancelled || was.held || was.far > 14 || !cams.length) return;
-        if (index.classList.contains('on')) tapIndex(p.x, p.y); else showIndex(true);
+        if (index.classList.contains('on')) tapIndex(p.x, p.y); else showIndex(true, true);
         return;
       }
       const [t0, x0] = was.trail[0];

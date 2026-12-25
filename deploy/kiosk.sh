@@ -9,6 +9,9 @@ while [ $i -lt 60 ] && ! curl -s -o /dev/null "$URL"; do
   sleep 0.5
 done
 
+# Turn the picture the way it was last set in Settings (the compositor forgets at a restart).
+curl -s -o /dev/null -X POST "http://127.0.0.1:8720/rotation/apply"
+
 # Hide the mouse cursor (touch-only device). This presses the key bound to
 # WarpCursor + HideCursor in ~/.config/labwc/rc.xml; the cursor comes back if a
 # mouse is moved. Repeated once the browser window is up.
