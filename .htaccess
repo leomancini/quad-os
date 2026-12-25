@@ -1,0 +1,8 @@
+# The web site (quad-os.leo.gd). Code is checked with the server every time it is asked for
+# (and comes from the browser's cache only if unchanged), so a new version never runs
+# alongside old cached parts of itself. Pictures, fonts and videos keep the usual caching.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|js|mjs|css|json)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
