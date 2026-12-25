@@ -14,6 +14,7 @@ export default {
     return mountLoops(root, os, {
       base: new URL('./videos/', import.meta.url),
       showMs: 10000,
+      first: 'magic-pool.mp4',   // what a new device (or a first visit to the site) opens on
       empty: 'No videos yet. Run apps/render/tools/make-videos.py.',
     });
   },

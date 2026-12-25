@@ -1,7 +1,7 @@
 .st { height: 100%; display: flex; flex-direction: column; }
 .st-row {
   width: 100%;
-  height: 140px;
+  height: 88px;
   padding: 0 24px;
   display: flex;
   align-items: center;
@@ -10,20 +10,20 @@
   border-bottom: 2px solid var(--rule);
 }
 .st-label { display: flex; flex-direction: column; gap: 8px; }
-.st-label b { font: 600 40px/1 var(--display); letter-spacing: .03em; text-transform: uppercase; }
+.st-label b { font: 600 32px/1 var(--display); letter-spacing: .03em; text-transform: uppercase; }
 
 .st-step { display: flex; align-items: center; height: 100%; }
-.st-step button { width: 84px; height: 100%; font: 600 56px/1 var(--display); color: var(--dim); }
+.st-step button { width: 72px; height: 100%; font: 600 46px/1 var(--display); color: var(--dim); }
 .st-step button:active { background: var(--fill); color: var(--text); }
 .st-step output {
-  width: 96px;
+  width: 84px;
   text-align: center;
-  font: 600 40px/1 var(--display);
+  font: 600 32px/1 var(--display);
   font-variant-numeric: tabular-nums;
 }
 
-.st-rot { width: 96px; margin-right: 84px; text-align: center; font: 600 40px/1 var(--display); font-variant-numeric: tabular-nums; }
-.st-mode { font: 600 40px/1 var(--display); letter-spacing: .03em; text-transform: uppercase; }
-.st-turn:active, .st-nav:active, .st-quit:active { background: var(--fill); }
+.st-rot { width: 84px; margin-right: 72px; text-align: center; font: 600 32px/1 var(--display); font-variant-numeric: tabular-nums; }
+.st-mode { font: 600 32px/1 var(--display); letter-spacing: .03em; text-transform: uppercase; }
+.st-turn:active, .st-nav:active, .st-lines:active, .st-quit:active { background: var(--fill); }
 .st-off b { color: var(--spot); }
 .st-off:active { background: var(--fill); }

@@ -16,10 +16,11 @@ sheet.href = new URL('./loops.css', import.meta.url).href;
 document.head.append(sheet);
 
 // base: URL of the folder of videos (ending in "/"). showMs: how long the screensaver stays
-// on each video. empty: what to say when there are none. Returns the app's { show, hide }.
+// on each video. empty: what to say when there are none. first: the file to begin on where
+// none has been left showing yet (otherwise the first in the list). Returns the app's { show, hide }.
 import { nav, PITCH, SLIDE_MS, SLIDE_EASE, slideDim } from './nav.js';
 
-export function mountLoops(root, os, { base, showMs = 10000, empty = 'No videos yet.' }) {
+export function mountLoops(root, os, { base, showMs = 10000, empty = 'No videos yet.', first }) {
   const app = root.closest('.app');
   app?.classList.add('lp-app');   // loops.css: black, and the whole panel, under the status bar
   const tag = '<video class="lp-video" loop muted playsinline preload="auto"></video>';
@@ -198,7 +199,7 @@ export function mountLoops(root, os, { base, showMs = 10000, empty = 'No videos 
   fetch(new URL('index.json', base)).then((r) => r.json()).catch(() => []).then((list) => {
     videos = Array.isArray(list) ? list : [];
     if (!videos.length) return say(empty);
-    at = wrap(Number(os.store.get('at', 0)) || 0);
+    at = wrap(Number(os.store.get('at', Math.max(0, videos.findIndex((v) => v.file === first)))) || 0);
     place(false);
     refresh();
     if (open) startSaver();

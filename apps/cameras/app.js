@@ -440,8 +440,9 @@ export default {
 
     // ---- the list of views ----
     // A tap brings up every view as a grid over the whole square; a tap on one goes there.
-    let lines = os.store.get('lines', true) !== false;   // the scan lines, which a tap on the middle turns off and on
-    root.classList.toggle('cm-plain', !lines);
+    // The scan lines are on or off in Settings, which keeps the choice under this app's name.
+    const showLines = () => root.classList.toggle('cm-plain', os.store.get('lines', true) === false);
+    showLines();
     let cols = 4;
     let resting = false;   // opened on the grid, with nothing started behind it
     function drawIndex() {
@@ -484,8 +485,7 @@ export default {
     // ---- the finger ----
     // The finger (lib/nav.js). The row follows a sideways drag, and a tap on the left or
     // right quarter steps the same way; held still on a camera, the grid of views comes back
-    // (a tap on the grid picks one). A tap on the middle of a camera turns the scan lines
-    // off, or on again.
+    // (a tap on the grid picks one).
     const onIndex = () => index.classList.contains('on');
     nav(root, os, {
       rgb: '255, 255, 255',
@@ -502,10 +502,7 @@ export default {
       up: () => press(-1),
       tap(p) {
         if (!cams.length) return;
-        if (onIndex()) return tapIndex(p.x, p.y);
-        lines = !lines;
-        os.store.set('lines', lines);
-        root.classList.toggle('cm-plain', !lines);
+        if (onIndex()) tapIndex(p.x, p.y);
       },
       hold() {
         if (onIndex() || !cams.length) return false;
@@ -570,6 +567,7 @@ export default {
 
     return {
       show() {
+        showLines();   // Settings may have changed them since
         open = true;
         if (incoming) { adopt(incoming); incoming = null; }
         addEventListener('message', heard);
