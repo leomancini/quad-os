@@ -19,7 +19,7 @@
 // loaded, polled or played while the app is closed.
 import SNAPSHOT from './list.js';
 import { ORDER, NAMES, EMOJI, zoneOf } from './places.js';
-import { emojiUrl } from '../lib/emoji.js';
+import { emojiEl } from '../lib/emoji.js';
 
 const SIZE = 720;
 const SLIDE_MS = 280;
@@ -452,11 +452,7 @@ export default {
       [...index.children].forEach((el, i) => {
         const h = heads[i];
         if (!EMOJI[h.id]) { el.firstChild.textContent = h.name; return; }
-        const img = new Image();
-        img.alt = h.name;
-        img.onerror = () => { el.lastChild.textContent = h.name; img.remove(); };
-        img.src = emojiUrl(EMOJI[h.id]);
-        el.prepend(img);
+        el.prepend(emojiEl(EMOJI[h.id], h.name));
       });
     }
     // `from`: come back to the grid from a camera, whose view is then marked. Opened afresh

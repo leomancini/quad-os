@@ -102,7 +102,8 @@
 .cm-cell b:empty { display: none; }
 /* The view being looked at: lit behind. */
 .cm-cell { position: relative; }
-.cm-cell img, .cm-cell b { position: relative; }
+.cm-cell .emoji { font: 96px/104px "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", sans-serif; }
+.cm-cell img, .cm-cell b, .cm-cell .emoji { position: relative; }
 .cm-cell.on::before, .cm-cell.press::before {
   content: "";
   position: absolute;

@@ -5,7 +5,7 @@
 // flip, 700 ms to look at a miss, 400 ms before a pair fades) are the original's. The
 // frame around it is apps/lib/puzzles.js.
 import { mountPuzzle, taps } from '../lib/puzzles.js';
-import { emojiUrl } from '../lib/emoji.js';
+import { emojiEl } from '../lib/emoji.js';
 
 
 const EMOJI_SETS = [
@@ -49,9 +49,12 @@ function game(board, api, GRID) {
       el.className = 'mm-card' + (matched.has(i) ? ' flipped matched' : '');
       const back = el.querySelector('.mm-back');
       // The emoji is a picture (apps/lib/emoji.js): the panel's computer has no emoji font.
-      const url = emojiUrl(pictureOf(set, cards[i]));
-      const img = back.firstChild || back.appendChild(new Image());
-      if (img.src !== url) img.src = url;
+      // Elsewhere it is the emoji itself.
+      const emoji = pictureOf(set, cards[i]);
+      if (back.dataset.emoji !== emoji) {
+        back.dataset.emoji = emoji;
+        back.replaceChildren(emojiEl(emoji));
+      }
     });
   }
 
