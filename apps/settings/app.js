@@ -9,6 +9,16 @@ const cameras = store('cameras');   // the Cameras app's own keys: it reads `lin
 
 const NAV = { both: 'Swipe + tap', swipe: 'Swipe', tap: 'Tap' };
 
+// The buttons' pictures: plain strokes, in the colour of the button's type.
+const icon = (paths) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+const ICONS = {
+  reset: icon('<path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/>'),        // round again
+  quit: icon('<path d="M10 4H5v16h5"/><path d="M14 8l4 4-4 4"/><path d="M18 12H9"/>'),   // out of the door
+  off: icon('<path d="M12 3v8"/><path d="M6.34 6.34a8 8 0 1 0 11.32 0"/>'),            // power
+  minus: icon('<path d="M6 12h12"/>'),
+  plus: icon('<path d="M6 12h12"/><path d="M12 6v12"/>'),
+};
+
 export default {
   id: 'settings',
   name: 'Settings',
@@ -19,7 +29,7 @@ export default {
       `<div class="st">
          <div class="st-row st-tilting">
            <div class="st-label"><b>Screen tilt</b></div>
-           <div class="st-step"><button data-d="-1">−</button><output class="st-tilt"></output><button data-d="1">+</button></div>
+           <div class="st-step"><button data-d="-1" aria-label="Less">${ICONS.minus}</button><output class="st-tilt"></output><button data-d="1" aria-label="More">${ICONS.plus}</button></div>
          </div>
          <button class="st-row st-turn">
            <div class="st-label"><b>Rotation</b></div>
@@ -34,9 +44,9 @@ export default {
            <output class="st-mode st-scan"></output>
          </button>
          <div class="st-acts">
-           <button class="st-btn st-reset">Reset</button>
-           <button class="st-btn st-quit">Quit Quad OS</button>
-           <button class="st-btn st-off">Turn off screen</button>
+           <button class="st-btn st-reset">${ICONS.reset}<span>Reset</span></button>
+           <button class="st-btn st-quit">${ICONS.quit}<span>Quit Quad OS</span></button>
+           <button class="st-btn st-off">${ICONS.off}<span>Turn off screen</span></button>
          </div>
        </div>`;
     const tilt = root.querySelector('.st-tilt'), rot = root.querySelector('.st-rot'), mode = root.querySelector('.st-nav .st-mode'), scan = root.querySelector('.st-scan');
@@ -69,10 +79,11 @@ export default {
     // Pi. It asks once (a second tap within a few seconds), since there is no way back.
     const reset = root.querySelector('.st-reset');
     let sure = 0;
-    const unsure = () => { clearTimeout(sure); sure = 0; reset.textContent = 'Reset'; reset.classList.remove('sure'); };
+    const resetLabel = reset.querySelector('span');
+    const unsure = () => { clearTimeout(sure); sure = 0; resetLabel.textContent = 'Reset'; reset.classList.remove('sure'); };
     reset.addEventListener('click', () => {
       if (!sure) {
-        reset.textContent = 'Tap again to reset';
+        resetLabel.textContent = 'Tap again';
         reset.classList.add('sure');
         sure = setTimeout(unsure, 4000);
         return;

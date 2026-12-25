@@ -12,16 +12,25 @@
 /* In the 3D simulator (which marks the page) there is no panel to square up or turn, and no
    desktop to quit to. */
 html.simulator .st-tilting, html.simulator .st-turn, html.simulator .st-quit { display: none; }
-html.simulator .st-acts { grid-template-columns: 1fr; }
 .st-label { display: flex; flex-direction: column; gap: 8px; }
 /* What a row is for is quieter than what it is set to. */
 .st-label b { font: 500 32px/1 var(--display); letter-spacing: .03em; text-transform: uppercase; color: var(--dim); }
 
-.st-step { display: flex; align-items: center; height: 100%; }
-.st-step button { width: 72px; height: 100%; font: 600 46px/1 var(--display); color: var(--dim); }
-.st-step button:active { background: var(--fill); color: var(--text); }
+/* The tilt's less and more: two small buttons of the same make as the ones along the bottom,
+   with the value between them. */
+.st-step { display: flex; align-items: center; justify-content: space-between; width: 228px; height: 100%; }
+.st-step button {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--tile);
+  background: var(--rule);
+}
+.st-step button svg { width: 30px; height: 30px; }
+.st-step button:active { background: #4a4a4a; }
 .st-step output {
-  width: 84px;
+  flex: 1;
   text-align: center;
   font: 600 32px/1 var(--display);
   font-variant-numeric: tabular-nums;
@@ -33,24 +42,31 @@ html.simulator .st-acts { grid-template-columns: 1fr; }
 .st-mode { letter-spacing: .03em; text-transform: uppercase; }
 .st-turn:active, .st-nav:active, .st-lines:active { background: var(--fill); }
 
-/* The things to do, as two buttons side by side along the bottom: set in from the window by
-   the gap, with corners concentric with it, like the tiles on the home screen. */
+/* The things to do, as a row of buttons along the bottom, each a picture over its name: set
+   in from the window by the gap, with corners concentric with it, like the tiles on the home
+   screen. */
 .st-acts {
   margin-top: auto;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: var(--gap);
   padding: calc(var(--edge) + var(--gap));
 }
 .st-btn {
-  height: 96px;
+  height: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
   border-radius: var(--tile);
   background: var(--rule);   /* dark grey, white type */
-  font: 600 28px/1 var(--display);
-  letter-spacing: .03em;
+  font: 600 19px/1 var(--display);
+  letter-spacing: .04em;
   text-transform: uppercase;
   text-align: center;
 }
-.st-reset { grid-column: 1 / -1; }   /* across the top of the two */
+.st-btn svg { width: 60px; height: 60px; }
 .st-reset.sure { background: var(--text); color: #000; }
 .st-btn:active { background: #4a4a4a; }
