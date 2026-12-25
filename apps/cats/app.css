@@ -1,0 +1,4 @@
+/* Cats: one canvas the size of the panel, on the page that slides when stepping (lib/nav.js). */
+.ct { position: relative; width: 720px; height: 720px; background: #000; touch-action: none; }
+.ct-page { position: absolute; inset: 0; background: #000; }
+.ct canvas { display: block; width: 720px; height: 720px; pointer-events: none; }

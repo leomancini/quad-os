@@ -6,6 +6,6 @@ export default [
   'artbox', 'soft', 'building',
   'city', 'infinite', 'frame',
   'pokemon', 'cameras', 'sky', 'seals', 'meter',
-  'lights', 'memory', 'numpuz',
+  'lights', 'memory', 'numpuz', 'cats',
   'settings',
 ];

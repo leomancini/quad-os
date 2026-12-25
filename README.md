@@ -29,6 +29,9 @@ device remembers it.
   `apps/studies/tools/make-videos.mjs` makes the videos: it draws each study page in headless
   Chrome at the panel's size and records one repeat of its marquee (needs ffmpeg, Chrome, git
   and a network connection). Both apps share the player in `apps/lib/loops.js`.
+- **Cats** — something small that moves, for a cat to watch and paw at: a koi, a ladybird, a
+  mouse, a laser dot and a Mac pointer, one to a page (swipe for the next). A paw that lands
+  near the thing sends it off in a hurry. Side taps do nothing here, so a swat does not change the page.
 - **Settings** — screen tilt, and Turn off screen: the screen goes dark (on the Pi the backlight
   is switched off too) until you tap it anywhere.
 
@@ -67,6 +70,10 @@ that key in `~/.config/labwc/rc.xml`:
 ```
 
 ## Writing an app
+
+For Claude Code there is a skill, `.claude/skills/make-app`, that says how an app is made here:
+the folder, the `os` object, the shared helpers in `apps/lib` (side taps, swipes, rows of
+pages, long press), the panel's rules, and how to try it and ship it.
 
 The shell is plain ES modules in `os/`, with no build step:
 
