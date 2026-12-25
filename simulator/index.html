@@ -8,7 +8,7 @@
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #080808; }
   #stage, #stage > * { position: absolute; inset: 0; }
-  #stage { background: radial-gradient(ellipse at 50% 42%, #161616 0%, #080808 75%); touch-action: none; }
+  #stage { background: radial-gradient(ellipse at 50% 42%, #161616 0%, #080808 75%); touch-action: none; cursor: move; }
   /* Until everything is loaded (simulator.js) there is only a ring turning in the middle;
      then it fades out, and the scene fades in after it. */
   #stage { opacity: 0; transition: opacity .6s ease-out .3s; }

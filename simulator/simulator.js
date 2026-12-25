@@ -87,10 +87,11 @@ const os = new Promise((done) => {
   }, { once: true });
 });
 
-// The pointer is a finger, everywhere in the simulator and never anything else: a white
-// circle, fuller while it is pressed. (The OS draws no cursor of its own; this is only for the
-// simulator, so it is put in from here, into this page and into the OS's.) Both pictures are
-// decoded before they are asked for, and where one cannot be shown there is no cursor at all.
+// Over the screen the pointer is a finger and never anything else: a white circle, fuller
+// while it is pressed. (The OS draws no cursor of its own; this is only for the simulator, so
+// it is put into the OS's page from here.) Both pictures are decoded before they are asked
+// for, and where one cannot be shown there is no cursor at all. Everywhere else it is the
+// move cursor (index.html): a drag there turns the device.
 const FINGER = 48;
 const fingerUrl = (fill) => `data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" width="${FINGER}" height="${FINGER}"><circle cx="${FINGER / 2}" cy="${FINGER / 2}" r="${FINGER / 2 - 3}" fill="#fff" fill-opacity="${fill}" stroke="#000" stroke-opacity=".25" stroke-width="1"/></svg>`)}`;
@@ -101,11 +102,10 @@ function fingerIn(doc) {
   const style = doc.createElement('style');
   style.textContent = `html, html * { cursor: ${cursor(fingers[0])} !important; }\nhtml.touching, html.touching * { cursor: ${cursor(fingers[1])} !important; }`;
   doc.head.append(style);
-  const touching = (on) => () => { document.documentElement.classList.toggle('touching', on); frame.contentDocument?.documentElement.classList.toggle('touching', on); };
+  const touching = (on) => () => doc.documentElement.classList.toggle('touching', on);
   doc.addEventListener('pointerdown', touching(true), true);
   for (const type of ['pointerup', 'pointercancel']) doc.addEventListener(type, touching(false), true);
 }
-fingerIn(document);
 frame.addEventListener('load', () => { try { fingerIn(frame.contentDocument); } catch { /* not ours to style */ } });
 const screen = new CSS3DObject(frame);
 screen.position.z = SCREEN_Z;
