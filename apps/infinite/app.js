@@ -43,7 +43,7 @@ const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 export default {
   id: 'infinite',
-  name: 'Infinite',
+  name: 'Infinite Pixel Visualization',
   color: '#ffd84a',
 
   mount(root, os) {

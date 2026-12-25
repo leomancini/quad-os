@@ -128,7 +128,7 @@ const wait = (ms, signal) => new Promise((resolve) => {
 
 export default {
   id: 'frame',
-  name: 'Frame',
+  name: 'AI Pixel Art Frame',
   color: '#ffb000',
 
   mount(root, os) {

@@ -10,7 +10,7 @@ import { nav, trail } from '../lib/nav.js';
 
 export default {
   id: 'seals',
-  name: 'Seals',
+  name: 'US State Seals',
   color: '#e0b04a',   // the gold of a seal's rim
 
   mount(root, os) {

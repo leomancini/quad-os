@@ -7,7 +7,7 @@ import { mountLoops } from '../lib/loops.js';
 
 export default {
   id: 'studies',
-  name: 'Studies',
+  name: 'Raise the Red Lantern Color Studies',
   color: '#e8321e',   // the app's own colour: --spot inside it
 
   mount(root, os) {

@@ -103,7 +103,7 @@ const posters = (cam) => {
 
 export default {
   id: 'cameras',
-  name: 'Cameras',
+  name: 'Live World Cameras',
   color: '#ffb400',   // the amber of a camera's on-screen text; --spot inside the app
 
   mount(root, os) {

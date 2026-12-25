@@ -28,7 +28,7 @@ const ARROW='<svg viewBox="0 0 7 7" width="28" height="28" shape-rendering="cris
 
 export default {
   id:'building',
-  name:'Building',
+  name:'Building Simulator',
   color:'#ffd75e',
 
   mount(root,os){

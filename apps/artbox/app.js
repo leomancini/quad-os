@@ -94,7 +94,7 @@ function makeLcd(canvas) {
 
 export default {
   id: 'artbox',
-  name: 'Art Box',
+  name: 'AI Art Box',
   color: '#1c1c1e',   // the knobs' black
 
   mount(root, os) {

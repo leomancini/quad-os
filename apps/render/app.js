@@ -7,7 +7,7 @@ import { mountLoops } from '../lib/loops.js';
 
 export default {
   id: 'render',
-  name: 'Render',
+  name: 'Node Machine',
   color: '#3fd0ff',   // the app's own colour: --spot inside it
 
   mount(root, os) {

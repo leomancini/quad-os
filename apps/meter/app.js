@@ -57,7 +57,7 @@ import { nav, trail } from '../lib/nav.js';
 
 export default {
   id: 'meter',
-  name: 'Meter',
+  name: "Somethin' Meter",
   color: '#ff4444',   // the needle
 
   mount(root, os) {

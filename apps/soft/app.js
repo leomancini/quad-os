@@ -40,7 +40,7 @@ const css = (c) => `rgb(${c[0]},${c[1]},${c[2]})`;
 
 export default {
   id: 'soft',
-  name: 'Soft',
+  name: 'Soft Electronics',
   color: '#6c00ff',   // the board's default hue (190)
 
   mount(root, os) {

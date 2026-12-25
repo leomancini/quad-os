@@ -19,17 +19,17 @@ device remembers it.
   page. Opening an app grows its window out of its tile to full screen. To close it, swipe
   up from the bottom edge: the window follows the finger, and flies back to its tile when
   dropped far enough up. Apps keep running in the background.
-- **Render** — plays [Node Machine](https://node-machine.zach.coffee/) sketches as looping videos
+- **Node Machine** — plays [Node Machine](https://node-machine.zach.coffee/) sketches as looping videos
   that fill the panel. Put `*.nodemachine.json` files in `apps/render/sketches/`, list them in
   `index.json` there, and run `apps/render/tools/make-videos.py` (needs ffmpeg and Chrome) to
   turn them into the videos the app plays. It opens as a screensaver (ten seconds each, fading
   through black); touch it to take over: drag sideways for the next one. After thirty seconds untouched it is a screensaver again.
-- **Studies** — the [Raise the Red Lantern colour studies](https://github.com/leomancini/raise-the-red-lantern-color-studies)
-  as looping videos, played the same way as Render (thirty seconds each as a screensaver).
+- **Raise the Red Lantern Color Studies** — the [Raise the Red Lantern colour studies](https://github.com/leomancini/raise-the-red-lantern-color-studies)
+  as looping videos, played the same way as Node Machine (thirty seconds each as a screensaver).
   `apps/studies/tools/make-videos.mjs` makes the videos: it draws each study page in headless
   Chrome at the panel's size and records one repeat of its marquee (needs ffmpeg, Chrome, git
   and a network connection). Both apps share the player in `apps/lib/loops.js`.
-- **Cats** — something small that moves, for a cat to watch and paw at: a koi, a ladybird, a
+- **Cat Toy** — something small that moves, for a cat to watch and paw at: a koi, a ladybird, a
   mouse, a laser dot and a Mac pointer, one to a page (swipe for the next). A paw that lands
   near the thing sends it off in a hurry. Side taps do nothing here, so a swat does not change the page.
 - **Settings** — screen tilt, and Turn off screen: the screen goes dark (on the Pi the backlight

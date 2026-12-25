@@ -73,7 +73,7 @@ function dayName(d) {
 
 export default {
   id: 'sky',
-  name: 'Sky',
+  name: 'NYC Sky Colors',
   color: '#8fb8e8',
 
   mount(root, os) {

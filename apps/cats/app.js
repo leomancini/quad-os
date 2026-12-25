@@ -279,7 +279,7 @@ const SCENES = [
 
 export default {
   id: 'cats',
-  name: 'Cats',
+  name: 'Cat Toy',
   color: '#ff7a1a',   // the koi
 
   mount(root, os) {
