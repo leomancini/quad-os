@@ -512,6 +512,7 @@ export default {
         showIndex(true, true);
       },
       drag: {
+        pages: cards.map((c) => c.el),
         start: () => !onIndex() && cams[at]?.of > 1,
         move(dx) { offset = dx; place(false); },
         end: (dir) => slide(dir),

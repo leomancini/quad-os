@@ -35,7 +35,9 @@
 //                      the row moves and fills the page coming in (a copy of the page as it
 //                      was is what goes out); if the finger lets it fall back, go(-dir) undoes it
 //     swipe            false: flicks do nothing (default: they call go, unless there is a row)
-//     drag             a row that follows the finger: { start(), move(dx), end(dir) }
+//     drag             a row that follows the finger: { pages, start(), move(dx), end(dir) }
+//                        pages     the row's pages (elements): they are given a page's round
+//                                  corners here, as every row's are, so no app sets its own
 //                        start()   optional; false refuses the drag
 //                        move(dx)  px (of the 720) since the drag began
 //                        end(dir)  let go: carry on to -1 / 1, or 0 to settle back where it was
@@ -69,6 +71,20 @@ export const SLIDE_MS = 280;                  // the glide once the finger lifts
 export const SLIDE_EASE = 'cubic-bezier(.22, 1, .36, 1)';
 export const SLIDE_RADIUS = 'calc(var(--corner) + var(--edge))';   // a page's corners: the window's own, so at rest they do not show
 
+// Every page of every row has those corners, and they come from here: the row nav() makes
+// (`slide`) and the rows apps make themselves (`drag.pages`). It is one rule on a class, so an
+// app can still say otherwise for a state of its own (Soft's cut-down previews).
+const PAGE = 'nav-page';
+export function roundPages(els) {
+  if (!document.getElementById(PAGE)) {
+    const style = document.createElement('style');
+    style.id = PAGE;
+    style.textContent = `.${PAGE} { border-radius: ${SLIDE_RADIUS}; overflow: hidden; }`;
+    document.head.append(style);
+  }
+  for (const el of els) el.classList.add(PAGE);
+}
+
 // How bright a page is, x px from the middle of the row: full there, dark a page away.
 export const slideDim = (x) => 1 - 0.7 * Math.min(1, Math.abs(x) / PITCH);
 
@@ -78,8 +94,7 @@ export const slideDim = (x) => 1 - 0.7 * Math.min(1, Math.abs(x) / PITCH);
 // is filled with what comes next (go). Dragged back, or let go too soon, the page is sent
 // back the way it came (go the other way) once the copy has settled in the middle again.
 function pages(page, go, can) {
-  page.style.borderRadius = SLIDE_RADIUS;
-  page.style.overflow = 'hidden';
+  roundPages([page]);
   let ghost = null, cur = 0, timer = 0, after = null, x = 0;
   const put = (el, at, glide) => {
     el.style.transition = glide ? `translate ${SLIDE_MS}ms ${SLIDE_EASE}, opacity ${SLIDE_MS}ms linear` : 'none';
@@ -224,6 +239,7 @@ export function nav(host, os, opts = {}) {
   const { can, tap, hold, down, stray, up, capture, rgb, strength } = opts;
   const row = opts.slide ? pages(opts.slide, opts.go, can) : null;
   const drag = row ? row.drag : opts.drag;
+  if (opts.drag?.pages) roundPages(opts.drag.pages);
   // With a row, a side tap glides to the next page too (unless there is nothing that way: the app decides).
   // Tapping alone (the setting) has no glide at all: the next is simply there, and go is told so.
   const go = (dir) => (!swipes() ? opts.go(dir, true) : row && can?.(dir) !== false ? row.step(dir) : opts.go(dir, !!row));

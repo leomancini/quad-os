@@ -247,6 +247,7 @@ export default {
       },
       tap() { if (!settling) setControls(!controlsUp()); },
       drag: {
+        pages: [view, ...el.querySelectorAll('.sf-side')],   // round corners while the row moves
         start: () => !settling,
         move(dx) {
           beside(dx < 0 ? 1 : -1);

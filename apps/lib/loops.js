@@ -188,6 +188,7 @@ export function mountLoops(root, os, { base, showMs = 10000, empty = 'No videos 
     can: () => videos.length > 1,
     go(dir, instant) { if (videos.length > 1) (instant ? step : slide)(dir); },
     drag: {
+      pages: slots,
       start: () => videos.length > 1,
       move(dx) { touched(); offset = dx; place(false); },
       end: (dir) => slide(dir),
